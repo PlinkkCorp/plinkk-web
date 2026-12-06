@@ -5,6 +5,8 @@ import {
   createGripSVG,
   enableDragHandle,
   isUrlish,
+  isAllowedDomain,
+  sanitizeAssetUrl,
   getIconClass,
 } from "./utils.js";
 import { openIconModal } from "./pickers.js";
@@ -960,8 +962,12 @@ export function renderSocial({ container, addBtn, socials, scheduleAutoSave }) {
         cancelBtn.textContent = "Annuler";
 
         function setPreviewByValue(val) {
-          if (isUrlish(val)) iconPreview.src = val;
-          else iconPreview.src = `https://cdn.plinkk.fr/plinkk-image/icons/${val}.svg`;
+          if (isUrlish(val)) {
+            iconPreview.src = sanitizeAssetUrl(val);
+          } else {
+            const safeSlug = encodeURIComponent(String(val || "").replace(/[^a-zA-Z0-9_-]/g, ""));
+            iconPreview.src = safeSlug ? `https://cdn.plinkk.fr/plinkk-image/icons/${safeSlug}.svg` : "";
+          }
         }
         function updateFromCatalog() {
           s.icon = iconName.value;
@@ -2619,10 +2625,16 @@ export function renderLinks({
     if (!displayIcon) {
       const type = l.type || "LINK";
       if (type === "EMBED") {
-        const url = (l.url || "").toLowerCase();
-        if (url.includes("youtube.com") || url.includes("youtu.be"))
+        let host = "";
+        try {
+          const parsed = new URL(l.url || "");
+          if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+            host = parsed.hostname.toLowerCase();
+          }
+        } catch {}
+        if (isAllowedDomain(host, "youtube.com") || isAllowedDomain(host, "youtu.be"))
           displayIcon = "https://cdn.plinkk.fr/plinkk-image/icons/youtube-alt.svg";
-        else if (url.includes("spotify.com"))
+        else if (isAllowedDomain(host, "spotify.com"))
           displayIcon = "https://cdn.plinkk.fr/plinkk-image/icons/spotify.svg";
         else displayIcon = "https://cdn.plinkk.fr/plinkk-image/icons/video.svg"; // fallback
       } else if (type === "FORM") {

@@ -5,6 +5,7 @@ import {
   createGripSVG,
   enableDragHandle,
   isUrlish,
+  sanitizeAssetUrl,
 } from "./utils.js";
 import { openIconModal } from "./pickers.js";
 
@@ -829,9 +830,10 @@ export function renderSocial({ container, addBtn, socials, scheduleAutoSave }) {
       });
 
       function setPreviewByValue(val) {
-        if (isUrlish(val)) iconPreview.src = val;
+        if (isUrlish(val)) iconPreview.src = sanitizeAssetUrl(val);
         else {
-          iconPreview.src = `https://cdn.plinkk.fr/plinkk-image/icons/${val}.svg`;
+          const safeSlug = encodeURIComponent(String(val || "").replace(/[^a-zA-Z0-9_-]/g, ""));
+          iconPreview.src = safeSlug ? `https://cdn.plinkk.fr/plinkk-image/icons/${safeSlug}.svg` : "";
         }
       }
       function updateFromCatalog() {
@@ -1177,8 +1179,11 @@ export function renderLinks({ container, addBtn, links, scheduleAutoSave }) {
         );
       } catch {}
       function setPreviewByValue(val) {
-        if (isUrlish(val)) iconPreview.src = val;
-        else iconPreview.src = val;
+        if (isUrlish(val)) iconPreview.src = sanitizeAssetUrl(val);
+        else {
+          const safeSlug = encodeURIComponent(String(val || "").replace(/[^a-zA-Z0-9_-]/g, ""));
+          iconPreview.src = safeSlug ? `https://cdn.plinkk.fr/plinkk-image/icons/${safeSlug}.svg` : "";
+        }
       }
 
       function openIconPickerForLink() {
@@ -1308,7 +1313,6 @@ export function renderLayout({
   container,
   order,
   scheduleAutoSave,
-  cfg = {},
   cfg = {},
 }) {
   if (!container) return;

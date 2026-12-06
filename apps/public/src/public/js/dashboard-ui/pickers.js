@@ -1,4 +1,4 @@
-import { qs, el } from "./utils.js";
+import { qs, el, sanitizeAssetUrl } from "./utils.js";
 
 // Icon catalog modal
 const iconModal = qs("#iconModal");
@@ -164,7 +164,7 @@ export function renderBtnThemeCard(item, idx) {
   card.className =
     "p-3 rounded border border-slate-800 bg-slate-900 hover:bg-slate-800 text-left flex items-center gap-3";
   const img = document.createElement("img");
-  const iconUrl = item.icon || ""; //.replace('{{username}}', `/${window.__PLINKK_USER_ID__}`);
+  const iconUrl = sanitizeAssetUrl(item.icon || ""); //.replace('{{username}}', `/${window.__PLINKK_USER_ID__}`);
   img.src = iconUrl;
   img.alt = item.name || "";
   img.className =

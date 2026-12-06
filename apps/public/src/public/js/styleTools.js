@@ -435,10 +435,25 @@ export function setBackgroundStyles(profileData) {
   const existingVideo = document.getElementById("background-video");
   if (existingVideo) existingVideo.remove();
 
-  if (bgType === "video" && _p.backgroundVideo) {
+  const sanitizeMediaUrl = (raw) => {
+    if (!raw || typeof raw !== "string") return "";
+    const s = raw.trim();
+    if (!s) return "";
+    if (s.startsWith("/") && !s.startsWith("//") && !s.includes("\\")) return s;
+    try {
+      const parsed = new URL(s);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.toString();
+      }
+    } catch {}
+    return "";
+  };
+
+  const safeVideoUrl = bgType === "video" ? sanitizeMediaUrl(_p.backgroundVideo) : "";
+  if (safeVideoUrl) {
     const video = document.createElement("video");
     video.id = "background-video";
-    video.src = _p.backgroundVideo;
+    video.src = safeVideoUrl;
     video.autoplay = true;
     video.loop = true;
     video.muted = true;

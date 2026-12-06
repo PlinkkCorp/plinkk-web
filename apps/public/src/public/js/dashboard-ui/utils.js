@@ -263,6 +263,21 @@ export function isUrlish(v) {
   );
 }
 
+export function sanitizeAssetUrl(raw) {
+  if (!raw || typeof raw !== "string") return "";
+  const s = raw.trim();
+  if (!s) return "";
+  if (s.startsWith("/") && !s.startsWith("//") && !s.includes("\\")) return s;
+  if (/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/i.test(s)) return s;
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.toString();
+    }
+  } catch {}
+  return "";
+}
+
 export function fillSelect(selectEl, items, getLabel) {
   if (!selectEl) return;
   const current = selectEl.value;

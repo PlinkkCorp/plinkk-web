@@ -3,6 +3,18 @@ import type { RequestHandler } from "./$types.js";
 import { prisma } from "@plinkk/prisma";
 import { shouldRecordLinkClick } from "$lib/server/ipRateLimit";
 
+function isSafeRedirectUrl(rawUrl: string): boolean {
+  if (rawUrl.startsWith("/") && !rawUrl.startsWith("//") && !rawUrl.includes("\\")) {
+    return true;
+  }
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export const GET: RequestHandler = async ({ params, getClientAddress }) => {
   const { linkId } = params;
   const link = await prisma.link.findUnique({
@@ -12,6 +24,10 @@ export const GET: RequestHandler = async ({ params, getClientAddress }) => {
 
   if (!link) {
     error(404, "Lien introuvable");
+  }
+
+  if (!isSafeRedirectUrl(link.url)) {
+    error(400, "URL de redirection invalide");
   }
 
   const clientIp = getClientAddress();

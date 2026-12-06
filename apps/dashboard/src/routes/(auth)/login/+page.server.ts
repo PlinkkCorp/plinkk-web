@@ -1,7 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { prisma } from '@plinkk/prisma';
-import { createUserSession } from '$lib/server/auth';
+import { createTotpToken, createUserSession, sanitizeReturnTo } from '$lib/server/auth';
 import { sendOtp } from '../../../services/otpService';
 import { logUserAction } from '../../../lib/userLogger';
 import bcrypt from 'bcryptjs';
@@ -48,7 +48,7 @@ export const actions: Actions = {
 	email: async ({ request }) => {
 		const data = await request.formData();
 		const email = String(data.get('email') || '').trim().toLowerCase();
-		const returnTo = String(data.get('returnTo') || '');
+		const returnTo = sanitizeReturnTo(String(data.get('returnTo') || ''));
 
 		try {
 			z.string().email().parse(email);
@@ -99,7 +99,7 @@ export const actions: Actions = {
 		const data = await request.formData();
 		const email = String(data.get('email') || '').trim().toLowerCase();
 		const password = String(data.get('password') || '');
-		const returnTo = String(data.get('returnTo') || '');
+		const returnTo = sanitizeReturnTo(String(data.get('returnTo') || ''));
 
 		try {
 			z.string().email().parse(email);
@@ -135,14 +135,17 @@ export const actions: Actions = {
 		}
 
 		if (user.twoFactorEnabled) {
-			cookies.set('plinkk-totp', user.id, {
+			cookies.set('plinkk-totp', createTotpToken(user.id), {
 				path: '/',
 				httpOnly: true,
 				sameSite: 'lax',
 				secure: process.env.NODE_ENV === 'production',
 				maxAge: 300
 			});
-			throw redirect(302, `/totp${returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`);
+			throw redirect(
+				302,
+				`/totp${returnTo !== '/' ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`
+			);
 		}
 
 		await prisma.user.update({
@@ -153,6 +156,6 @@ export const actions: Actions = {
 		await createUserSession(user.id, event);
 		await logUserAction(user.id, 'LOGIN', undefined, { method: 'PASSWORD' }, getClientAddress());
 
-		throw redirect(302, returnTo || '/');
+		throw redirect(302, returnTo);
 	}
 };

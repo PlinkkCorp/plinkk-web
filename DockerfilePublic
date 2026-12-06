@@ -17,7 +17,7 @@ COPY . .
 
 ENV CI=true
 
-RUN bun install
+RUN bun install --ignore-scripts
 
 ENV DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy"
 

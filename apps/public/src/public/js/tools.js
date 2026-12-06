@@ -267,8 +267,10 @@ export function createEmailAndDescription(profileData) {
     emailDiv.style.padding = "0";
     const emailLink = document.createElement("a");
     const safeEmail = String(profileData.email || "").trim();
-    if (/^[^\s@<>'"\\]+@[^\s@<>'"\\]+\.[^\s@<>'"\\]+$/.test(safeEmail)) {
-        emailLink.href = `mailto:${safeEmail}`;
+    const emailMatch = /^([A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+)@([A-Za-z0-9.-]+\.[A-Za-z]{2,})$/.exec(safeEmail);
+    if (emailMatch) {
+        const mailtoUrl = new URL(`mailto:${encodeURIComponent(emailMatch[1])}@${encodeURIComponent(emailMatch[2])}`);
+        emailLink.href = mailtoUrl.protocol === "mailto:" ? mailtoUrl.toString() : "#";
     } else {
         emailLink.href = "#";
     }

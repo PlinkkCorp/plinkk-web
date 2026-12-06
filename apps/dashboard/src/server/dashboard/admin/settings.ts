@@ -4,35 +4,40 @@ import { logAdminAction } from "../../../lib/adminLogger";
 import { requireAuth } from "../../../middleware/auth";
 import { prisma } from "@plinkk/prisma";
 
-const ALLOWED_WEBHOOK_HOSTS = new Map<string, string>([
-  ["discord.com", "https://discord.com"],
-  ["discordapp.com", "https://discordapp.com"],
-  ["ptb.discord.com", "https://ptb.discord.com"],
-  ["canary.discord.com", "https://canary.discord.com"],
-]);
+function getSafeDiscordWebhookOrigin(hostname: string): string {
+  switch (hostname.toLowerCase()) {
+    case "discord.com":
+      return "https://discord.com";
+    case "discordapp.com":
+      return "https://discordapp.com";
+    case "ptb.discord.com":
+      return "https://ptb.discord.com";
+    case "canary.discord.com":
+      return "https://canary.discord.com";
+    default:
+      throw new Error("Invalid host for Discord webhook URL");
+  }
+}
 
 const DISCORD_WEBHOOK_PATH_RE = /^\/api\/webhooks\/([0-9]{10,25})\/([A-Za-z0-9_-]{20,120})$/;
 
-function getSafeDiscordWebhookUrl(urlString: string): string {
+function getSafeDiscordWebhookUrl(urlString: string): URL {
   const url = new URL(urlString);
 
   if (url.protocol !== "https:" || url.username || url.password || url.port) {
     throw new Error("Invalid Discord webhook URL");
   }
 
-  const baseOrigin = ALLOWED_WEBHOOK_HOSTS.get(url.hostname.toLowerCase());
-  if (!baseOrigin) {
-    throw new Error("Invalid host for Discord webhook URL");
-  }
+  const baseOrigin = getSafeDiscordWebhookOrigin(url.hostname);
 
   const pathMatch = DISCORD_WEBHOOK_PATH_RE.exec(url.pathname);
   if (!pathMatch) {
     throw new Error("Invalid path for Discord webhook URL");
   }
 
-  const webhookId = pathMatch[1];
-  const webhookToken = pathMatch[2];
-  return `${baseOrigin}/api/webhooks/${webhookId}/${webhookToken}`;
+  const webhookId = BigInt(pathMatch[1]).toString();
+  const webhookToken = encodeURIComponent(pathMatch[2]);
+  return new URL(`/api/webhooks/${webhookId}/${webhookToken}`, baseOrigin);
 }
 
 function isAllowedWebhookUrl(urlString: string): boolean {

@@ -1,5 +1,5 @@
-import { FastifyInstance } from "fastify";
-import { Plinkk, prisma } from "@plinkk/prisma";
+import type { FastifyInstance } from "fastify";
+import { prisma, type Plinkk } from "@plinkk/prisma";
 import {
   getMaxPlinkks,
   reindexNonDefault,
@@ -8,47 +8,11 @@ import {
   createPlinkkForUser,
   isReservedSlug,
 } from "@plinkk/shared";
-import { replyView } from "../lib/replyView";
 import { logUserAction } from "../lib/userLogger";
 
 // const prisma = new PrismaClient();
 
 export function plinkkPagesRoutes(fastify: FastifyInstance) {
-  fastify.get("/plinkks", async (request, reply) => {
-    const sessionData = request.session.get("data");
-    const userId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
-    if (!userId) {
-      return reply.redirect(`/login?returnTo=${encodeURIComponent("/plinkks")}`);
-    }
-    const me = await prisma.user.findUnique({
-      where: { id: userId },
-      include: { role: true }
-    });
-    if (!me)
-      return reply.redirect(
-        `/login?returnTo=${encodeURIComponent(
-          String(request.raw.url || "/plinkks")
-        )}`
-      );
-    const pages = await prisma.plinkk.findMany({
-      where: { userId: me.id },
-      include: { settings: true },
-      orderBy: [{ isDefault: "desc" }, { index: "asc" }, { createdAt: "asc" }],
-    });
-    const maxPages = getMaxPlinkks(me);
-    const pagesForView = pages.map((p) => ({
-      ...p,
-      affichageEmail: p.settings?.affichageEmail ?? null,
-    }));
-    return replyView(reply, "dashboard/user/plinkks.ejs", me, {
-      userId: me.id,
-      userName: me.userName,
-      pages: pagesForView,
-      plinkks: pagesForView,
-      maxPages,
-    });
-  });
-
   fastify.post<{
     Body: {
       title: string;

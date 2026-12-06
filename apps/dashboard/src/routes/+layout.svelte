@@ -3,6 +3,7 @@
 	import { page } from '$app/stores';
 	import DashboardHeader from '$lib/components/DashboardHeader.svelte';
 	import DashboardSidebar from '$lib/components/DashboardSidebar.svelte';
+	import ToastContainer from '$lib/components/ToastContainer.svelte';
 
 	export let data;
 
@@ -33,6 +34,7 @@
 			</div>
 		</main>
 	{/if}
+	<ToastContainer />
 </div>
 
 <style>

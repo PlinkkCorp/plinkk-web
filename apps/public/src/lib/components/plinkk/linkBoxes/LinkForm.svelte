@@ -1,19 +1,36 @@
-<script>
-  export let link;
+<script lang="ts">
+  type FormField = {
+    label: string;
+    type?: string;
+    required?: boolean;
+    name?: string;
+    placeholder?: string;
+  };
+
+  export let link: {
+    id?: string;
+    icon?: string | null;
+    text?: string | null;
+    formData?: {
+      fields?: FormField[];
+      buttonText?: string;
+    } | null;
+  };
   export let isLight = false;
-  export let profileData = {};
+  export let profileData: { buttonTextColor?: string } = {};
 
   let isOpen = false;
-  let formValues = {};
+  let isSubmitting = false;
+  let formValues: Record<string, string> = {};
   let statusMessage = '';
 
-  const defaultFields = [
+  const defaultFields: FormField[] = [
     { label: 'Nom', type: 'text', required: true, name: 'name', placeholder: 'Votre nom' },
     { label: 'Email', type: 'email', required: true, name: 'email', placeholder: 'votre@email.com' },
     { label: 'Message', type: 'textarea', required: true, name: 'message', placeholder: 'Votre message...' }
   ];
 
-  $: fields = (link.formData && link.formData.fields && link.formData.fields.length > 0)
+  $: fields = (link.formData?.fields && link.formData.fields.length > 0)
     ? link.formData.fields
     : defaultFields;
 
@@ -21,16 +38,37 @@
     isOpen = !isOpen;
   }
 
-  /**
-   * @param {{ preventDefault: () => void; }} event
-   */
-  function handleSubmit(event) {
+  async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
+    if (isSubmitting) return;
+
+    if (!link.id) {
+      statusMessage = 'Impossible d’envoyer le formulaire pour le moment.';
+      return;
+    }
+
+    isSubmitting = true;
     statusMessage = 'Envoi en cours...';
 
-    setTimeout(() => {
+    try {
+      const response = await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ linkId: link.id, data: formValues })
+      });
+
+      if (!response.ok) {
+        statusMessage = 'Une erreur est survenue lors de l’envoi.';
+        return;
+      }
+
+      formValues = {};
       statusMessage = 'Message envoyé avec succès !';
-    }, 1000);
+    } catch {
+      statusMessage = 'Impossible de contacter le serveur.';
+    } finally {
+      isSubmitting = false;
+    }
   }
 
   function getIconForLabel(label = '') {
@@ -103,9 +141,9 @@
         </div>
       {/each}
 
-      <button type="submit" class="form-submit-btn">
+      <button type="submit" class="form-submit-btn" disabled={isSubmitting}>
         <div class="shine"></div>
-        <span class="btn-text">{link.formData?.buttonText || 'Envoyer'}</span>
+        <span class="btn-text">{isSubmitting ? 'Envoi...' : (link.formData?.buttonText || 'Envoyer')}</span>
       </button>
 
       {#if statusMessage}

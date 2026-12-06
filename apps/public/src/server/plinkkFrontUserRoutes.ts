@@ -208,39 +208,13 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
               }
             }
 
-            const allLinks = await prisma.link.findMany({
-              where: { plinkkId: resolved.page.id, userId: resolved.user.id },
-              orderBy: { index: "asc" },
-            });
-            // Filtrer les liens schedulés (ne montrer que ceux actuellement actifs)
-            const links = filterScheduledLinks(allLinks);
-            const sessionData = request.session.get("data");
-            const isOwner =
-              ((typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined) ===
-              resolved.user.id;
-            const publicPath =
-              resolved.page && resolved.page.slug
-                ? resolved.page.slug
-                : resolved.user.id;
-            // Tracking des vues géré côté client via localStorage
-
-            // HISTORY PREVIEW LOGIC
-            const { versionId } = request.query as unknown as { versionId?: string };
-            let displayPage = resolved.page;
-            let displayLinks = links;
-
-            if (versionId) {
-              const version = await prisma.plinkkVersion.findUnique({ where: { id: versionId } });
-              if (version && version.plinkkId === resolved.page.id) {
-                const snap = version.snapshot as PlinkkSnapshot;
-                if (snap?.plinkk) displayPage = { ...displayPage, ...snap.plinkk };
-                if (snap?.links) displayLinks = snap.links;
-                console.log(`[Preview] Applied version ${versionId} to server-render for ${resolved.page.id}`);
-              }
-            }
-
-            const settings = await prisma.plinkkSettings.findUnique({ where: { plinkkId: resolved.page.id } });
-            return reply.redirect(`/p/${encodeURIComponent(publicPath)}`);
+            const publicPath = resolved.page?.slug || resolved.user?.id || username;
+            const { versionId } = request.query as { versionId?: string };
+            return reply.redirect(
+              `/p/${encodeURIComponent(publicPath)}${
+                versionId ? `?versionId=${encodeURIComponent(versionId)}` : ""
+              }`,
+            );
           }
           // if page exists but resolve failed (private/inactive), return appropriate status
           if (resolved.status === 403)
@@ -301,39 +275,13 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
             }
         }
 
-        const allLinks = await prisma.link.findMany({
-          where: { plinkkId: resolved.page.id, userId: resolved.user.id },
-          orderBy: { index: "asc" },
-        });
-        // Filtrer les liens schedulés (ne montrer que ceux actuellement actifs)
-        const links = filterScheduledLinks(allLinks);
-        const sessionData = request.session.get("data");
-        const isOwner =
-          ((typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined) ===
-          resolved.user.id;
-        const publicPath =
-          resolved.page && resolved.page.slug
-            ? resolved.page.slug
-            : resolved.user.id;
-        // Tracking des vues géré côté client via localStorage
-
-        // HISTORY PREVIEW LOGIC
-        const { versionId } = request.query as unknown as { versionId?: string };
-        let displayPage = resolved.page;
-        let displayLinks = links;
-
-        if (versionId) {
-          const version = await prisma.plinkkVersion.findUnique({ where: { id: versionId } });
-          if (version && version.plinkkId === resolved.page.id) {
-            const snap = version.snapshot as PlinkkSnapshot;
-            if (snap?.plinkk) displayPage = { ...displayPage, ...snap.plinkk };
-            if (snap?.links) displayLinks = snap.links;
-            console.log(`[Preview] Applied version ${versionId} to server-render (fallback) for ${resolved.page.id}`);
-          }
-        }
-
-        const settings = await prisma.plinkkSettings.findUnique({ where: { plinkkId: resolved.page.id } });
-        return reply.redirect(`/p/${encodeURIComponent(publicPath)}`);
+        const publicPath = resolved.page?.slug || resolved.user?.id || username;
+        const { versionId } = request.query as { versionId?: string };
+        return reply.redirect(
+          `/p/${encodeURIComponent(publicPath)}${
+            versionId ? `?versionId=${encodeURIComponent(versionId)}` : ""
+          }`,
+        );
     },
   );
 
@@ -849,28 +797,9 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
       }
     }
 
-    const [allLinks, categories] = await Promise.all([
-      prisma.link.findMany({
-        where: { plinkkId: resolved.page.id, userId: resolved.user.id },
-      }),
-      prisma.category.findMany({
-        where: { plinkkId: resolved.page.id },
-      })
-    ]);
-
-    // Filter by schedule and active categories
-    const activeCategoryIds = new Set(categories.filter(c => c.isActive !== false).map(c => c.id));
-    const links = filterScheduledLinks(allLinks).filter(l => !l.categoryId || activeCategoryIds.has(l.categoryId));
-    const sessionData = request.session.get("data");
-    const isOwner =
-      ((typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined) === resolved.user.id;
-    const publicPath =
-      resolved.page && resolved.page.slug
-        ? resolved.page.slug
-        : resolved.user.id;
-    // Tracking des vues géré côté client via localStorage
+    const targetUserId = resolved.user?.id || username;
     return reply.redirect(
-      `/p/${encodeURIComponent(resolved.user.id)}?identifier=${encodeURIComponent(identifier)}`,
+      `/p/${encodeURIComponent(targetUserId)}?identifier=${encodeURIComponent(identifier)}`,
     );
   });
 
@@ -898,23 +827,6 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
       }
     }
 
-    const [allLinks, categories] = await Promise.all([
-      prisma.link.findMany({
-        where: { plinkkId: resolved.page.id, userId: resolved.user.id },
-      }),
-      prisma.category.findMany({
-        where: { plinkkId: resolved.page.id },
-      })
-    ]);
-
-    // Filter by schedule and active categories
-    const activeCategoryIds = new Set(categories.filter(c => c.isActive !== false).map(c => c.id));
-    const links = filterScheduledLinks(allLinks).filter(l => !l.categoryId || activeCategoryIds.has(l.categoryId));
-
-    const sessionData = request.session.get("data");
-    const isOwner =
-      ((typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined) === resolved.user.id;
-    // Tracking des vues géré côté client via localStorage
     return reply.redirect(`/p/${encodeURIComponent(username)}`);
   });
 

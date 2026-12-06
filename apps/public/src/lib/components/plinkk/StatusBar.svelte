@@ -104,7 +104,7 @@
       class="circle-status-bar {statusClass}"
       on:click={toggleText}
       aria-label="Basculer le texte de statut"
-    />
+    ></button>
   </div>
 {/if}
 

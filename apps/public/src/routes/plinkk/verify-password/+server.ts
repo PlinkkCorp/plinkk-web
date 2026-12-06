@@ -22,7 +22,8 @@ export const POST: RequestHandler = async ({ request, cookies, url }) => {
   }
 
   const targetIdentifier = getPublicProfileIdentifier(resolved.page);
-  const target = `/p/${encodeURIComponent(resolved.user.id)}${
+  const targetUserId = resolved.user.id || username;
+  const target = `/p/${encodeURIComponent(targetUserId)}${
     targetIdentifier
       ? `?identifier=${encodeURIComponent(targetIdentifier)}`
       : ""

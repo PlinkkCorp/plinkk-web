@@ -207,50 +207,7 @@ fastify.post("/api/track", async (request, reply) => {
 });
 
 fastify.setNotFoundHandler(async (request, reply) => {
-  if (request.raw.url?.startsWith("/api")) {
-    return reply.code(404).send({ error: "Not Found" });
-  }
-  const sessionData = request.session.get("data");
-  const userId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
-
-  const user = userId ? await prisma.user.findUnique({
-    where: { id: userId },
-    include: { role: true }
-  }) : null;
-
-  return reply.code(404).view("erreurs/404.ejs", {
-    user: user,
-    currentUser: user,
-    dashboardUrl: process.env.DASHBOARD_URL,
-  });
-});
-
-fastify.addHook('onSend', async (request, reply, payload) => {
-  if (request.raw.url?.startsWith("/api")) return payload;
-
-  const statusCode = reply.statusCode;
-  if ([401, 403, 410, 429, 503, 504].includes(statusCode)) {
-    const contentType = reply.getHeader('content-type');
-    if (contentType && typeof contentType === 'string' && contentType.includes('application/json')) {
-      // Remplacer par la vue d'erreur
-      const sessionData = request.session.get("data");
-      const userId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
-      const user = userId ? await prisma.user.findUnique({
-        where: { id: userId },
-        include: { role: true }
-      }) : null;
-
-      const viewData = {
-        user: user,
-        currentUser: user,
-        dashboardUrl: process.env.DASHBOARD_URL,
-      };
-      const html = await fastify.view(`erreurs/${statusCode}.ejs`, viewData);
-      reply.header('content-type', 'text/html');
-      return html;
-    }
-  }
-  return payload;
+  return reply.code(404).send({ error: "Not Found" });
 });
 
 fastify.setErrorHandler(async (error, request, reply) => {
@@ -266,43 +223,15 @@ fastify.setErrorHandler(async (error, request, reply) => {
   );
 
   if (error instanceof AppError) {
-    if (request.raw.url?.startsWith("/api")) {
-      return reply.code(error.statusCode).send({
-        error: error.code.toLowerCase(),
-        message: error.message
-      });
-    }
-    const sessionData = request.session.get("data");
-    const userId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
-    const user = userId ? await prisma.user.findUnique({
-      where: { id: userId },
-      include: { role: true }
-    }) : null;
-
-    const template = error.statusCode === 404 ? "erreurs/404.ejs" : "erreurs/500.ejs";
-    return reply.code(error.statusCode).view(template, {
-      message: error.message,
-      user: user,
-      currentUser: user,
-      dashboardUrl: process.env.DASHBOARD_URL,
+    return reply.code(error.statusCode).send({
+      error: error.code.toLowerCase(),
+      message: error.message
     });
   }
 
-  if (request.raw.url?.startsWith("/api")) {
-    return reply.code(500).send({ error: "internal_server_error" });
-  }
-  const sessionData = request.session.get("data");
-  const userId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
-  const user = userId ? await prisma.user.findUnique({
-    where: { id: userId },
-    include: { role: true }
-  }) : null;
-
-  return reply.code(500).view("erreurs/500.ejs", {
+  return reply.code(500).send({
+    error: "internal_server_error",
     message: error && typeof error === 'object' && 'message' in error ? (error).message ?? "" : "",
-    user: user,
-    currentUser: user,
-    dashboardUrl: process.env.DASHBOARD_URL,
   });
 });
 

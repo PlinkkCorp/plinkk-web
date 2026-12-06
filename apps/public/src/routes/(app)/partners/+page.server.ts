@@ -13,8 +13,7 @@ export const load: PageServerLoad = async ({ fetch }) => {
       orderBy: { order: "asc" },
     });
 
-    try {
-      const partnerIds = partners.map((p) => p.id);
+    const partnerIds = partners.map((p) => p.id);
 
       const statsAgg =
         partnerIds.length > 0
@@ -62,55 +61,27 @@ export const load: PageServerLoad = async ({ fetch }) => {
         gemsMap.set(pid, current + (uq._sum.gemsRewarded || 0));
       });
 
-      partners.forEach((p) => {
+      const partnersWithStats = partners.map((p) => {
         const s = statsMap.get(p.id) || { views: 0, clicks: 0 };
-        p.stats = {
-          views: s.views,
-          clicks: s.clicks,
-          gemsAwarded: gemsMap.get(p.id) || 0,
+        return {
+          ...p,
+          stats: {
+            views: s.views,
+            clicks: s.clicks,
+            gemsAwarded: gemsMap.get(p.id) || 0,
+          },
         };
       });
-    } catch (e) {
-      return {
-        partners: [],
-        userQuests: [],
-        plinkkGems: 0,
-        error: "Failed to fetch partners",
-      };
-    }
 
-    //const sessionData = request.session.get("data");
-    //const userId = (
-    //  typeof sessionData === "object" ? sessionData?.id : sessionData
-    //) as string | undefined;
-
-    /* let userQuests: string[] = [];
-    let plinkkGems = 0;
-
-    if (userId) {
-      const user = await prisma.user.findUnique({
-        where: { id: userId },
-        select: {
-          plinkkGems: true,
-        },
-      });
-      if (user) plinkkGems = user.plinkkGems;
-
-      const completed = await prisma.userQuest.findMany({
-        where: { userId },
-        select: { partnerQuestId: true },
-      });
-      userQuests = completed.map((uq) => uq.partnerQuestId);
-    } */
     return {
-      partners: partners || [],
-      userQuests: [],
+      partners: partnersWithStats,
+      userQuests: [] as string[],
       plinkkGems: 0,
     };
   } catch (e) {
     return {
       partners: [],
-      userQuests: [],
+      userQuests: [] as string[],
       plinkkGems: 0,
       error: "An error occurred while fetching partners",
     };

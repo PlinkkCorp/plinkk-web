@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { PUBLIC_DASHBOARD_URL } from "$env/static/public";
+	import { env } from "$env/dynamic/public";
 	import Head from '$lib/components/Head.svelte';
+	const dashboardUrl = env.PUBLIC_DASHBOARD_URL || "https://dash.plinkk.fr";
 
 	onMount(() => {
 		const obs = new IntersectionObserver((entries) => {
@@ -45,7 +46,7 @@
 				De la personnalisation avancée aux statistiques en temps réel, Plinkk vous offre un outil complet pour créer des pages de liens uniques et performantes.
 			</p>
 			<div class="mt-8 flex items-center justify-center gap-4">
-				<a href="{PUBLIC_DASHBOARD_URL}/login#signup" class="rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/25 hover:bg-violet-500 transition-all hover:scale-105 hover:shadow-violet-500/40">
+				<a href="{dashboardUrl}/login#signup" class="rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/25 hover:bg-violet-500 transition-all hover:scale-105 hover:shadow-violet-500/40">
 					Commencer gratuitement
 				</a>
 				<a href="/pricing" class="rounded-xl bg-white/5 px-6 py-3 text-sm font-semibold text-slate-300 ring-1 ring-inset ring-white/10 hover:bg-white/10 hover:text-white transition-all">

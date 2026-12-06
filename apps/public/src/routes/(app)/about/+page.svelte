@@ -93,13 +93,13 @@
 								Découvrir les usages autorisés
 								<span class="transition-transform duration-200" style:transform={pclUsageVisible ? 'rotate(180deg)' : ''}>▼</span>
 							</button>
-							{#if pclUsageVisible}
-								<div class="mt-3 rounded-lg bg-slate-800/80 p-4 text-sm text-slate-300 border border-violet-900/30 animate-in fade-in slide-in-from-top-2">
-									<strong>Usages autorisés :</strong> consultation, apprentissage, contribution, usage strictement privé.<br>
-									<strong>Interdit :</strong> tout usage commercial ou auto-hébergement sans accord écrit.
-								</div>
-							{/if}
 						</p>
+						{#if pclUsageVisible}
+							<div class="mt-3 rounded-lg bg-slate-800/80 p-4 text-sm text-slate-300 border border-violet-900/30 animate-in fade-in slide-in-from-top-2">
+								<strong>Usages autorisés :</strong> consultation, apprentissage, contribution, usage strictement privé.<br>
+								<strong>Interdit :</strong> tout usage commercial ou auto-hébergement sans accord écrit.
+							</div>
+						{/if}
 					</dd>
 				</div>
 				<!-- Simplified for now -->

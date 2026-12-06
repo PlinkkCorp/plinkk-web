@@ -1,9 +1,8 @@
 <script lang="ts">
-  import type { PageData } from '../../../../routes/(app)/$types';
   import LinkEmbed from './LinkEmbed.svelte';
   import LinkForm from './LinkForm.svelte';
 
-  export let profileData: PageData = {};
+  export let profileData: Record<string, any> = {};
 
   $: bgType = profileData.backgroundType || 'color';
   $: actualBgColor = getActualBgColor(profileData, bgType);
@@ -63,8 +62,8 @@
 </script>
 
 <div class="link-boxes-container">
-  {#if !profileData.links || profileData.links.length === 0}
-    <!-- Aucun lien -->
+  {#if validLinks.length === 0}
+    <p class="text-sm opacity-60 py-4 text-center">Aucun lien disponible pour le moment.</p>
   {:else}
     {#each validLinks as link (link.id || link.text)}
       {#if link.type === 'EMBED' && link.embedData}
@@ -82,10 +81,10 @@
 
       {:else}
         <a
-          href={`https://plinkk.fr/click/${link.id}`}
+          href={`/click/${link.id}`}
           target="_blank"
           rel="noopener noreferrer"
-          class="button button-{profileData.settings.buttonThemeEnable === 0 ? "default" : link.buttonTheme !== "system" ? link.buttonTheme : link.icon.startsWith("https://") ? "default" : link.icon} button-{profileData.settings.buttonStyle}"
+          class="button button-{profileData.settings?.buttonThemeEnable === 0 ? 'default' : link.buttonTheme && link.buttonTheme !== 'system' ? link.buttonTheme : link.icon?.startsWith('https://') ? 'default' : (link.icon || 'default')} button-{profileData.settings?.buttonStyle || 'default'}"
           style="color: {isLight ? '#000000' : (profileData.buttonTextColor || '#fff')}"
         >
           {#if link.icon}

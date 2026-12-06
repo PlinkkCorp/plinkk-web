@@ -19,7 +19,7 @@
 
 <Head 
 	title="Fonctionnalités" 
-	description="Découvrez toutes les fonctionnalités de Plinkk : thèmes personnalisables, statistiques intégrées, SEO optimisé et bien plus."
+	description="Thèmes personnalisables, statistiques de clics, QR codes et redirections intégrés dans Plinkk."
 	canonical="https://plinkk.fr/features"
 />
 
@@ -40,10 +40,10 @@
 				Toutes les fonctionnalités
 			</span>
 			<h1 class="text-4xl font-bold tracking-tight text-white sm:text-6xl bg-clip-text bg-linear-to-r from-white via-slate-200 to-slate-400">
-				Tout ce dont vous avez besoin,<br>en une seule plateforme.
+				Tout ce qu'il faut pour<br>votre page de liens.
 			</h1>
 			<p class="mt-6 text-lg leading-8 text-slate-400 max-w-2xl mx-auto">
-				De la personnalisation avancée aux statistiques en temps réel, Plinkk vous offre un outil complet pour créer des pages de liens uniques et performantes.
+				Personnalisez votre thème, suivez vos clics en direct et gérez vos redirections depuis un seul tableau de bord.
 			</p>
 			<div class="mt-8 flex items-center justify-center gap-4">
 				<a href="{dashboardUrl}/login#signup" class="rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/25 hover:bg-violet-500 transition-all hover:scale-105 hover:shadow-violet-500/40">
@@ -59,7 +59,7 @@
 		<section class="mt-32 feat-reveal">
 			<div class="flex flex-col items-center text-center mb-12">
 				<h2 class="text-3xl font-bold text-white sm:text-4xl">Votre page, votre identité</h2>
-				<p class="mt-3 text-slate-400 max-w-xl">Créez des pages de liens uniques qui reflètent parfaitement votre image.</p>
+				<p class="mt-3 text-slate-400 max-w-xl">Adaptez la mise en page, les couleurs et les polices à votre projet.</p>
 			</div>
 			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 				<!-- Features would be mapped here, simplified for brevity -->

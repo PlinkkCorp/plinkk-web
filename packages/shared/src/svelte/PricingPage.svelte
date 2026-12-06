@@ -44,7 +44,7 @@
 			name: "Annuel",
 			price: "49,90 €",
 			period: "an",
-			note: "Environ 4,16 €/mois — 2 mois offerts",
+			note: "4,16 €/mois, 2 mois offerts",
 			badge: "-17 %",
 			tone: "yearly",
 			features: ["Tout le plan Mensuel", "Extensions incluses", "Support prioritaire"]
@@ -96,7 +96,7 @@
 			detail: "Par packs de 5 QR codes.",
 			price: "1 €",
 			unit: "par pack et par mois",
-			description: "Créez des QR codes personnalisés pour vos supports physiques et vos partages."
+			description: "Générez des QR codes personnalisés pour vos cartes, affiches et partages."
 		}
 	];
 
@@ -113,7 +113,7 @@
 		},
 		{
 			question: "Quels moyens de paiement acceptez-vous ?",
-			answer: "Nous acceptons les cartes bancaires (Visa, Mastercard) et PayPal. Le paiement est sécurisé et chiffré."
+			answer: "Nous acceptons les cartes bancaires (Visa, Mastercard) et PayPal. Chaque transaction passe par un paiement chiffré."
 		}
 	];
 </script>
@@ -161,7 +161,7 @@
 	<section class="panel comparison-panel" aria-labelledby="comparison-title">
 		<header class="panel-heading">
 			<h2 id="comparison-title">Comparaison détaillée</h2>
-			<p>Découvrez tout ce qui est inclus dans chaque offre.</p>
+			<p>Comparez les limites et options des deux offres.</p>
 		</header>
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex (Keep the overflow area keyboard-scrollable) -->
 		<div

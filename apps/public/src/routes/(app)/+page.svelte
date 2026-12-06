@@ -72,8 +72,8 @@
 </script>
 
 <Head 
-	title="Plinkk — Votre univers en un seul lien" 
-	description="L'alternative open-source à Linktree. Créez une page de liens magnifique, rapide et entièrement personnalisable en quelques minutes."
+	title="Plinkk | Vos liens sur une seule page" 
+	description="Créez votre page de liens open source en deux minutes. Rapide, sans publicité et personnalisable."
 />
 
 <div class="scroll-progress">
@@ -88,11 +88,11 @@
 		<div class="hero-grid absolute inset-0 pointer-events-none" aria-hidden="true"></div>
 		<div class="hero-layout relative z-10 w-full text-center">
 			<h1 class="reveal hero-title">
-				Votre univers en un lien.
-				<span class="hero-title-accent">Clair, vivant, mémorisable.</span>
+				Tous vos liens sur une page.
+				<span class="hero-title-accent">Rapide, claire, à votre image.</span>
 			</h1>
 			<p class="reveal reveal-delay-2 hero-subtitle">
-				Plinkk rassemble vos contenus, offres et réseaux dans une page qui convertit vraiment. Une expérience fluide inspirée des meilleurs standards creator, avec une vraie identité de marque.
+				Rassemblez vos réseaux, vos projets et vos offres sur une page rapide à charger et simple à personnaliser.
 			</p>
 			<div class="reveal hero-input-stack mx-auto max-w-2xl px-4">
 				<form on:submit|preventDefault={() => {}}>
@@ -117,7 +117,7 @@
 					</span>
 					<span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/10 bg-white/5">
 						<svg class="w-3.5 h-3.5 text-sky-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-						Setup en 2 minutes
+						Prêt en 2 minutes
 					</span>
 					<span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/10 bg-white/5">
 						<svg class="w-3.5 h-3.5 text-orange-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>

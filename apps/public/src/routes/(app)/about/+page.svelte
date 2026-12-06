@@ -15,7 +15,7 @@
 
 <Head 
 	title="À propos" 
-	description="En savoir plus sur Plinkk, le projet open-source qui révolutionne les pages de liens."
+	description="Plinkk : projet open source pour créer et personnaliser des pages de liens rapides."
 	canonical="https://plinkk.fr/about"
 />
 
@@ -36,8 +36,7 @@
 				L'alternative open-source <br> à Linktree.
 			</h1>
 			<p class="mt-6 text-lg leading-8 text-slate-300">
-				Plinkk est conçu pour être rapide, beau et respectueux de votre vie privée. <br class="hidden sm:block">
-				Une expérience fluide, personnalisable et facile à auto-héberger.
+				Une page de liens rapide, personnalisable et respectueuse de vos données.
 			</p>
 			
 			<div class="mt-10 flex flex-col items-center justify-center gap-6">

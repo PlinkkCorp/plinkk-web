@@ -3,7 +3,7 @@
 </script>
 
 <Head
-  title="Accès restreint — Plinkk"
+  title="Accès restreint | Plinkk"
   description="Cette route n'est pas disponible sur ce domaine personnalisé."
 />
 
@@ -12,8 +12,8 @@
     <div class="badge">409 · Domaine personnalisé</div>
     <h1 id="reserved-title">Accès restreint</h1>
     <p>
-      Ce domaine est configuré pour afficher une page Plinkk spécifique. La
-      ressource demandée n’est pas accessible depuis ce domaine.
+      Ce domaine pointe vers une page Plinkk précise. Cette adresse n'y est pas
+      disponible.
     </p>
     <div class="actions">
       <a href="/" class="primary">Retour à l’accueil</a>

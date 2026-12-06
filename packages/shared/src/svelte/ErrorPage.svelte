@@ -18,13 +18,13 @@
 		status === 404
 			? "La page demandée n'existe pas ou a été déplacée."
 			: status >= 500
-				? "Le service rencontre un problème. Réessayez dans quelques instants."
+				? "Le serveur ne répond pas comme prévu. Réessayez dans un instant."
 				: message || "La page demandée n'est pas disponible."
 	);
 </script>
 
 <svelte:head>
-	<title>{status} — {title} | Plinkk</title>
+	<title>{status} | {title} | Plinkk</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

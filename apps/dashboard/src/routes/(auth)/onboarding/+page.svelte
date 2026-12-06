@@ -528,7 +528,7 @@
 </script>
 
 <svelte:head>
-  <title>Bienvenue sur Plinkk ! — Configuration de votre profil</title>
+  <title>Configurer votre profil | Plinkk</title>
 </svelte:head>
 
 <div class="fixed inset-0 pointer-events-none overflow-hidden">
@@ -586,7 +586,7 @@
           <div class="space-y-4">
             <div class="mb-4">
               <h1 class="text-xl font-bold mb-1">Qui es-tu ? 👋</h1>
-              <p class="text-sm text-slate-400">Nomme ton espace et choisis ton URL unique.</p>
+              <p class="text-sm text-slate-400">Choisis ton nom public et ton adresse Plinkk.</p>
             </div>
 
             <div id="field-displayName">
@@ -693,7 +693,7 @@
           <div class="space-y-4">
             <div class="mb-4">
               <h1 class="text-xl font-bold mb-1">Ton style ✨</h1>
-              <p class="text-sm text-slate-400">Personnalise l'apparence de ton profil.</p>
+              <p class="text-sm text-slate-400">Ajoute un avatar, une bio et un thème.</p>
             </div>
 
             <div id="field-avatar">
@@ -760,7 +760,7 @@
                 id="bioInput"
                 rows="3"
                 maxlength="160"
-                placeholder="Dis quelque chose sur toi…"
+                placeholder="Présente-toi en une phrase…"
                 bind:value={bio}
                 oninput={scheduleSave}
                 class="w-full bg-slate-800/70 border border-slate-600/60 focus:border-violet-500 text-white placeholder-slate-500 rounded-xl px-4 py-2.5 text-sm outline-none resize-none"
@@ -817,7 +817,7 @@
             <div class="mb-4">
               <h1 class="text-xl font-bold mb-1">Ton premier lien 🔗</h1>
               <p class="text-sm text-slate-400">
-                Ajoute un lien vers tes réseaux ou ton site (optionnel).
+                Ajoute ton premier lien (optionnel).
               </p>
             </div>
 

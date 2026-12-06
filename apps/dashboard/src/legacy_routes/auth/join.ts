@@ -10,7 +10,6 @@ import { FastifyInstance } from "fastify";
 import z from "zod";
 import { prisma } from "@plinkk/prisma";
 import { sendOtp, verifyOtpCode, verifyMagicToken } from "../../services/otpService";
-import { replyView } from "../../lib/replyView";
 import { createUserSession } from "../../services/sessionService";
 import { logUserAction } from "../../lib/userLogger";
 import { generateNanoId } from "../../utils/generateId";
@@ -25,21 +24,6 @@ export function joinRoutes(fastify: FastifyInstance) {
       select: { id: true, email: true, hasPassword: true, emailVerified: true },
     });
   }
-
-  // ─── GET /join ──────────────────────────────────────────────────────────────
-  fastify.get("/join", async (request, reply) => {
-    const me = await getCurrentUserForJoin(request);
-    if (me && (!me.hasPassword || me.emailVerified)) return reply.redirect("/");
-
-    const queryEmail = (request.query).email ?? "";
-    const formEmail = me?.hasPassword && !me.emailVerified ? me.email : queryEmail;
-    const googleClientId = process.env.GOOGLE_OAUTH2_ID || process.env.ID_CLIENT;
-    return replyView(reply, "join.ejs", null, {
-      error: (request.query).error ?? null,
-      email: formEmail,
-      googleClientId,
-    });
-  });
 
   // ─── POST /join ─────────────────────────────────────────────────────────────
   fastify.post("/join", async (request, reply) => {
@@ -86,21 +70,6 @@ export function joinRoutes(fastify: FastifyInstance) {
     return reply.redirect(
       `/join/verify?email=${encodeURIComponent(rawEmail)}`
     );
-  });
-
-  // ─── GET /join/verify ───────────────────────────────────────────────────────
-  fastify.get("/join/verify", async (request, reply) => {
-    const me = await getCurrentUserForJoin(request);
-    if (me && (!me.hasPassword || me.emailVerified)) return reply.redirect("/");
-
-    const query = request.query as { email?: string; error?: string };
-    const email = (me?.hasPassword && !me.emailVerified ? me.email : query.email || "").trim();
-    if (!email) return reply.redirect("/join");
-
-    return replyView(reply, "join-verify.ejs", null, {
-      email,
-      error: query.error ?? null,
-    });
   });
 
   // ─── POST /join/verify ──────────────────────────────────────────────────────

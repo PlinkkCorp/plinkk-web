@@ -1,9 +1,7 @@
 import "dotenv/config";
 import fastifyStatic from "@fastify/static";
-import fastifyView from "@fastify/view";
 import Fastify from "fastify";
 import path from "path";
-import ejs from "ejs";
 import { readFileSync } from "fs";
 // Prisma client
 import { prisma } from "@plinkk/prisma";
@@ -84,18 +82,6 @@ fastify.register(fastifyRateLimit, {
 fastify.register(fastifyCompress);
 
 // Proxy vers analytics retiré (Umami/analytics supprimés)
-
-const sharedViewsRoot = path.join(__dirname, "..", "..", "..", "packages", "shared", "views");
-fastify.register(fastifyView, {
-  engine: { ejs },
-  root: path.join(__dirname, "views"),
-  options: {
-    views: [
-      path.join(__dirname, "views"),
-      sharedViewsRoot,
-    ],
-  },
-});
 
 fastify.register(fastifyStatic, {
   root: path.join(__dirname, "public"),

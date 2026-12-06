@@ -15,11 +15,19 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.user = user;
 
 	// Protected routes (everything except auth)
-	const isAuthRoute = event.url.pathname.startsWith('/login') || 
-						event.url.pathname.startsWith('/register') || 
-						event.url.pathname.startsWith('/forgot-password') ||
-						event.url.pathname.startsWith('/verify') ||
-						event.url.pathname.startsWith('/join');
+	const authPrefixes = [
+		'/login',
+		'/connect',
+		'/register',
+		'/join',
+		'/forgot-password',
+		'/reset-password',
+		'/auth/forgot-password',
+		'/auth/reset-password',
+		'/verify',
+		'/totp'
+	];
+	const isAuthRoute = authPrefixes.some((prefix) => event.url.pathname.startsWith(prefix));
 
 	if (!user && !isAuthRoute && event.url.pathname !== '/logout') {
 		const returnTo = event.url.pathname + event.url.search;

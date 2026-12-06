@@ -1,5 +1,4 @@
 import fastifyStatic from "@fastify/static";
-import fastifyView from "@fastify/view";
 import fastifyCookie from "@fastify/cookie";
 import fastifyFormbody from "@fastify/formbody";
 import fastifyMultipart from "@fastify/multipart";
@@ -10,7 +9,6 @@ import fastifyCompress from "@fastify/compress";
 import fastifyOAuth2 from "@fastify/oauth2";
 import { FastifyInstance } from "fastify";
 import path from "path";
-import ejs from "ejs";
 import { readFileSync } from "fs";
 import fastifyHttpProxy from "@fastify/http-proxy";
 import fastifyWebsocket from "@fastify/websocket";
@@ -22,18 +20,6 @@ export async function registerPlugins(fastify: FastifyInstance) {
   });
 
   await fastify.register(fastifyCompress);
-
-  const sharedViewsRoot = path.join(__dirname, "..", "..", "..", "..", "packages", "shared", "views");
-  await fastify.register(fastifyView, {
-    engine: { ejs },
-    root: path.join(__dirname, "..", "views"),
-    options: {
-      views: [
-        path.join(__dirname, "..", "views"),
-        sharedViewsRoot,
-      ],
-    },
-  });
 
   await fastify.register(fastifyStatic, {
     root: path.join(__dirname, "..", "public"),

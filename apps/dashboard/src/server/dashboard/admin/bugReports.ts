@@ -1,6 +1,5 @@
 import { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
-import { replyView } from "../../../lib/replyView";
 import { ensurePermission } from "../../../lib/permissions";
 import { requireAuthRedirect } from "../../../middleware/auth";
 import { logAdminAction } from "../../../lib/adminLogger";
@@ -63,66 +62,6 @@ function extractUserThreadMessages(raw: string, createdAt: Date, reportId: strin
 }
 
 export function dashboardAdminBugReportsRoutes(fastify: FastifyInstance) {
-    fastify.get(
-        "/",
-        { preHandler: [requireAuthRedirect] },
-        async (request, reply) => {
-            const ok = await ensurePermission(request, reply, "VIEW_ADMIN", { mode: "redirect" });
-            if (!ok) return;
-
-            const bugReports = await prisma.bugReport.findMany({
-                orderBy: { createdAt: "desc" },
-                include: { 
-                    user: true, 
-                    conversation: {
-                        include: {
-                            messages: {
-                                orderBy: { createdAt: "asc" }
-                            }
-                        }
-                    }
-                },
-                take: 100,
-            });
-
-            // For each bug report, construct the thread including the original message and all replies
-            const bugReportsWithThreads = bugReports.map((report) => {
-                const thread: ThreadMessage[] = [];
-
-                // Add original message
-                thread.push({
-                    id: `origin-${report.id}`,
-                    from: "user",
-                    message: report.message,
-                    userName: report.user?.userName || "Anonyme",
-                    image: report.user?.image || null,
-                    createdAt: report.createdAt,
-                });
-
-                // Add all subsequent messages
-                const messages = report.conversation?.messages || [];
-                messages.forEach((msg: any) => {
-                    thread.push({
-                        id: msg.id,
-                        from: msg.from as "user" | "admin",
-                        message: msg.message,
-                        userName: msg.from === "admin" ? "Admin" : (report.user?.userName || "Utilisateur"),
-                        image: null,
-                        createdAt: msg.createdAt,
-                    });
-                });
-
-                return { ...report, thread };
-            });
-
-            return replyView(reply, "dashboard/admin/bugReports.ejs", request.currentUser!, {
-                bugReports: bugReportsWithThreads,
-                adminName: request.currentUser!.userName,
-                adminAvatar: request.currentUser!.image
-            });
-        }
-    );
-
     fastify.get(
         "/:id/ws",
         { websocket: true, preHandler: [requireAuthRedirect] },

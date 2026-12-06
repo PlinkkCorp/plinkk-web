@@ -2,12 +2,48 @@ import { FastifyInstance } from "fastify";
 import { PlinkkSettings, User, prisma } from "@plinkk/prisma";
 import path from "path";
 import archiver from "archiver";
-import ejs from "ejs";
 import { existsSync } from "fs";
 import { generateBundle } from "../../../../lib/generateBundle";
 import { generateProfileConfig, generateTheme, fetchRemoteFile } from "@plinkk/shared";
 import { canvaData } from "../../../../public/config/canvaConfig";
 import { logUserAction } from "../../../../lib/userLogger";
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function buildExportHtml(options: {
+  title: string;
+  description: string;
+  slug: string;
+}): string {
+  const safeTitle = escapeHtml(options.title);
+  const safeDescription = escapeHtml(options.description);
+  const safeSlug = encodeURIComponent(options.slug);
+
+  return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${safeTitle}</title>
+  <meta name="description" content="${safeDescription}" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/button.css" />
+</head>
+<body>
+  <main id="plinkk-root"></main>
+  <script src="config.js"></script>
+  <script src="${safeSlug}.js"></script>
+</body>
+</html>
+`;
+}
 
 export function plinkksExportRoutes(fastify: FastifyInstance) {
   // TODO : Fix export images
@@ -106,24 +142,13 @@ export function plinkksExportRoutes(fastify: FastifyInstance) {
 
     archive.pipe(reply.raw);
 
-    const showEjsPath = path.join(
-      __dirname, "..", "..", "..", "..", "..", "..", "public", "src", "views", "plinkk", "show.ejs"
-    );
-    if (!existsSync(showEjsPath)) {
-      console.error("show.ejs not found at", showEjsPath);
-      throw new Error("Template show.ejs not found");
-    }
+    const exportHtml = buildExportHtml({
+      title: page.settings?.userName || page.name || page.slug,
+      description: page.settings?.description || "",
+      slug: page.slug,
+    });
 
-    archive.append(
-      await ejs.renderFile(showEjsPath, {
-        page: page,
-        userId: page.userId,
-        username: page.userId,
-        isExport: true,
-        settings: page.settings,
-      }),
-      { name: "index.html" }
-    );
+    archive.append(exportHtml, { name: "index.html" });
     archive.append(js, { name: page.slug + ".js" });
     archive.append(config, { name: "config.js" });
     archive.append(JSON.stringify(themes), { name: "themes.json" });

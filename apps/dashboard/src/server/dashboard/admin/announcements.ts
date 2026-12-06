@@ -1,23 +1,10 @@
 import { FastifyInstance } from "fastify";
 import { Announcement, prisma } from "@plinkk/prisma";
-import { replyView } from "../../../lib/replyView";
 import { ensurePermission } from "../../../lib/permissions";
 import { logAdminAction } from "../../../lib/adminLogger";
-import { requireAuthRedirect, requireAuth } from "../../../middleware/auth";
+import { requireAuth } from "../../../middleware/auth";
 
 export function adminAnnouncementsRoutes(fastify: FastifyInstance) {
-  // ── Page admin ──
-  fastify.get("/", { preHandler: [requireAuthRedirect] }, async function (request, reply) {
-    const ok = await ensurePermission(request, reply, "MANAGE_ANNOUNCEMENTS", { mode: "view", active: "message" });
-    if (!ok) return;
-
-    const roles = await prisma.role.findMany({ orderBy: { priority: "desc" } });
-
-    return replyView(reply, "dashboard/admin/message.ejs", request.currentUser!, {
-      publicPath: request.publicPath,
-      roles,
-    });
-  });
 
   // ── GET all announcements (admin view, not filtered by user) ──
   fastify.get("/api", { preHandler: [requireAuth] }, async function (request, reply) {

@@ -1,9 +1,8 @@
 import { FastifyInstance } from "fastify";
 import { Prisma, prisma } from "@plinkk/prisma";
-import { replyView } from "../../../lib/replyView";
 import { ensurePermission } from "../../../lib/permissions";
 import { verifyRoleIsStaff } from "@plinkk/shared";
-import { requireAuthRedirect, requireAuth } from "../../../middleware/auth";
+import { requireAuth } from "../../../middleware/auth";
 
 interface StatsQuery {
   from?: string;
@@ -68,15 +67,6 @@ function initDateMap<T>(start: Date, end: Date, granularity: "day" | "hour" | "m
 }
 
 export function adminStatsRoutes(fastify: FastifyInstance) {
-  fastify.get("/", { preHandler: [requireAuthRedirect] }, async function (request, reply) {
-    const ok = await ensurePermission(request, reply, "VIEW_STATS", { mode: "view", active: "stats" });
-    if (!ok) return;
-
-    return replyView(reply, "dashboard/admin/stats.ejs", request.currentUser!, {
-      publicPath: request.publicPath,
-    });
-  });
-
   fastify.get<{ Querystring: StatsQuery }>("/users/series", { preHandler: [requireAuth] }, async function (request, reply) {
     const ok = await ensurePermission(request, reply, "VIEW_STATS");
     if (!ok) return;

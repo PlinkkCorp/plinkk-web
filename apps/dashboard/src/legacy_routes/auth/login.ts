@@ -2,54 +2,12 @@ import { FastifyInstance } from "fastify";
 import { randomBytes } from "crypto";
 import z from "zod";
 import { prisma } from "@plinkk/prisma";
-import { slugify } from "@plinkk/shared";
-import { replyView } from "../../lib/replyView";
 import { createUserSession } from "../../services/sessionService";
 import { redirectWithError } from "../../utils/errorRedirect";
 import { logUserAction } from "../../lib/userLogger";
 import { sendOtp } from "../../services/otpService";
 
 export function loginRoutes(fastify: FastifyInstance) {
-  fastify.get("/login", async (request, reply) => {
-    const currentUserId = request.session.get("data");
-
-    if (currentUserId && !String(currentUserId).includes("__totp")) {
-      try {
-        const exists = await prisma.user.findUnique({
-          where: { id: String(currentUserId) },
-          select: { id: true },
-        });
-        if (exists) {
-          return reply.redirect("/");
-        }
-        request.session.delete();
-      } catch {
-        try {
-          request.session.delete();
-        } catch { }
-      }
-    }
-
-    const currentUser =
-      currentUserId && String(currentUserId).includes("__totp")
-        ? await prisma.user.findUnique({
-          where: { id: String(currentUserId).split("__")[0] },
-        })
-        : null;
-
-    const returnToQuery =
-      (request.query as { returnTo: string })?.returnTo || "";
-    const emailQuery = (request.query as { email?: string })?.email || "";
-    const stepQuery = (request.query as { step?: string })?.step || "";
-
-    const googleClientId = process.env.GOOGLE_OAUTH2_ID || process.env.ID_CLIENT;
-    return await replyView(reply, "connect.ejs", currentUser, {
-      returnTo: returnToQuery,
-      email: emailQuery,
-      step: stepQuery,
-      googleClientId,
-    });
-  });
 
   fastify.post("/login/email", async (request, reply) => {
     const currentUserId = request.session.get("data");

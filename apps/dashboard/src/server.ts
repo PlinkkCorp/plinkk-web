@@ -131,15 +131,8 @@ async function bootstrap() {
     return reply.callNotFound();
   });
 
-  fastify.setNotFoundHandler((request, reply) => {
-    if (request.raw.url?.startsWith("/api")) {
-      return reply.code(404).send({ error: "Not Found" });
-    }
-    const sessionData = request.session.get("data");
-    const userId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
-    return reply
-      .code(404)
-      .view("erreurs/404.ejs", { currentUser: userId ? { id: userId } : null });
+  fastify.setNotFoundHandler((_request, reply) => {
+    return reply.code(404).send({ error: "Not Found" });
   });
 
   fastify.setErrorHandler((error, request, reply) => {
@@ -155,29 +148,18 @@ async function bootstrap() {
     );
 
     if (error instanceof AppError) {
-      if (request.raw.url?.startsWith("/api")) {
-        return reply.code(error.statusCode).send({
-          error: error.code.toLowerCase(),
-          message: error.message
-        });
-      }
-      const sessionData = request.session.get("data");
-      const userId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
-      const template = error.statusCode === 404 ? "erreurs/404.ejs" : "erreurs/500.ejs";
-      return reply.code(error.statusCode).view(template, {
+      return reply.code(error.statusCode).send({
+        error: error.code.toLowerCase(),
         message: error.message,
-        currentUser: userId ? { id: userId } : null,
       });
     }
 
     if (request.raw.url?.startsWith("/api")) {
       return reply.code(500).send({ error: "internal_server_error" });
     }
-    const sessionData = request.session.get("data");
-    const userId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
-    return reply.code(500).view("erreurs/500.ejs", {
+    return reply.code(500).send({
+      error: "internal_server_error",
       message: error instanceof Error ? error.message : "",
-      currentUser: userId ? { id: userId } : null,
     });
   });
 

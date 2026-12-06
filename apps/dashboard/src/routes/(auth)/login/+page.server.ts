@@ -7,6 +7,28 @@ import { logUserAction } from '../../../lib/userLogger';
 import bcrypt from 'bcryptjs';
 import z from 'zod';
 
+async function checkUserBan(email: string): Promise<string | null> {
+	try {
+		const ban = await prisma.bannedEmail.findFirst({
+			where: { email, revoquedAt: null }
+		});
+		if (ban) {
+			const isActive =
+				ban.time == null ||
+				ban.time < 0 ||
+				new Date(ban.createdAt).getTime() + ban.time * 60000 > Date.now();
+			if (isActive) {
+				return `Votre compte a été banni pour la raison suivante: ${
+					ban.reason || 'Violation des règles'
+				}. Veuillez contacter l'administration pour plus de détails à contact@plinkk.fr`;
+			}
+		}
+	} catch {
+		// ignore ban check errors
+	}
+	return null;
+}
+
 export const load: PageServerLoad = async ({ locals, url }) => {
 	if (locals.user) {
 		throw redirect(302, '/');
@@ -17,20 +39,21 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		email: url.searchParams.get('email') || '',
 		step: url.searchParams.get('step') || 'choice',
 		error: url.searchParams.get('error') || null,
-		googleClientId: process.env.GOOGLE_OAUTH2_ID || process.env.ID_CLIENT
+		message: url.searchParams.get('message') || null,
+		googleClientId: process.env.GOOGLE_OAUTH2_ID || process.env.ID_CLIENT || ''
 	};
 };
 
 export const actions: Actions = {
-	email: async ({ request, url }) => {
+	email: async ({ request }) => {
 		const data = await request.formData();
 		const email = String(data.get('email') || '').trim().toLowerCase();
 		const returnTo = String(data.get('returnTo') || '');
 
 		try {
 			z.string().email().parse(email);
-		} catch (e) {
-			return fail(400, { error: 'Email invalide', email });
+		} catch {
+			return fail(400, { error: 'Email invalide', email, step: 'choice' });
 		}
 
 		const user = await prisma.user.findFirst({
@@ -39,51 +62,87 @@ export const actions: Actions = {
 		});
 
 		if (!user) {
-			return fail(404, { error: 'Utilisateur introuvable', email });
+			return fail(404, { error: 'Utilisateur introuvable', email, step: 'choice' });
 		}
 
-		// Ban check logic (simplified for now or imported if available)
-		// For now, let's just proceed to password or OTP
+		const banReason = await checkUserBan(user.email);
+		if (banReason) {
+			return fail(403, { error: banReason, email, step: 'choice' });
+		}
 
 		if (!user.hasPassword) {
 			const otpResult = await sendOtp(email);
 			if (!otpResult.ok) {
-				return fail(500, { error: 'Erreur lors de l\'envoi de l\'OTP', email });
+				const msgs: Record<string, string> = {
+					cooldown: `Attends encore ${otpResult.cooldownSeconds || 0}s avant de renvoyer un email.`,
+					max_sends: "Tu as atteint la limite d'envois. Réessaie dans 15 minutes.",
+					quota_exceeded: 'Le service de connexion OTP est temporairement indisponible.',
+					registration_disabled: 'La connexion OTP est temporairement indisponible.',
+					send_failed: "Impossible d'envoyer le code OTP pour le moment."
+				};
+				return fail(400, {
+					error: msgs[otpResult.error || 'send_failed'] || "Erreur lors de l'envoi de l'OTP",
+					email,
+					step: 'choice'
+				});
 			}
 			throw redirect(302, `/join/verify?email=${encodeURIComponent(email)}`);
 		}
 
-		throw redirect(302, `/login?step=password&email=${encodeURIComponent(email)}&returnTo=${encodeURIComponent(returnTo)}`);
+		const params = new URLSearchParams({ step: 'password', email });
+		if (returnTo) params.set('returnTo', returnTo);
+		throw redirect(302, `/login?${params.toString()}`);
 	},
 
 	login: async (event) => {
-		const { request, getClientAddress } = event;
+		const { request, getClientAddress, cookies } = event;
 		const data = await request.formData();
 		const email = String(data.get('email') || '').trim().toLowerCase();
 		const password = String(data.get('password') || '');
 		const returnTo = String(data.get('returnTo') || '');
+
+		try {
+			z.string().email().parse(email);
+		} catch {
+			return fail(400, { error: 'Email invalide', email, step: 'password' });
+		}
 
 		const user = await prisma.user.findFirst({
 			where: { email },
 			include: { role: true }
 		});
 
-		if (!user || !user.hasPassword) {
-			return fail(401, { error: 'Identifiants incorrects', email });
+		if (!user) {
+			return fail(401, { error: 'Identifiants incorrects', email, step: 'password' });
+		}
+
+		if (!user.hasPassword) {
+			return fail(400, {
+				error: 'Ce compte utilise la connexion par email (OTP).',
+				email,
+				step: 'password'
+			});
 		}
 
 		const valid = await bcrypt.compare(password, user.password);
 		if (!valid) {
-			return fail(401, { error: 'Identifiants incorrects', email });
+			return fail(401, { error: 'Mot de passe incorrect', email, step: 'password' });
 		}
 
-		// Handle TOTP if enabled
+		const banReason = await checkUserBan(user.email);
+		if (banReason) {
+			return fail(403, { error: banReason, email, step: 'password' });
+		}
+
 		if (user.twoFactorEnabled) {
-			// Save partial auth state in session/locals? 
-			// For now, let's keep it simple or follow existing logic
-			// request.session.set("data", user.id + "__totp");
-			// Since we use our own session, we might need a temporary session for TOTP
-			throw redirect(302, `/totp?returnTo=${encodeURIComponent(returnTo)}`);
+			cookies.set('plinkk-totp', user.id, {
+				path: '/',
+				httpOnly: true,
+				sameSite: 'lax',
+				secure: process.env.NODE_ENV === 'production',
+				maxAge: 300
+			});
+			throw redirect(302, `/totp${returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`);
 		}
 
 		await prisma.user.update({
@@ -91,7 +150,7 @@ export const actions: Actions = {
 			data: { lastLogin: new Date() }
 		});
 
-		await createUserSession(user.id, event as any);
+		await createUserSession(user.id, event);
 		await logUserAction(user.id, 'LOGIN', undefined, { method: 'PASSWORD' }, getClientAddress());
 
 		throw redirect(302, returnTo || '/');

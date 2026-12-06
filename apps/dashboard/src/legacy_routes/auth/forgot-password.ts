@@ -1,29 +1,23 @@
 import { FastifyInstance } from "fastify";
 import z from "zod";
 import { prisma } from "@plinkk/prisma";
-import { replyView } from "../../lib/replyView";
 import { generateToken } from "../../lib/token";
 import { logUserAction } from "../../lib/userLogger";
 import { EmailService } from "../../services/emailService";
 
 export function forgotPasswordRoutes(fastify: FastifyInstance) {
-    // GET: Show forgot password request page
-    fastify.get("/auth/forgot-password", async (request, reply) => {
-        return await replyView(reply, "auth/forgot-password.ejs", null, {});
-    });
-
     // POST: Process forgot password request
     fastify.post("/auth/forgot-password", async (request, reply) => {
         const { email } = request.body as { email?: string };
 
         if (!email) {
-            return await replyView(reply, "auth/forgot-password.ejs", null, { error: "L'e-mail est requis." });
+            return reply.redirect(`/auth/forgot-password?error=${encodeURIComponent("L'e-mail est requis.")}`);
         }
 
         try {
             z.string().email().parse(email);
         } catch {
-            return await replyView(reply, "auth/forgot-password.ejs", null, { error: "E-mail invalide.", email });
+            return reply.redirect(`/auth/forgot-password?error=${encodeURIComponent("E-mail invalide.")}&email=${encodeURIComponent(email)}`);
         }
 
         const user = await prisma.user.findUnique({
@@ -57,24 +51,7 @@ export function forgotPasswordRoutes(fastify: FastifyInstance) {
         }
 
         // Always show success to prevent email enumeration
-        return await replyView(reply, "auth/forgot-password.ejs", null, { success: true });
-    });
-
-    // GET: Show password reset form
-    fastify.get("/auth/reset-password", async (request, reply) => {
-        const { token } = request.query as { token?: string };
-
-        if (!token) {
-            return reply.redirect("/login?error=Lien invalide.");
-        }
-
-        const magic = await prisma.magicLink.findUnique({ where: { token } });
-
-        if (!magic || magic.expiresAt < new Date()) {
-            return reply.redirect("/login?error=Lien expiré ou invalide.");
-        }
-
-        return await replyView(reply, "auth/reset-password.ejs", null, { token });
+        return reply.redirect("/auth/forgot-password?success=1");
     });
 
     // POST: Process password reset
@@ -86,15 +63,15 @@ export function forgotPasswordRoutes(fastify: FastifyInstance) {
         };
 
         if (!token || !password || !confirmPassword) {
-            return await replyView(reply, "auth/reset-password.ejs", null, { token, error: "Tous les champs sont requis." });
+            return reply.redirect(`/auth/reset-password?token=${encodeURIComponent(token || "")}&error=${encodeURIComponent("Tous les champs sont requis.")}`);
         }
 
         if (password !== confirmPassword) {
-            return await replyView(reply, "auth/reset-password.ejs", null, { token, error: "Les mots de passe ne correspondent pas." });
+            return reply.redirect(`/auth/reset-password?token=${encodeURIComponent(token)}&error=${encodeURIComponent("Les mots de passe ne correspondent pas.")}`);
         }
 
         if (password.length < 8) {
-            return await replyView(reply, "auth/reset-password.ejs", null, { token, error: "Le mot de passe doit faire au moins 8 caractères." });
+            return reply.redirect(`/auth/reset-password?token=${encodeURIComponent(token)}&error=${encodeURIComponent("Le mot de passe doit faire au moins 8 caractères.")}`);
         }
 
         const magic = await prisma.magicLink.findUnique({ where: { token } });

@@ -7,8 +7,21 @@
 
 	export let data;
 
+	const authPrefixes = [
+		'/login',
+		'/connect',
+		'/register',
+		'/join',
+		'/forgot-password',
+		'/reset-password',
+		'/auth/forgot-password',
+		'/auth/reset-password',
+		'/verify',
+		'/totp',
+		'/onboarding'
+	];
 	$: user = data.user;
-	$: isAuthPage = $page.url.pathname.startsWith('/login') || $page.url.pathname.startsWith('/onboarding');
+	$: isAuthPage = authPrefixes.some((prefix) => $page.url.pathname.startsWith(prefix));
 </script>
 
 <svelte:head>

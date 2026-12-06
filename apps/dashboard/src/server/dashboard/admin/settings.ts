@@ -1,41 +1,10 @@
 import { FastifyInstance } from "fastify";
-import { replyView } from "../../../lib/replyView";
 import { ensurePermission } from "../../../lib/permissions";
 import { logAdminAction } from "../../../lib/adminLogger";
-import { requireAuthRedirect, requireAuth } from "../../../middleware/auth";
+import { requireAuth } from "../../../middleware/auth";
 import { prisma } from "@plinkk/prisma";
 
 export function adminSettingsRoutes(fastify: FastifyInstance) {
-  // Page des paramètres
-  fastify.get("/", { preHandler: [requireAuthRedirect] }, async function (request, reply) {
-    const ok = await ensurePermission(request, reply, "MANAGE_SITE_SETTINGS", { mode: "view", active: "settings" });
-    if (!ok) return;
-
-    // Récupérer tous les paramètres Discord
-    const discordSettings = await prisma.siteSetting.findMany({
-      where: {
-        key: {
-          in: [
-            "discord_webhook_patchnotes",
-            "discord_webhook_quota_alerts",
-            "discord_alerts_enabled",
-            "email_economy_mode_enabled"
-          ]
-        }
-      }
-    });
-
-    const settings: Record<string, string> = {};
-    discordSettings.forEach(s => {
-      settings[s.key] = s.value;
-    });
-
-    return replyView(reply, "dashboard/admin/settings.ejs", request.currentUser!, {
-      publicPath: request.publicPath,
-      settings
-    });
-  });
-
   // Mettre à jour un paramètre
   fastify.post("/update", { preHandler: [requireAuth] }, async function (request, reply) {
     const ok = await ensurePermission(request, reply, "MANAGE_SITE_SETTINGS");

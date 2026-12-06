@@ -6,8 +6,7 @@
  */
 import { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
-import { replyView } from "../lib/replyView";
-import { requireAuthRedirect, requireAuth, requireAuthWithUser } from "../middleware/auth";
+import { requireAuth, requireAuthWithUser } from "../middleware/auth";
 import { createPlinkkForUser, slugify, isReservedSlug } from "@plinkk/shared";
 import { logUserAction } from "../lib/userLogger";
 import { profileData as profileConfig } from "@plinkk/shared";
@@ -27,42 +26,6 @@ interface OnboardingData {
 }
 
 export function onboardingRoutes(fastify: FastifyInstance) {
-  // ─── GET /onboarding ────────────────────────────────────────────────────────
-  fastify.get(
-    "/onboarding",
-    { preHandler: [requireAuthRedirect] },
-    async (request, reply) => {
-      const user = request.currentUser!;
-
-      if (user.onboardingCompleted) {
-        return reply.redirect("/");
-      }
-
-      // Charger le brouillon s'il existe
-      const draft = await prisma.onboardingDraft.findUnique({
-        where: { userId: user.id },
-      });
-
-      // Pré-remplir le slug depuis le plinkk déjà créé lors de l'inscription
-      const draftData: Record<string, unknown> = Object.assign({}, (draft?.data && typeof draft.data === 'object' && !Array.isArray(draft.data)) ? draft.data as Record<string, unknown> : {});
-      if (!draftData.slug) {
-        const existingPlinkk = await prisma.plinkk.findFirst({
-          where: { userId: user.id },
-          select: { slug: true },
-          orderBy: { index: "asc" },
-        });
-        if (existingPlinkk?.slug) {
-          draftData.slug = existingPlinkk.slug;
-        }
-      }
-
-      return replyView(reply, "onboarding.ejs", user, {
-        draft: draftData,
-        step: draft?.step ?? 1,
-      });
-    }
-  );
-
   // ─── POST /onboarding/draft ─────────────────────────────────────────────────
   fastify.post(
     "/onboarding/draft",

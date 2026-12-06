@@ -1,6 +1,6 @@
 import { prisma } from "@plinkk/prisma";
 import { FastifyReply, FastifyRequest } from "fastify";
-import { UnauthorizedError, ForbiddenError, replyView } from "@plinkk/shared";
+import { UnauthorizedError, ForbiddenError } from "@plinkk/shared";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -72,7 +72,7 @@ export async function ensurePermission(
     : await userHasPermission(meId, keyOrKeys);
   if (!ok) {
     if (mode === "view" && request.currentUser) {
-      await replyView(reply, "dashboard/admin/forbidden.ejs", request.currentUser, { active: options?.active || "" }, {}, 403);
+      reply.code(403).send({ error: "forbidden" });
       return false;
     } else if (mode === "redirect") {
       reply.redirect(options?.redirectTo || "/");

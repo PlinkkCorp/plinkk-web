@@ -144,7 +144,7 @@ export async function requireStaffRedirect(request: FastifyRequest, reply: Fasti
   }
 
   if (!verifyRoleIsStaff(user.role)) {
-    return reply.code(403).view("erreurs/403.ejs", { currentUser: user });
+    return reply.code(403).send({ error: "forbidden" });
   }
 
   request.userId = userId as string;

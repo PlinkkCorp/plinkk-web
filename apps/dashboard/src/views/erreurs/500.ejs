@@ -1,8 +1,0 @@
-<% if (typeof frontendUrl==='undefined' ) { var frontendUrl='https://plinkk.fr' ; } %>
-  <%- include('partials/head', { title: 'Erreur serveur - Plinkk' }) %>
-
-    <%- include('partials/header', { frontendUrl: frontendUrl }) %>
-
-      <%- include('partials/errors/500') %>
-
-        <%- include('partials/footer') %>

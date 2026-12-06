@@ -66,9 +66,7 @@ export function plinkkPagesRoutes(fastify: FastifyInstance) {
       const { id } = request.params;
       const page = await prisma.plinkk.findUnique({ where: { id } });
       if (!page || page.userId !== userId)
-        return reply
-          .code(404)
-          .view("erreurs/404.ejs", { user: { id: userId } });
+        return reply.code(404).send({ error: "not_found" });
       return reply.redirect(
         `/edit?plinkkId=${encodeURIComponent(id)}`
       );
@@ -94,7 +92,7 @@ export function plinkkPagesRoutes(fastify: FastifyInstance) {
     const body = request.body as { title: string, slug: string, visibility: string, isActive: string, isDefault: string };
     const page = await prisma.plinkk.findUnique({ where: { id } });
     if (!page || page.userId !== userId)
-      return reply.code(404).view("erreurs/404.ejs", { user: { id: userId } });
+      return reply.code(404).send({ error: "not_found" });
     const me = await prisma.user.findUnique({
       where: { id: userId },
       select: { hasPassword: true, emailVerified: true },
@@ -109,10 +107,7 @@ export function plinkkPagesRoutes(fastify: FastifyInstance) {
         if (await isReservedSlug(prisma, s))
           return reply
             .code(400)
-            .view("erreurs/500.ejs", {
-              message: "Slug réservé",
-              user: { id: userId },
-            });
+            .send({ error: "reserved_slug", message: "Slug réservé" });
         data.slug = await suggestUniqueSlug(prisma, userId, s);
       }
     }
@@ -167,9 +162,7 @@ export function plinkkPagesRoutes(fastify: FastifyInstance) {
       const mode = String((request.body as { mode: string })?.mode || "soft");
       const page = await prisma.plinkk.findUnique({ where: { id } });
       if (!page || page.userId !== userId)
-        return reply
-          .code(404)
-          .view("erreurs/404.ejs", { user: { id: userId } });
+        return reply.code(404).send({ error: "not_found" });
       if (page.isDefault) {
         const others = await prisma.plinkk.count({
           where: { userId, NOT: { id } },
@@ -203,9 +196,7 @@ export function plinkkPagesRoutes(fastify: FastifyInstance) {
       const { id } = request.params;
       const page = await prisma.plinkk.findUnique({ where: { id } });
       if (!page || page.userId !== userId)
-        return reply
-          .code(404)
-          .view("erreurs/404.ejs", { user: { id: userId } });
+        return reply.code(404).send({ error: "not_found" });
       if (page.isDefault) return reply.redirect("/plinkks");
       const prev = await prisma.plinkk.findFirst({
         where: { userId, isDefault: true },
@@ -241,9 +232,7 @@ export function plinkkPagesRoutes(fastify: FastifyInstance) {
       const { id } = request.params;
       const page = await prisma.plinkk.findUnique({ where: { id } });
       if (!page || page.userId !== userId)
-        return reply
-          .code(404)
-          .view("erreurs/404.ejs", { user: { id: userId } });
+        return reply.code(404).send({ error: "not_found" });
       return reply.redirect(
         `/stats?plinkkId=${encodeURIComponent(id)}`
       );

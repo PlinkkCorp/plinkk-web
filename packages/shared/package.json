@@ -14,15 +14,12 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.0.0",
     "@fastify/secure-session": "*",
-    "@fastify/view": "*",
     "@plinkk/prisma": "workspace:*",
-    "ejs": "^3.0.0",
     "esbuild": "^0.25.10",
     "fastify": "*",
     "nanoid": "^3.3.11"
   },
   "devDependencies": {
-    "@types/ejs": "^3.1.5",
     "@types/http-proxy": "^1.17.17",
     "@types/node": "^25.2.0",
     "typescript": "^5.0.0"

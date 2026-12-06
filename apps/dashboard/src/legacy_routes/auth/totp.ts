@@ -5,23 +5,6 @@ import { createUserSession } from "../../services/sessionService";
 import { logUserAction } from "../../lib/userLogger";
 
 export function totpRoutes(fastify: FastifyInstance) {
-  fastify.get("/totp", (request, reply) => {
-    const currentUserIdTotp = request.session.get("data") as string | undefined;
-    
-    if (!currentUserIdTotp) {
-      return reply.redirect("/login");
-    }
-
-    const parts = String(currentUserIdTotp).split("__");
-    
-    if (parts.length === 2 && parts[1] === "totp") {
-      const returnToQuery = (request.query as { returnTo: string })?.returnTo || "";
-      return reply.view("totp.ejs", { returnTo: returnToQuery });
-    }
-
-    return reply.redirect("/login");
-  });
-
   fastify.post("/totp", async (request, reply) => {
     const { totp } = request.body as { totp: string };
     const currentUserIdTotp = request.session.get("data") as string | undefined;

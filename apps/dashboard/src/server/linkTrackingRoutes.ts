@@ -32,7 +32,7 @@ export function linkTrackingRoutes(fastify: FastifyInstance) {
     });
 
     if (!qrCode || !qrCode.isActive) {
-      return reply.code(404).view("erreurs/404.ejs", { currentUser: null });
+      return reply.code(404).send({ error: "qr_code_not_found" });
     }
 
     try {
@@ -77,13 +77,14 @@ export function linkTrackingRoutes(fastify: FastifyInstance) {
     });
     
     if (!redirect) {
-      return reply.code(404).view("erreurs/404.ejs", { currentUser: null });
+      return reply.code(404).send({ error: "redirect_not_found" });
     }
     
     if (redirect.expiresAt && redirect.expiresAt < new Date()) {
-      return reply.code(410).view("erreurs/410.ejs", { 
-        title: "Lien expiré", 
-        message: "Ce lien de redirection a expiré." 
+      return reply.code(410).send({
+        error: "link_expired",
+        title: "Lien expiré",
+        message: "Ce lien de redirection a expiré.",
       });
     }
     
@@ -119,12 +120,12 @@ export function linkTrackingRoutes(fastify: FastifyInstance) {
     });
     
     if (!link) {
-      return reply.code(404).view("erreurs/404.ejs", { currentUser: null });
+      return reply.code(404).send({ error: "link_not_found" });
     }
     
     // Vérifier que la plinkk est active et publique
     if (link.plinkk && (!link.plinkk.isActive || !link.plinkk.isPublic)) {
-      return reply.code(404).view("erreurs/404.ejs", { currentUser: null });
+      return reply.code(404).send({ error: "link_not_found" });
     }
     
     // Enregistrer le clic

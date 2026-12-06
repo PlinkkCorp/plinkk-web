@@ -27,7 +27,7 @@ RUN bun run --filter @plinkk/shared build
 
 RUN bunx @fastify/secure-session > apps/dashboard/src/secret-key
 
-RUN bun run --filter @plinkk/dashboard build
+RUN DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy" bun run --filter @plinkk/dashboard build
 
 CMD ["bun", "run", "--filter", "@plinkk/dashboard", "start"]
 

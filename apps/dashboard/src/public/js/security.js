@@ -2,7 +2,7 @@ export function isSafeUrl(url) {
     if (typeof url !== "string") return false;
     const s = url.trim();
     if (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s)) return true;
-    if (s.startsWith('/')) return true;
+    if (s.startsWith('/') && !s.startsWith('//') && !s.startsWith('/\\')) return true;
     return /^https?:\/\//i.test(s);
 }
 

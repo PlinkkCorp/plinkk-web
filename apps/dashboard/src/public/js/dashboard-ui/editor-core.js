@@ -390,41 +390,50 @@ function renderPlinkk(config) {
       let embedHtml =
         '<div style="padding:20px;text-align:center;opacity:0.6;">Contenu intégré vide</div>';
       if (link.embedData.url) {
-        let embedUrl = link.embedData.url;
+        let embedUrl = "";
         let isSpotify = false;
         let isYouTube = false;
+        const isAllowedEmbedHost = (hostname, domain) => {
+          const h = String(hostname || "").toLowerCase();
+          return h === domain || h.endsWith("." + domain);
+        };
         try {
-          const urlObj = new URL(embedUrl);
-          if (
-            urlObj.hostname.includes("youtube.com") ||
-            urlObj.hostname.includes("youtu.be")
-          ) {
-            isYouTube = true;
-            let videoId = null;
-            if (urlObj.hostname.includes("youtu.be"))
-              videoId = urlObj.pathname.slice(1);
-            else if (urlObj.pathname.includes("/watch"))
-              videoId = urlObj.searchParams.get("v");
-            else if (urlObj.pathname.includes("/embed/"))
-              videoId = urlObj.pathname.split("/embed/")[1];
-            if (videoId)
-              embedUrl = `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`;
-          }
-          if (urlObj.hostname.includes("spotify.com")) {
-            isSpotify = true;
-            if (!urlObj.pathname.includes("/embed"))
-              embedUrl = `https://open.spotify.com/embed${urlObj.pathname}`;
+          const urlObj = new URL(link.embedData.url);
+          if (urlObj.protocol === "https:" || urlObj.protocol === "http:") {
+            embedUrl = urlObj.toString();
+            if (
+              isAllowedEmbedHost(urlObj.hostname, "youtube.com") ||
+              isAllowedEmbedHost(urlObj.hostname, "youtu.be")
+            ) {
+              isYouTube = true;
+              let videoId = null;
+              if (isAllowedEmbedHost(urlObj.hostname, "youtu.be"))
+                videoId = urlObj.pathname.slice(1);
+              else if (urlObj.pathname.includes("/watch"))
+                videoId = urlObj.searchParams.get("v");
+              else if (urlObj.pathname.includes("/embed/"))
+                videoId = urlObj.pathname.split("/embed/")[1];
+              if (videoId)
+                embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?rel=0&modestbranding=1`;
+            }
+            if (isAllowedEmbedHost(urlObj.hostname, "spotify.com")) {
+              isSpotify = true;
+              if (!urlObj.pathname.includes("/embed"))
+                embedUrl = `https://open.spotify.com/embed${urlObj.pathname}`;
+            }
           }
         } catch (e) {
           console.error("Caught error", e);
         }
 
-        let style = "width:100%;border:none;display:block;";
-        if (isSpotify) style += "height:152px;";
-        else if (isYouTube) style += "aspect-ratio:16/9;height:auto;";
-        else style += "height:300px;";
+        if (embedUrl) {
+          let style = "width:100%;border:none;display:block;";
+          if (isSpotify) style += "height:152px;";
+          else if (isYouTube) style += "aspect-ratio:16/9;height:auto;";
+          else style += "height:300px;";
 
-        embedHtml = `<iframe src="${embedUrl}" style="${style}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+          embedHtml = `<iframe src="${escapeHtml(embedUrl)}" style="${style}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        }
       }
 
       return `
@@ -454,7 +463,8 @@ function renderPlinkk(config) {
 
     // --- FORM ---
     if (link.type === "FORM") {
-      const linkIcon = link.icon || "https://cdn.plinkk.fr/icons/mail.svg";
+      const linkIcon =
+        link.icon || "https://cdn.plinkk.fr/plinkk-image/icons/mail.svg";
       const formTextColor = isLight ? "#000000" : btnText;
 
       return `

@@ -3,22 +3,24 @@
   "version": "1.1.5",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./svelte/*": "./src/svelte/*"
+  },
   "scripts": {
     "build": "bunx tsc"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.0.0",
     "@fastify/secure-session": "*",
-    "@fastify/view": "*",
     "@plinkk/prisma": "workspace:*",
-    "ejs": "^3.0.0",
     "esbuild": "^0.28.1",
     "fastify": "*",
     "nanoid": "^3.3.11",
     "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@types/ejs": "^3.1.5",
     "@types/http-proxy": "^1.17.17",
     "@types/node": "^25.2.0",
     "typescript": "^5.0.0"

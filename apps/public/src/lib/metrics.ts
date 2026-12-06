@@ -1,5 +1,5 @@
 import { prisma } from "@plinkk/prisma";
-import { FastifyRequest } from "fastify";
+import type { FastifyRequest } from "fastify";
 
 export type PublicMetrics = {
   userCount: number;

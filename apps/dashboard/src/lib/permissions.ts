@@ -9,8 +9,8 @@
  */
 
 import { prisma } from "@plinkk/prisma";
-import { FastifyReply, FastifyRequest } from "fastify";
-import { UnauthorizedError, ForbiddenError, replyView } from "@plinkk/shared";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import { UnauthorizedError, ForbiddenError } from "@plinkk/shared";
 
 /**
  * Interface for session data
@@ -121,7 +121,7 @@ export async function ensurePermission(
     : await userHasPermission(meId, keyOrKeys);
   if (!ok) {
     if (mode === "view" && request.currentUser) {
-      await replyView(reply, "dashboard/admin/forbidden.ejs", request.currentUser, { active: options?.active || "" }, {}, 403);
+      reply.code(403).send({ error: "forbidden" });
       return false;
     } else if (mode === "redirect") {
       return reply.redirect(options?.redirectTo || "/");

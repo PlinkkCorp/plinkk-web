@@ -1,5 +1,7 @@
-import { FastifyInstance } from "fastify";
-import { prisma, Prisma } from "@plinkk/prisma";
+import crypto from "node:crypto";
+import type { FastifyInstance } from "fastify";
+import { prisma } from "@plinkk/prisma";
+import type { Prisma } from "@plinkk/prisma";
 import { recordPlinkkView } from "@plinkk/shared";
 import { shouldRecordProfileView, shouldRecordLinkClick } from "../middleware/ipRateLimit";
 
@@ -124,7 +126,7 @@ export function trackingRoutes(fastify: FastifyInstance) {
     // Generate or reuse a tracking session ID via cookie
     let trackingId = (request.cookies as Record<string, string>)?.["plinkk_tid"];
     if (!trackingId) {
-      trackingId = Math.random().toString(36).substring(2) + Date.now().toString(36);
+      trackingId = crypto.randomUUID();
       reply.setCookie("plinkk_tid", trackingId, {
         path: "/",
         maxAge: 365 * 24 * 60 * 60,

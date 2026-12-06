@@ -1,7 +1,7 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
 import { UnauthorizedError, NotFoundError } from "@plinkk/shared";
-import { bugReportClients, broadcastToBugReport, ThreadMessage } from "../../../services/bugReportSocketService";
+import { bugReportClients, broadcastToBugReport, type ThreadMessage } from "../../../services/bugReportSocketService";
 
 export function apiMeBugReportsRoutes(fastify: FastifyInstance) {
     // Respond to a bug report

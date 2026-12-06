@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma, Prisma } from "@plinkk/prisma";
 import { logUserAction } from "../../lib/userLogger";
 import {
@@ -252,7 +252,7 @@ export function apiUsersRoutes(fastify: FastifyInstance) {
       where: { id: meId as string },
       select: { role: true },
     });
-    if (!me) return reply.code(401).send({ error: "Unauthorized" });
+    if (!me || !me.role) return reply.code(401).send({ error: "Unauthorized" });
     const { id } = request.params as { id: string };
     const { role } = request.body as { role: string };
     const dbRole = await prisma.role.findFirst({
@@ -296,7 +296,7 @@ export function apiUsersRoutes(fastify: FastifyInstance) {
     const ok = await ensurePermission(request, reply, 'MANAGE_USERS');
     if (!ok) return;
     const { id } = request.params as { id: string };
-    const cosmetics = request.body;
+    const cosmetics = request.body as Prisma.CosmeticUpdateOneWithoutUserNestedInput;
     const updated = await prisma.user.update({
       where: { id },
       data: { cosmetics },

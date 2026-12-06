@@ -1,72 +1,55 @@
-import { FastifyInstance } from "fastify";
-import { replyView } from "../../../lib/replyView";
+import type { FastifyInstance } from "fastify";
 import { ensurePermission } from "../../../lib/permissions";
 import { logAdminAction } from "../../../lib/adminLogger";
-import { requireAuthRedirect, requireAuth } from "../../../middleware/auth";
+import { requireAuth } from "../../../middleware/auth";
 import { prisma } from "@plinkk/prisma";
 
-const ALLOWED_WEBHOOK_HOSTS = ["discord.com", "discordapp.com"];
+function getSafeDiscordWebhookOrigin(hostname: string): string {
+  switch (hostname.toLowerCase()) {
+    case "discord.com":
+      return "https://discord.com";
+    case "discordapp.com":
+      return "https://discordapp.com";
+    case "ptb.discord.com":
+      return "https://ptb.discord.com";
+    case "canary.discord.com":
+      return "https://canary.discord.com";
+    default:
+      throw new Error("Invalid host for Discord webhook URL");
+  }
+}
+
+const DISCORD_WEBHOOK_PATH_RE = /^\/api\/webhooks\/([0-9]{10,25})\/([A-Za-z0-9_-]{20,120})$/;
+
+function getSafeDiscordWebhookUrl(urlString: string): URL {
+  const url = new URL(urlString);
+
+  if (url.protocol !== "https:" || url.username || url.password || url.port) {
+    throw new Error("Invalid Discord webhook URL");
+  }
+
+  const baseOrigin = getSafeDiscordWebhookOrigin(url.hostname);
+
+  const pathMatch = DISCORD_WEBHOOK_PATH_RE.exec(url.pathname);
+  if (!pathMatch) {
+    throw new Error("Invalid path for Discord webhook URL");
+  }
+
+  const webhookId = BigInt(pathMatch[1]).toString();
+  const webhookToken = encodeURIComponent(pathMatch[2]);
+  return new URL(`/api/webhooks/${webhookId}/${webhookToken}`, baseOrigin);
+}
 
 function isAllowedWebhookUrl(urlString: string): boolean {
   try {
-    const url = new URL(urlString);
-    if (url.protocol !== "https:") return false;
-    const hostname = url.hostname.toLowerCase();
-    const isWebhookHost = ALLOWED_WEBHOOK_HOSTS.some(
-      (h) => hostname === h || hostname.endsWith("." + h)
-    );
-    const isWebhookPath = url.pathname.startsWith("/api/webhooks/");
-    return isWebhookHost && isWebhookPath;
+    getSafeDiscordWebhookUrl(urlString);
+    return true;
   } catch {
     return false;
   }
 }
 
-function getSafeDiscordWebhookUrl(urlString: string): string {
-  const url = new URL(urlString);
-
-  if (url.protocol !== "https:") {
-    throw new Error("Invalid protocol for Discord webhook URL");
-  }
-
-  if (!ALLOWED_WEBHOOK_HOSTS.includes(url.hostname)) {
-    throw new Error("Invalid host for Discord webhook URL");
-  }
-
-  return url.toString();
-}
-
 export function adminSettingsRoutes(fastify: FastifyInstance) {
-  // Page des paramètres
-  fastify.get("/", { preHandler: [requireAuthRedirect] }, async function (request, reply) {
-    const ok = await ensurePermission(request, reply, "MANAGE_SITE_SETTINGS", { mode: "view", active: "settings" });
-    if (!ok) return;
-
-    // Récupérer tous les paramètres Discord
-    const discordSettings = await prisma.siteSetting.findMany({
-      where: {
-        key: {
-          in: [
-            "discord_webhook_patchnotes",
-            "discord_webhook_quota_alerts",
-            "discord_alerts_enabled",
-            "email_economy_mode_enabled"
-          ]
-        }
-      }
-    });
-
-    const settings: Record<string, string> = {};
-    discordSettings.forEach(s => {
-      settings[s.key] = s.value;
-    });
-
-    return replyView(reply, "dashboard/admin/settings.ejs", request.currentUser!, {
-      publicPath: request.publicPath,
-      settings
-    });
-  });
-
   // Mettre à jour un paramètre
   fastify.post("/update", { preHandler: [requireAuth] }, async function (request, reply) {
     const ok = await ensurePermission(request, reply, "MANAGE_SITE_SETTINGS");

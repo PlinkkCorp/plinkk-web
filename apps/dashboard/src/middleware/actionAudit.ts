@@ -3,7 +3,7 @@
  * - registerActionAuditHook -> void
  */
 
-import { FastifyInstance, FastifyRequest } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import { logAdminAction } from "../lib/adminLogger";
 import { logUserAction } from "../lib/userLogger";
 

@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
 import { canUsePasswordProtectedPlinkk, canUseScheduledLinks } from "@plinkk/shared";
 import { logUserAction } from "../../../../lib/userLogger";

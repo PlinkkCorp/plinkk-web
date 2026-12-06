@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
 import { requireStaff } from "../../../middleware/auth";
 import { logAdminAction } from "../../../lib/adminLogger";

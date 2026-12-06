@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import "@fastify/static";
 import { existsSync } from "fs";
 import path from "path";
@@ -7,8 +7,7 @@ import { minify } from "uglify-js";
 import { prisma } from "@plinkk/prisma";
 import { filterScheduledLinks } from "@plinkk/shared";
 import { generateBundle } from "../lib/generateBundle";
-import { replyView } from "../lib/replyView";
-import { PlinkkSnapshot } from "../types/plinkk";
+import type { PlinkkSnapshot } from "../types/plinkk";
 import { shouldRecordLinkClick } from "../middleware/ipRateLimit";
 
 type CanvasMod = typeof import("canvas") | null;
@@ -24,11 +23,24 @@ async function ensureCanvas(): Promise<CanvasMod> {
   return _canvasMod;
 }
 
-async function getCurrentUser(request: any) {
-  const sessionData = request.session.get("data");
-  const currentUserId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
-  if (!currentUserId) return null;
-  return await prisma.user.findUnique({ where: { id: currentUserId }, include: { role: true } });
+const SAFE_USERNAME_RE = /^[a-zA-Z0-9._-]{1,64}$/;
+
+function buildSafeProfileRedirect(rawSlug: string, prefix = "/"): string {
+  const trimmed = String(rawSlug || "").trim();
+  if (!SAFE_USERNAME_RE.test(trimmed)) {
+    return "/";
+  }
+  return `${prefix}${encodeURIComponent(trimmed)}`;
+}
+
+function resolveSafePublicFile(subDir: string, filePath: string): { resolvedPath: string; sendPath: string } | null {
+  const rootDir = path.resolve(__dirname, "..", "public", subDir);
+  const resolvedPath = path.resolve(rootDir, filePath);
+  if (!resolvedPath.startsWith(rootDir + path.sep)) {
+    return null;
+  }
+  const relativePath = path.relative(rootDir, resolvedPath).split(path.sep).join("/");
+  return { resolvedPath, sendPath: `${subDir}/${relativePath}` };
 }
 
 export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
@@ -43,15 +55,15 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
       };
       if (!username) return reply.redirect("/");
 
-      const resolved = await resolvePlinkkPage(prisma, username, identifier);
+      const resolved = await resolvePlinkkPage(username, identifier, request);
 
       if (resolved.status !== 200 || !resolved.page || !resolved.user) {
-        return reply.redirect(`/${username}`);
+        return reply.redirect(buildSafeProfileRedirect(username, "/"));
       }
 
-      const targetUrl = identifier
-        ? `/${username}/${identifier}`
-        : `/${username}`;
+      const targetUrl = `/p/${encodeURIComponent(username)}${
+        identifier ? `?identifier=${encodeURIComponent(identifier)}` : ""
+      }`;
 
       if (!resolved.isPasswordProtected) {
         return reply.redirect(targetUrl);
@@ -64,13 +76,9 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
       }
 
       if (!password) {
-        const currentUser = await getCurrentUser(request);
-        return await replyView(reply, "plinkk/password.ejs", currentUser, {
-          page: resolved.page,
-          username,
-          identifier,
-          error: "Mot de passe requis",
-        });
+        return reply.redirect(
+          `${targetUrl}${targetUrl.includes("?") ? "&" : "?"}passwordError=required`,
+        );
       }
 
       const isValid = await Bun.password.verify(
@@ -80,15 +88,18 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
 
       if (isValid) {
         request.session.set(`plinkk_unlocked_${resolved.page.id}`, true);
+        reply.setCookie(`plinkk_unlocked_${resolved.page.id}`, "1", {
+          path: "/",
+          httpOnly: true,
+          sameSite: "lax",
+          secure: request.protocol === "https",
+          maxAge: 24 * 60 * 60,
+        });
         return reply.redirect(targetUrl);
       } else {
-        const currentUser = await getCurrentUser(request);
-        return await replyView(reply, "plinkk/password.ejs", currentUser, {
-          page: resolved.page,
-          username,
-          identifier,
-          error: "Mot de passe incorrect",
-        });
+        return reply.redirect(
+          `${targetUrl}${targetUrl.includes("?") ? "&" : "?"}passwordError=incorrect`,
+        );
       }
     },
   );
@@ -174,7 +185,6 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
         });
         if (pageBySlug) {
           const resolved = await resolvePlinkkPage(
-            prisma,
             pageBySlug.userId,
             pageBySlug.slug,
             request,
@@ -203,12 +213,7 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
                           ban.time * 60000,
                         ).toISOString()
                         : null;
-                    const currentUser = await getCurrentUser(request);
-                    return await replyView(reply, "erreurs/banned.ejs", currentUser, {
-                      reason: ban.reason || "Violation des règles",
-                      email: u.email,
-                      until,
-                    });
+                    return reply.redirect(`/p/${encodeURIComponent(username)}`);
                   }
                 }
               }
@@ -219,63 +224,22 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
               const sessionKey = `plinkk_unlocked_${resolved.page.id}`;
               const unlocked = request.session.get(sessionKey);
               if (!unlocked) {
-                const currentUser = await getCurrentUser(request);
-                return await replyView(reply, "plinkk/password.ejs", currentUser, {
-                  page: resolved.page,
-                  username,
-                  identifier: undefined,
-                  error: null,
-                });
+                return reply.redirect(`/p/${encodeURIComponent(username)}`);
               }
             }
 
-            const allLinks = await prisma.link.findMany({
-              where: { plinkkId: resolved.page.id, userId: resolved.user.id },
-              orderBy: { index: "asc" },
-            });
-            // Filtrer les liens schedulés (ne montrer que ceux actuellement actifs)
-            const links = filterScheduledLinks(allLinks);
-            const sessionData = request.session.get("data");
-            const isOwner =
-              ((typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined) ===
-              resolved.user.id;
-            const publicPath =
-              resolved.page && resolved.page.slug
-                ? resolved.page.slug
-                : resolved.user.id;
-            // Tracking des vues géré côté client via localStorage
-
-            // HISTORY PREVIEW LOGIC
-            const { versionId } = request.query as unknown as { versionId?: string };
-            let displayPage = resolved.page;
-            let displayLinks = links;
-
-            if (versionId) {
-              const version = await prisma.plinkkVersion.findUnique({ where: { id: versionId } });
-              if (version && version.plinkkId === resolved.page.id) {
-                const snap = version.snapshot as PlinkkSnapshot;
-                if (snap?.plinkk) displayPage = { ...displayPage, ...snap.plinkk };
-                if (snap?.links) displayLinks = snap.links;
-                console.log(`[Preview] Applied version ${versionId} to server-render for ${resolved.page.id}`);
-              }
-            }
-
-            const settings = await prisma.plinkkSettings.findUnique({ where: { plinkkId: resolved.page.id } });
-            const currentUser = await getCurrentUser(request);
-            return await replyView(reply, "plinkk/show.ejs", currentUser, {
-              page: displayPage,
-              userId: resolved.user.id,
-              username: resolved.user.id,
-              isOwner,
-              links: displayLinks,
-              publicPath,
-              settings,
-            });
+            const publicPath = resolved.page?.slug || resolved.user?.id || username;
+            const { versionId } = request.query as { versionId?: string };
+            return reply.redirect(
+              `/p/${encodeURIComponent(publicPath)}${
+                versionId ? `?versionId=${encodeURIComponent(versionId)}` : ""
+              }`,
+            );
           }
           // if page exists but resolve failed (private/inactive), return appropriate status
           if (resolved.status === 403)
-            return await replyView(reply, "erreurs/404.ejs", null, {}, 403);
-          return await replyView(reply, "erreurs/404.ejs", null, {}, 404);
+            return reply.redirect(`/p/${encodeURIComponent(username)}`);
+          return reply.redirect(`/p/${encodeURIComponent(username)}`);
         }
       } catch (e) {
         // ignore and fallback to username-based resolution below
@@ -283,13 +247,12 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
 
       // Résoudre toujours la page par défaut Plinkk; ne plus faire de fallback vers l'ancien rendu
       const resolved = await resolvePlinkkPage(
-        prisma,
         username,
         undefined,
         request,
       );
       if (resolved.status !== 200) {
-        return await replyView(reply, "erreurs/404.ejs", null, {}, resolved.status);
+        return reply.redirect(`/p/${encodeURIComponent(username)}`);
       }
 
       // Tracking des vues géré côté client via localStorage
@@ -317,12 +280,7 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
                       new Date(ban.createdAt).getTime() + ban.time * 60000,
                     ).toISOString()
                     : null;
-                const currentUser = await getCurrentUser(request);
-                return await replyView(reply, "erreurs/banned.ejs", currentUser, {
-                  reason: ban.reason || "Violation des règles",
-                  email: u.email,
-                  until,
-                });
+                return reply.redirect(`/p/${encodeURIComponent(username)}`);
               }
             }
           }
@@ -333,58 +291,17 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
           const sessionKey = `plinkk_unlocked_${resolved.page.id}`;
           const unlocked = request.session.get(sessionKey);
             if (!unlocked) {
-              const currentUser = await getCurrentUser(request);
-              return await replyView(reply, "plinkk/password.ejs", currentUser, {
-                page: resolved.page,
-                username,
-                identifier: undefined,
-                error: null,
-              });
+              return reply.redirect(`/p/${encodeURIComponent(username)}`);
             }
         }
 
-        const allLinks = await prisma.link.findMany({
-          where: { plinkkId: resolved.page.id, userId: resolved.user.id },
-          orderBy: { index: "asc" },
-        });
-        // Filtrer les liens schedulés (ne montrer que ceux actuellement actifs)
-        const links = filterScheduledLinks(allLinks);
-        const sessionData = request.session.get("data");
-        const isOwner =
-          ((typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined) ===
-          resolved.user.id;
-        const publicPath =
-          resolved.page && resolved.page.slug
-            ? resolved.page.slug
-            : resolved.user.id;
-        // Tracking des vues géré côté client via localStorage
-
-        // HISTORY PREVIEW LOGIC
-        const { versionId } = request.query as unknown as { versionId?: string };
-        let displayPage = resolved.page;
-        let displayLinks = links;
-
-        if (versionId) {
-          const version = await prisma.plinkkVersion.findUnique({ where: { id: versionId } });
-          if (version && version.plinkkId === resolved.page.id) {
-            const snap = version.snapshot as PlinkkSnapshot;
-            if (snap?.plinkk) displayPage = { ...displayPage, ...snap.plinkk };
-            if (snap?.links) displayLinks = snap.links;
-            console.log(`[Preview] Applied version ${versionId} to server-render (fallback) for ${resolved.page.id}`);
-          }
-        }
-
-        const settings = await prisma.plinkkSettings.findUnique({ where: { plinkkId: resolved.page.id } });
-        const currentUser = await getCurrentUser(request);
-        return await replyView(reply, "plinkk/show.ejs", currentUser, {
-          page: displayPage,
-          userId: resolved.user.id,
-          username: resolved.user.id,
-          isOwner,
-          links: displayLinks,
-          publicPath,
-          settings,
-        });
+        const publicPath = resolved.page?.slug || resolved.user?.id || username;
+        const { versionId } = request.query as { versionId?: string };
+        return reply.redirect(
+          `/p/${encodeURIComponent(publicPath)}${
+            versionId ? `?versionId=${encodeURIComponent(versionId)}` : ""
+          }`,
+        );
     },
   );
 
@@ -399,10 +316,10 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
         reply.code(404).send({ error: "please specify a js file" });
         return;
       }
-      if (
-        existsSync(path.join(__dirname, "..", "public", "css", cssFileName))
-      ) {
-        return reply.sendFile(`css/${cssFileName}`);
+      const safeCssName = path.basename(cssFileName);
+      const resolved = resolveSafePublicFile("css", safeCssName);
+      if (resolved && existsSync(resolved.resolvedPath)) {
+        return reply.sendFile(resolved.sendPath);
       }
       return reply.code(404).send({ error: "non existant file" });
     },
@@ -436,7 +353,6 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
     }
 
     const resolved = await resolvePlinkkPage(
-      prisma,
       username,
       undefined,
       request,
@@ -466,7 +382,7 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
     return reply.redirect("https://cdn.plinkk.fr/default_profile.png");
   });
 
-  fastify.get(
+  fastify.get<{ Params: { "*": string } }>(
     "/canvaAnimation/*",
     { config: { rateLimit: false } },
     function (request, reply) {
@@ -475,18 +391,9 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
         reply.code(404).send({ error: "please specify a css file" });
         return;
       }
-      if (
-        existsSync(
-          path.join(
-            __dirname,
-            "..",
-            "public",
-            "canvaAnimation",
-            animationFileName,
-          ),
-        )
-      ) {
-        return reply.sendFile(`canvaAnimation/${animationFileName}`);
+      const resolved = resolveSafePublicFile("canvaAnimation", animationFileName);
+      if (resolved && existsSync(resolved.resolvedPath)) {
+        return reply.sendFile(resolved.sendPath);
       }
       return reply.code(404).send({ error: "non existant file" });
     },
@@ -508,7 +415,6 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
       reply.header("Vary", "Referer");
 
       const resolved = await resolvePlinkkPage(
-        prisma,
         username,
         undefined,
         request,
@@ -584,7 +490,15 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
       let finalLabels = labels;
       let finalNeon = neonColors;
       let finalSocial = socialIcons;
-      let finalStatusbar = pageStatusbar;
+      let finalStatusbar = pageStatusbar ?? {
+        id: "",
+        plinkkId: page.id,
+        text: null,
+        colorBg: null,
+        colorText: null,
+        fontTextColor: null,
+        statusText: null,
+      };
       let finalCategories = categories;
 
       // Filter links by active categories
@@ -838,21 +752,22 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
     },
   );
 
-  fastify.get("/images/*", function (request, reply) {
+  fastify.get<{ Params: { "*": string } }>("/images/*", function (request, reply) {
     const image = request.params["*"];
     if (image === "") {
       reply.code(404).send({ error: "please specify a css file" });
       return;
     }
-    if (existsSync(path.join(__dirname, "..", "public", "images", image))) {
-      return reply.sendFile(`images/${image}`);
+    const resolved = resolveSafePublicFile("images", image);
+    if (resolved && existsSync(resolved.resolvedPath)) {
+      return reply.sendFile(resolved.sendPath);
     }
     return reply.code(404).send({ error: "non existant file" });
   });
 
   // Route publique pour pages Plinkk multiples – placée APRÈS les routes d’actifs
   fastify.get<{
-    Params: { username: string; identifier?: string };
+    Params: { username: string; identifier: string };
   }>("/:username/:identifier", async (request, reply) => {
     const { username, identifier } = request.params as {
       username: string;
@@ -864,7 +779,7 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
     if (
       ["css", "js", "images", "canvaAnimation"].includes(String(identifier))
     ) {
-      return reply.code(404).view("erreurs/404.ejs", { user: null });
+      return reply.code(404).send({ error: "Not Found" });
     }
     // Si l'identifiant est un slug qui existe globalement sur un autre utilisateur,
     // préférer l'URL globale '/:slug' et rediriger vers elle.
@@ -877,20 +792,21 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
         });
         if (global && global.userId !== username) {
           // redirection permanente non obligatoire; on utilise 302 pour être sûr
-          return reply.redirect(`/${parsed.value}`);
+          return reply.redirect(buildSafeProfileRedirect(String(parsed.value), "/"));
         }
       }
     } catch (e) {
       // ignore and continue resolving by username
     }
     const resolved = await resolvePlinkkPage(
-      prisma,
       username,
       identifier,
       request,
     );
     if (resolved.status !== 200) {
-      return await replyView(reply, "erreurs/404.ejs", null, { user: null }, resolved.status);
+      return reply.redirect(
+        `/p/${encodeURIComponent(username)}?identifier=${encodeURIComponent(identifier)}`,
+      );
     }
 
     // Plinkk protégé par mot de passe
@@ -898,45 +814,16 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
       const sessionKey = `plinkk_unlocked_${resolved.page.id}`;
       const unlocked = request.session.get(sessionKey);
       if (!unlocked) {
-        const currentUser = await getCurrentUser(request);
-        return await replyView(reply, "plinkk/password.ejs", currentUser, {
-          page: resolved.page,
-          username,
-          identifier,
-          error: null,
-        });
+        return reply.redirect(
+          `/p/${encodeURIComponent(username)}?identifier=${encodeURIComponent(identifier)}`,
+        );
       }
     }
 
-    const [allLinks, categories] = await Promise.all([
-      prisma.link.findMany({
-        where: { plinkkId: resolved.page.id, userId: resolved.user.id },
-      }),
-      prisma.category.findMany({
-        where: { plinkkId: resolved.page.id },
-      })
-    ]);
-
-    // Filter by schedule and active categories
-    const activeCategoryIds = new Set(categories.filter(c => c.isActive !== false).map(c => c.id));
-    const links = filterScheduledLinks(allLinks).filter(l => !l.categoryId || activeCategoryIds.has(l.categoryId));
-    const sessionData = request.session.get("data");
-    const isOwner =
-      ((typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined) === resolved.user.id;
-    const publicPath =
-      resolved.page && resolved.page.slug
-        ? resolved.page.slug
-        : resolved.user.id;
-    // Tracking des vues géré côté client via localStorage
-    const currentUser = await getCurrentUser(request);
-    return await replyView(reply, "plinkk/show.ejs", currentUser, {
-      page: resolved.page,
-      userId: resolved.user.id,
-      username: resolved.user.id,
-      isOwner,
-      links,
-      publicPath,
-    });
+    const targetUserId = resolved.user?.id || username;
+    return reply.redirect(
+      `/p/${encodeURIComponent(targetUserId)}?identifier=${encodeURIComponent(identifier)}`,
+    );
   });
 
   // Compat: /:username/0 -> page par défaut
@@ -946,13 +833,12 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
     const { username } = request.params as { username: string };
     const isPreview = (request.query as { preview?: string })?.preview === "1";
     const resolved = await resolvePlinkkPage(
-      prisma,
       username,
       undefined,
       request,
     );
     if (resolved.status !== 200) {
-      return await replyView(reply, "erreurs/404.ejs", null, { user: null }, resolved.status);
+      return reply.redirect(`/p/${encodeURIComponent(username)}`);
     }
 
     // Plinkk protégé par mot de passe
@@ -960,41 +846,11 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
       const sessionKey = `plinkk_unlocked_${resolved.page.id}`;
       const unlocked = request.session.get(sessionKey);
       if (!unlocked) {
-        const currentUser = await getCurrentUser(request);
-        return await replyView(reply, "plinkk/password.ejs", currentUser, {
-          page: resolved.page,
-          username,
-          identifier: "0",
-          error: null,
-        });
+        return reply.redirect(`/p/${encodeURIComponent(username)}`);
       }
     }
 
-    const [allLinks, categories] = await Promise.all([
-      prisma.link.findMany({
-        where: { plinkkId: resolved.page.id, userId: resolved.user.id },
-      }),
-      prisma.category.findMany({
-        where: { plinkkId: resolved.page.id },
-      })
-    ]);
-
-    // Filter by schedule and active categories
-    const activeCategoryIds = new Set(categories.filter(c => c.isActive !== false).map(c => c.id));
-    const links = filterScheduledLinks(allLinks).filter(l => !l.categoryId || activeCategoryIds.has(l.categoryId));
-
-    const sessionData = request.session.get("data");
-    const isOwner =
-      ((typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined) === resolved.user.id;
-    // Tracking des vues géré côté client via localStorage
-    const currentUser = await getCurrentUser(request);
-    return await replyView(reply, "plinkk/show.ejs", currentUser, {
-      page: resolved.page,
-      userId: resolved.user.id,
-      username: resolved.user.id,
-      isOwner,
-      links,
-    });
+    return reply.redirect(`/p/${encodeURIComponent(username)}`);
   });
 
   fastify.get("/click/:linkId", async (req, reply) => {
@@ -1042,7 +898,7 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
     return reply.redirect(link.url);
   });
 
-  fastify.get("/og/:id", async (request, reply) => {
+  fastify.get<{ Params: { id: string } }>("/og/:id", async (request, reply) => {
     const canvasMod = await ensureCanvas();
     if (!canvasMod) {
       // Si canvas indisponible (ex: runtime sans binaire précompilé sous Windows),
@@ -1071,7 +927,7 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
     } catch { }
 
     const { id } = request.params as { id: string };
-    const resolved = await resolvePlinkkPage(prisma, id, undefined, request);
+    const resolved = await resolvePlinkkPage(id, undefined, request);
     if (resolved.status !== 200)
       return reply.code(404).send({ error: "not_found" });
 
@@ -1080,6 +936,10 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
       include: { user: true, settings: true },
     });
     if (!page) return reply.code(404).send({ error: "Plinkk introuvable" });
+    const profileSettings = page.settings;
+    if (!profileSettings) {
+      return reply.redirect("https://cdn.plinkk.fr/default_profile.png");
+    }
     const width = 1200;
     const height = 630;
     const canvas = createCanvas(width, height);
@@ -1113,11 +973,10 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
     const centerY = 230;
 
     try {
-      const image = page.settings.profileImage.startsWith("/public/")
-        ? request.protocol + "://" + request.host + page.settings.profileImage
-        : page.settings.profileImage ||
-        request.host +
-        "https://cdn.plinkk.fr/default_profile.png";
+      const profileImage = profileSettings.profileImage || "";
+      const image = profileImage.startsWith("/public/")
+        ? request.protocol + "://" + request.host + profileImage
+        : profileImage || "https://cdn.plinkk.fr/default_profile.png";
 
       /* const image = page.settings.profileImage.startsWith("/public/")
         ? request.protocol + "://" + request.host + page.settings.profileImage
@@ -1166,10 +1025,10 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
     ctx.fillStyle = "white";
     ctx.textAlign = "center";
     ctx.font = "bold 64px Inter";
-    ctx.fillText(`${page.settings.userName}`, width / 2, 420);
+    ctx.fillText(`${profileSettings.userName || resolved.user.name || "Plinkk"}`, width / 2, 420);
 
     // === DESCRIPTION ===
-    const bio = page.settings.description || "Découvre mon profil sur Plinkk !";
+    const bio = profileSettings.description || "Découvre mon profil sur Plinkk !";
     const maxWidth = 800;
     const maxChars = 120;
     const text =

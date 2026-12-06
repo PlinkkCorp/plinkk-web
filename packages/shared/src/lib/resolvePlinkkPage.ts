@@ -1,6 +1,13 @@
-import { PrismaClient, Visibility } from "@plinkk/prisma";
-import { FastifyRequest } from "fastify";
+import { Plinkk, prisma, Visibility } from "@plinkk/prisma";
 import "@fastify/secure-session";
+import { SafeUser, toSafeUser } from "../types/user";
+
+export interface PlinkkPageRequestContext {
+  query?: unknown;
+  session?: {
+    get(name: string): unknown;
+  };
+}
 
 export function parseIdentifier(id?: string | null): {
   kind: "default" | "index" | "slug";
@@ -12,84 +19,66 @@ export function parseIdentifier(id?: string | null): {
   return { kind: "slug", value: id };
 }
 
-export async function resolvePlinkkPage(
-  prisma: PrismaClient,
-  username: string,
-  identifier: string | undefined,
-  request?: FastifyRequest,
-): Promise<any> {
-  // we also need the public flag so that we can treat pages
-  // as publicly accessible when the owner has flipped their profile
-  // visibility. this helps after migrations where individual plinkks
-  // might still be marked PRIVATE even though the user is now public.
-  const parsed = parseIdentifier(identifier);
-  let user = await prisma.user.findUnique({
-    where: { id: username },
-    select: { id: true, role: true, isPublic: true },
-  });
+export type ResolvePlinkkPageResult =
+  | { status: 404; error: 'user_not_found' | 'page_not_found' }
+  | { status: 403; error: 'page_inactive' | 'forbidden' }
+  | {
+      status: 200;
+      user: SafeUser;
+      page: Plinkk;
+      isOwner: boolean;
+      isPasswordProtected: boolean;
+    };
+
+export async function resolvePlinkkPage(username: string, identifier: string | undefined, request?: PlinkkPageRequestContext): Promise<ResolvePlinkkPageResult> {
+  let user = await prisma.user.findUnique({ where: { id: username } });
   if (!user) {
-    // Si pas trouvé par ID, on tente par userName (insensible à la casse si possible)
-    user = await prisma.user.findFirst({
-      where: {
+    user = await prisma.user.findFirst({ 
+      where: { 
         OR: [
           { id: username },
-          { userName: { equals: username, mode: "insensitive" } },
-        ],
+          { userName: { equals: username, mode: 'insensitive' } }
+        ]
       },
-      select: { id: true, role: true, isPublic: true },
     });
   }
-  let page = await prisma.plinkk.findFirst({ where: { slug: username } });
+  if (!user) return { status: 404 as const, error: 'user_not_found' };
 
-  if (!user && !page) return { status: 404 as const, error: "user_not_found" };
-
-  if (user && !page) {
-    page = await (async () => {
-      if (parsed.kind === "default") {
-        const byDefault = await prisma.plinkk.findFirst({
-          where: { userId: user.id, isDefault: true },
-        });
-        if (byDefault) return byDefault;
-        return prisma.plinkk.findFirst({
-          where: { userId: user.id, index: 0 },
-        });
-      }
-      if (parsed.kind === "index") {
-        return prisma.plinkk.findFirst({
-          where: { userId: user.id, index: parsed.value as number },
-        });
-      }
-      return prisma.plinkk.findFirst({
-        where: { userId: user.id, slug: parsed.value as string },
-      });
-    })();
-  }
+  const parsed = parseIdentifier(identifier);
+  const page = await (async (): Promise<Plinkk | null> => {
+    if (parsed.kind === 'default') {
+      const byDefault = await prisma.plinkk.findFirst({ where: { userId: user.id, isDefault: true } });
+      if (byDefault) return byDefault;
+      return prisma.plinkk.findFirst({ where: { userId: user.id, index: 0 } });
+    }
+    if (parsed.kind === 'index') {
+      return prisma.plinkk.findFirst({ where: { userId: user.id, index: parsed.value as number } });
+    }
+    return prisma.plinkk.findFirst({ where: { userId: user.id, slug: parsed.value as string } });
+  })();
 
   if (!page) return { status: 404 as const, error: "page_not_found" };
   if (!page.isActive) return { status: 403 as const, error: "page_inactive" };
   const isPrivate = page.visibility === Visibility.PRIVATE;
+  const sessionData = request?.session?.get("data");
   const sessionUserId =
-    request && request.session
-      ? (request.session.get("data") as string | undefined)
-      : undefined;
+    typeof sessionData === "string"
+      ? sessionData
+      : sessionData && typeof sessionData === "object" && "id" in sessionData &&
+          typeof sessionData.id === "string"
+        ? sessionData.id
+        : undefined;
   const isOwner = !!sessionUserId && sessionUserId === user.id;
-  // If the page is marked private we normally block non-owners.
-  // However when the user has indicated their *profile* is public we
-  // treat every plinkk as visible regardless of the individual
-  // visibility flag. This avoids situations where pages remain private
-  // after a migration or after toggling the profile setting.
+
   if (isPrivate && !isOwner) {
     if (!user.isPublic) {
       return { status: 403 as const, error: "forbidden" };
     }
-    // otherwise allow through (the consumer will see page.visibility still
-    // be PRIVATE but it won't stop rendering)
   }
 
-  // Plinkk protégé par mot de passe (premium feature)
   const isPasswordProtected = !!page.passwordHash;
 
-  const isPreview = (request?.query as { preview: string })?.preview === "1";
+  const safeUser = toSafeUser(user);
 
-  return { status: 200 as const, user, page, isOwner, isPasswordProtected };
+  return { status: 200 as const, user: safeUser, page, isOwner, isPasswordProtected };
 }

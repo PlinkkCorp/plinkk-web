@@ -1,4 +1,4 @@
-import { qs, el } from "./utils.js";
+import { qs, el, sanitizeAssetUrl } from "./utils.js";
 
 // Icon catalog modal
 const iconModal = qs("#iconModal");
@@ -41,12 +41,11 @@ export async function populateIconGrid(filterText) {
         i.slug.includes(term),
     )
     .forEach((i) => {
-      const card = document.createElement("button");
-      card.setAttribute("type", "button");
-      card.className =
-        "p-3 rounded border border-slate-800 bg-slate-900 hover:bg-slate-800 flex flex-col items-center gap-2";
-      const img = document.createElement("img");
-      img.src = `https://cdn.plinkk.fr/icons/${i.slug}.svg`;
+      const card = document.createElement('button');
+      card.setAttribute('type', 'button');
+      card.className = 'p-3 rounded border border-slate-800 bg-slate-900 hover:bg-slate-800 flex flex-col items-center gap-2';
+      const img = document.createElement('img');
+      img.src = `https://cdn.plinkk.fr/plinkk-image/icons/${i.slug}.svg`;
       img.alt = i.displayName;
       img.className = "h-10 w-10 object-contain";
       const label = document.createElement("div");
@@ -165,7 +164,7 @@ export function renderBtnThemeCard(item, idx) {
   card.className =
     "p-3 rounded border border-slate-800 bg-slate-900 hover:bg-slate-800 text-left flex items-center gap-3";
   const img = document.createElement("img");
-  const iconUrl = item.icon || ""; //.replace('{{username}}', `/${window.__PLINKK_USER_ID__}`);
+  const iconUrl = sanitizeAssetUrl(item.icon || ""); //.replace('{{username}}', `/${window.__PLINKK_USER_ID__}`);
   img.src = iconUrl;
   img.alt = item.name || "";
   img.className =

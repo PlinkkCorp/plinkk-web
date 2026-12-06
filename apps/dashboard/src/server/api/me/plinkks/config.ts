@@ -1,5 +1,5 @@
-import { FastifyInstance } from "fastify";
-import { PlinkkSettings, prisma } from "@plinkk/prisma";
+import type { FastifyInstance } from "fastify";
+import { type PlinkkSettings, prisma } from "@plinkk/prisma";
 import { pickDefined } from "@plinkk/shared";
 import { logUserAction } from "../../../../lib/userLogger";
 // import { canUseVisualEffects } from "@plinkk/shared";

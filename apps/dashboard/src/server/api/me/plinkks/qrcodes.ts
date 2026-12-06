@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma, QrTargetType } from "@plinkk/prisma";
 import QRCode from "qrcode";
 import { customAlphabet } from "nanoid";

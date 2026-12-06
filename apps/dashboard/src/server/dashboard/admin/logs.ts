@@ -1,8 +1,7 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { Prisma, prisma } from "@plinkk/prisma";
-import { replyView } from "../../../lib/replyView";
 import { ensurePermission } from "../../../lib/permissions";
-import { requireAuthRedirect, requireAuth } from "../../../middleware/auth";
+import { requireAuth } from "../../../middleware/auth";
 
 interface LogsQuery {
   page?: string;
@@ -52,22 +51,13 @@ interface EnrichedUserLog {
 }
 
 export function adminLogsRoutes(fastify: FastifyInstance) {
-  fastify.get("/", { preHandler: [requireAuthRedirect] }, async function (request, reply) {
-    const ok = await ensurePermission(request, reply, "VIEW_ADMIN_LOGS", { mode: "view", active: "logs" });
-    if (!ok) return;
-
-    return replyView(reply, "dashboard/admin/logs.ejs", request.currentUser!, {
-      publicPath: request.publicPath,
-    });
-  });
-
   fastify.get<{ Querystring: LogsQuery }>("/api", { preHandler: [requireAuth] }, async function (request, reply) {
     const ok = await ensurePermission(request, reply, "VIEW_ADMIN_LOGS");
     if (!ok) return;
 
     const query = request.query;
-    const page = parseInt(query.page) || 1;
-    const limit = parseInt(query.limit) || 50;
+    const page = parseInt(query.page ?? "") || 1;
+    const limit = parseInt(query.limit ?? "") || 50;
     const skip = (page - 1) * limit;
     const sortOrder = query.sort === "asc" ? "asc" : "desc";
 
@@ -147,8 +137,8 @@ export function adminLogsRoutes(fastify: FastifyInstance) {
     if (!ok) return;
 
     const query = request.query;
-    const page = parseInt(query.page) || 1;
-    const limit = parseInt(query.limit) || 50;
+    const page = parseInt(query.page ?? "") || 1;
+    const limit = parseInt(query.limit ?? "") || 50;
     const skip = (page - 1) * limit;
     const sortOrder = query.sort === "asc" ? "asc" : "desc";
 

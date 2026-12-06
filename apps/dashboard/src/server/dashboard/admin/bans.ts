@@ -1,15 +1,5 @@
-import { FastifyInstance } from "fastify";
-import { replyView } from "../../../lib/replyView";
-import { ensurePermission } from "../../../lib/permissions";
-import { requireAuthRedirect } from "../../../middleware/auth";
+import type { FastifyInstance } from "fastify";
 
-export function adminBansRoutes(fastify: FastifyInstance) {
-  fastify.get("/", { preHandler: [requireAuthRedirect] }, async function (request, reply) {
-    const ok = await ensurePermission(request, reply, "MANAGE_BANNED_EMAILS", { mode: "view", active: "bans" });
-    if (!ok) return;
-
-    return replyView(reply, "dashboard/admin/bans.ejs", request.currentUser!, {
-      publicPath: request.publicPath,
-    });
-  });
+export function adminBansRoutes(_fastify: FastifyInstance) {
+  // Migrated to SvelteKit (/admin/bans)
 }

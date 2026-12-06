@@ -1,5 +1,5 @@
-import { FastifyInstance } from "fastify";
-import { prisma } from "@plinkk/prisma";
+import type { FastifyInstance } from "fastify";
+import { prisma, Prisma } from "@plinkk/prisma";
 import { verifyRoleIsStaff, isReservedSlug, slugify, reindexNonDefault } from "@plinkk/shared";
 import { logAdminAction, logDetailedAdminAction } from "../../../lib/adminLogger";
 
@@ -17,7 +17,7 @@ export function apiAdminPlinkksRoutes(fastify: FastifyInstance) {
     const page = await prisma.plinkk.findUnique({ where: { id }, include: { user: true } });
     if (!page) return reply.code(404).send({ error: "not_found" });
 
-    const set: any = {};
+    const set: Prisma.PlinkkUpdateInput = {};
     if (typeof body.isPublic === "boolean") {
       set.isPublic = Boolean(body.isPublic);
       set.visibility = body.isPublic ? "PUBLIC" : "PRIVATE";
@@ -29,7 +29,7 @@ export function apiAdminPlinkksRoutes(fastify: FastifyInstance) {
       const raw = body.slug.trim();
       const s = slugify(raw);
       if (!s) return reply.code(400).send({ error: "invalid_slug" });
-      if (await isReservedSlug(prisma, s)) return reply.code(400).send({ error: "reserved_slug" });
+      if (await isReservedSlug(prisma as unknown as Parameters<typeof isReservedSlug>[0], s)) return reply.code(400).send({ error: "reserved_slug" });
       const conflict = await prisma.plinkk.findFirst({ where: { userId: page.userId, slug: s, NOT: { id } }, select: { id: true } });
       if (conflict) return reply.code(409).send({ error: "slug_conflict" });
       set.slug = s;
@@ -61,7 +61,7 @@ export function apiAdminPlinkksRoutes(fastify: FastifyInstance) {
           data: { isDefault: true, index: 0, ...(Object.keys(set).length ? set : {}) },
         }),
       ]);
-      await reindexNonDefault(prisma, page.userId);
+      await reindexNonDefault(prisma as unknown as Parameters<typeof reindexNonDefault>[0], page.userId);
       return reply.send({ ok: true, id, isDefault: true });
     }
 
@@ -101,7 +101,7 @@ export function apiAdminPlinkksRoutes(fastify: FastifyInstance) {
       if (others > 0) return reply.code(400).send({ error: "cannot_delete_default" });
     }
     await prisma.plinkk.delete({ where: { id } });
-    await reindexNonDefault(prisma, page.userId);
+    await reindexNonDefault(prisma as unknown as Parameters<typeof reindexNonDefault>[0], page.userId);
     await logAdminAction(String(meId), 'DELETE_PLINKK', id, { name: page.name, slug: page.slug, userId: page.userId }, request.ip);
     return reply.send({ ok: true, id });
   });

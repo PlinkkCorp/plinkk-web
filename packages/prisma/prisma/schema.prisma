@@ -1,6 +1,8 @@
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
   output   = "../generated/prisma"
+  moduleFormat = "cjs"
+  compilerBuild = "fast"
 }
 
 datasource db {
@@ -229,7 +231,7 @@ model Cosmetic {
 
 model Link {
   id                     String    @id @default(nanoid(16))
-  icon                   String?   @default("https://cdn.plinkk.fr/icons/link-generic.svg")
+  icon                   String?   @default("https://cdn.plinkk.fr/plinkk-image/icons/link-generic.svg")
   url                    String    @default("https://github.com/link")
   text                   String?   @default("Link")
   name                   String?   @default("Link")
@@ -254,6 +256,8 @@ model Link {
   category               Category? @relation(fields: [categoryId], references: [id])
   plinkk                 Plinkk?   @relation(fields: [plinkkId], references: [id], onDelete: Cascade)
   user                   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  linkClickDailies LinkClickDaily[]
 }
 
 model Category {
@@ -484,6 +488,8 @@ model LinkClickDaily {
   linkId String
   date   DateTime @default(now())
   count  Int
+
+  link   Link     @relation(fields: [linkId], references: [id], onDelete: Cascade)
 
   @@id([linkId, date])
   @@map("LinkClickDaily")

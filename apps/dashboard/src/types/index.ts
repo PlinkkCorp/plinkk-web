@@ -1,6 +1,6 @@
 import "fastify";
 import "@fastify/secure-session";
-import { User, Role } from "@plinkk/prisma";
+import type { User, Role } from "@plinkk/prisma";
 
 
 export interface OAuth2AccessTokenResult {

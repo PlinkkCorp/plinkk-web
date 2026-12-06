@@ -8,13 +8,13 @@
  * GET /login/discord/callback → callback Discord
  */
 
-import { FastifyInstance } from "fastify";
-import { GithubUser } from "../types/githubUser";
+import type { FastifyInstance } from "fastify";
+import type { GithubUser } from "../types/githubUser";
 import { prisma } from "@plinkk/prisma";
 import { slugify } from "@plinkk/shared";
 import { createUserSession } from "../services/sessionService";
-import { createDefaultPlinkk } from "../routes/auth/register";
-import { discordUser } from "../types/discordUser";
+import { createDefaultPlinkk } from "../legacy_routes/auth/register";
+import type { discordUser } from "../types/discordUser";
 
 /**
  * Gets the user details from GitHub
@@ -44,7 +44,7 @@ async function getGitHubUserDetails(token: { access_token: string }) {
     (await resEmail.json()) as { email: string; primary: boolean }[]
   ).find((email) => email.primary)?.email;
 
-  if (user.email === null) {
+  if (user.email === null && primaryEmail) {
     user.email = primaryEmail;
   }
 

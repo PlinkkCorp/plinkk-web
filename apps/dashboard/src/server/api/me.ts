@@ -1,16 +1,16 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { authenticator } from "otplib";
 import z from "zod";
 import { verifyDomain } from "../../lib/verifyDNS";
 import QRCode from "qrcode";
-import { User, prisma, Prisma } from "@plinkk/prisma";
+import { prisma, Prisma } from "@plinkk/prisma";
 import { apiMeThemesRoutes } from "./me/theme";
 import { apiMePlinkksRoutes } from "./me/plinkks/index";
 import { apiMeRedirectsRoutes } from "./me/redirects";
 import { apiMeInboxRoutes } from "./me/inbox";
 import { apiMeBugReportsRoutes } from "./me/bugReports";
 import crypto from "crypto";
-import { ListObjectsV2Command, _Object, PutObjectCommand } from "@aws-sdk/client-s3";
+import { ListObjectsV2Command, type _Object, PutObjectCommand } from "@aws-sdk/client-s3";
 import { getS3Client } from "@plinkk/shared";
 import sharp from "sharp"
 import { logUserAction } from "../../lib/userLogger";
@@ -97,7 +97,7 @@ export function apiMeRoutes(fastify: FastifyInstance) {
       select: { apiKey: true },
     });
 
-    await logUserAction(userId, "CREATE_API_KEY", null, {}, request.ip);
+    await logUserAction(userId, "CREATE_API_KEY", undefined, {}, request.ip);
 
     return reply.send({ apiKey: updated.apiKey });
   });
@@ -125,7 +125,7 @@ export function apiMeRoutes(fastify: FastifyInstance) {
       },
     });
 
-    await logUserAction(userId as string, "UPDATE_VISIBILITY", null, { isPublic: Boolean(isPublic) }, request.ip);
+    await logUserAction(userId as string, "UPDATE_VISIBILITY", undefined, { isPublic: Boolean(isPublic) }, request.ip);
     return reply.send(updated);
   });
 
@@ -144,7 +144,7 @@ export function apiMeRoutes(fastify: FastifyInstance) {
       data: { userName: username.trim() },
       select: { id: true, userName: true },
     });
-    await logUserAction(userId as string, "UPDATE_USERNAME", null, { username: username.trim() }, request.ip);
+    await logUserAction(userId as string, "UPDATE_USERNAME", undefined, { username: username.trim() }, request.ip);
     return reply.send(updated);
   });
 
@@ -176,7 +176,7 @@ export function apiMeRoutes(fastify: FastifyInstance) {
       select: { id: true, email: true },
     });
     
-    await logUserAction(userId as string, "UPDATE_EMAIL", null, { email }, request.ip);
+    await logUserAction(userId as string, "UPDATE_EMAIL", undefined, { email }, request.ip);
     
     // Envoyer un email de confirmation sur la nouvelle adresse
     if (user && EmailService.isConfigured()) {
@@ -225,7 +225,7 @@ export function apiMeRoutes(fastify: FastifyInstance) {
     await prisma.user.update({
       where: { id: userId as string },
       data: { password: hashed, hasPassword: true },
-    }); await logUserAction(userId as string, "UPDATE_PASSWORD", null, {}, request.ip); return reply.send({ ok: true });
+    }); await logUserAction(userId as string, "UPDATE_PASSWORD", undefined, {}, request.ip); return reply.send({ ok: true });
   });
 
   fastify.post("/delete", async (request, reply) => {
@@ -252,6 +252,8 @@ export function apiMeRoutes(fastify: FastifyInstance) {
     if (me.twoFactorEnabled) {
       if (!otp || typeof otp !== "string")
         return reply.code(400).send({ error: "Code 2FA requis" });
+      if (!me.twoFactorSecret)
+        return reply.code(400).send({ error: "2FA non configurée" });
       const valid = authenticator.check(otp, me.twoFactorSecret);
       if (!valid) return reply.code(403).send({ error: "Code 2FA invalide" });
     }
@@ -267,7 +269,7 @@ export function apiMeRoutes(fastify: FastifyInstance) {
       prisma.cosmetic.deleteMany({ where: { userId: userId as string } }),
       prisma.user.delete({ where: { id: userId as string } }),
     ]);
-    await logUserAction(userId as string, "DELETE_ACCOUNT", null, {}, request.ip);
+    await logUserAction(userId as string, "DELETE_ACCOUNT", undefined, {}, request.ip);
     request.session.delete();
     return reply.send({ ok: true });
   });
@@ -290,7 +292,7 @@ export function apiMeRoutes(fastify: FastifyInstance) {
       data: { publicEmail: newPublicEmail },
       select: { id: true, publicEmail: true },
     });
-    await logUserAction(userId as string, "UPDATE_EMAIL_VISIBILITY", null, { isEmailPublic: Boolean(updated.publicEmail) }, request.ip);
+    await logUserAction(userId as string, "UPDATE_EMAIL_VISIBILITY", undefined, { isEmailPublic: Boolean(updated.publicEmail) }, request.ip);
     return reply.send({
       id: updated.id,
       isEmailPublic: Boolean(updated.publicEmail),
@@ -308,7 +310,7 @@ export function apiMeRoutes(fastify: FastifyInstance) {
       data: { showPremiumUi: enabled },
       select: { showPremiumUi: true },
     });
-    await logUserAction(userId as string, "UPDATE_PREMIUM_UI", null, { enabled }, request.ip);
+    await logUserAction(userId as string, "UPDATE_PREMIUM_UI", undefined, { enabled }, request.ip);
     return reply.send(updated);
   });
 
@@ -327,7 +329,7 @@ export function apiMeRoutes(fastify: FastifyInstance) {
       data: { gravatarEmailSource: source },
       select: { gravatarEmailSource: true },
     });
-    await logUserAction(userId as string, "UPDATE_GRAVATAR_SOURCE", null, { source }, request.ip);
+    await logUserAction(userId as string, "UPDATE_GRAVATAR_SOURCE", undefined, { source }, request.ip);
 
     return reply.send(updated);
   });
@@ -338,9 +340,9 @@ export function apiMeRoutes(fastify: FastifyInstance) {
     if (!userId) return reply.code(401).send({ error: "Unauthorized" });
 
     const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) return reply.code(404).send({ error: "User not found" });
     if (!user.twoFactorEnabled) {
-      const pending: { secret: string; otpauth: string; createdAt: number } =
-        pending2fa.get(userId as string) || null;
+      const pending = pending2fa.get(userId as string) ?? null;
       const now = Date.now();
       let secret: string | null = null;
       let otpauth: string | null = null;
@@ -358,7 +360,7 @@ export function apiMeRoutes(fastify: FastifyInstance) {
         pending2fa.set(userId as string, { secret, otpauth, createdAt: now });
       }
       const qrCode = await QRCode.toDataURL(otpauth as string);
-      await logUserAction(userId, "GENERATE_2FA", null, {}, request.ip);
+      await logUserAction(userId, "GENERATE_2FA", undefined, {}, request.ip);
       return { qrCode, otpauth };
     }
 
@@ -368,6 +370,8 @@ export function apiMeRoutes(fastify: FastifyInstance) {
         .code(400)
         .send({ error: "OTP requis pour désactiver la 2FA" });
     }
+    if (!user.twoFactorSecret)
+      return reply.code(400).send({ error: "2FA non configurée" });
     const valid = authenticator.check(otp, user.twoFactorSecret);
     if (!valid) return reply.code(403).send({ error: "Code 2FA invalide" });
 
@@ -375,7 +379,7 @@ export function apiMeRoutes(fastify: FastifyInstance) {
       where: { id: userId },
       data: { twoFactorSecret: "", twoFactorEnabled: false },
     });
-    await logUserAction(userId, "DISABLE_2FA", null, {}, request.ip);
+    await logUserAction(userId, "DISABLE_2FA", undefined, {}, request.ip);
     return { successful: true };
   });
 
@@ -387,8 +391,7 @@ export function apiMeRoutes(fastify: FastifyInstance) {
     if (!otp || typeof otp !== "string")
       return reply.code(400).send({ error: "OTP requis" });
 
-    const pending: { secret: string; otpauth: string; createdAt: number } =
-      pending2fa.get(userId as string) || null;
+    const pending = pending2fa.get(userId as string) ?? null;
     if (!pending || !pending.secret)
       return reply.code(400).send({ error: "Aucune clé 2FA en attente" });
     const now = Date.now();
@@ -407,7 +410,7 @@ export function apiMeRoutes(fastify: FastifyInstance) {
       data: { twoFactorSecret: pending.secret, twoFactorEnabled: true },
     });
     pending2fa.delete(userId as string);
-    await logUserAction(userId, "ENABLE_2FA", null, {}, request.ip);
+    await logUserAction(userId, "ENABLE_2FA", undefined, {}, request.ip);
     return reply.send({ successful: true });
   });
 
@@ -420,7 +423,7 @@ export function apiMeRoutes(fastify: FastifyInstance) {
       name: string;
       description: string;
     };
-    let data: User;
+    const data: Prisma.UserUpdateInput = {};
     if (typeof body.userName === "string" && body.userName.trim())
       data.userName = body.userName.trim();
     if (typeof body.name === "string" && body.name.trim())
@@ -451,7 +454,7 @@ export function apiMeRoutes(fastify: FastifyInstance) {
       request.log?.warn({ e }, "sync default plinkk name failed");
     }
 
-    await logUserAction(userId as string, "UPDATE_PROFILE", null, { name: updated.name, userName: updated.userName }, request.ip);
+    await logUserAction(userId as string, "UPDATE_PROFILE", undefined, { name: updated.name, userName: updated.userName }, request.ip);
 
     return reply.send(updated);
   });
@@ -621,7 +624,7 @@ export function apiMeRoutes(fastify: FastifyInstance) {
         },
       },
     });
-    await logUserAction(userId as string, "UPDATE_COSMETICS", null, { frame: body.frame, theme: body.theme }, request.ip);
+    await logUserAction(userId as string, "UPDATE_COSMETICS", undefined, { frame: body.frame, theme: body.theme }, request.ip);
     return reply.send({ id: updated.id, cosmetics: updated.cosmetics });
   });
 
@@ -676,7 +679,7 @@ export function apiMeRoutes(fastify: FastifyInstance) {
       where: { id: me.id },
       data: { image: url },
     });
-    await logUserAction(userId as string, "UPDATE_AVATAR", null, { url }, request.ip);
+    await logUserAction(userId as string, "UPDATE_AVATAR", undefined, { url }, request.ip);
 
     return reply.send({ ok: true, file: dedupName, url });
   });
@@ -809,7 +812,7 @@ export function apiMeRoutes(fastify: FastifyInstance) {
 
     const url = `https://cdn.marvideo.fr/${key}`;
 
-    await logUserAction(userId as string, "UPLOAD_IMAGE", null, { field, url }, request.ip);
+    await logUserAction(userId as string, "UPLOAD_IMAGE", undefined, { field, url }, request.ip);
     return reply.send({ ok: true, url });
   });
 }

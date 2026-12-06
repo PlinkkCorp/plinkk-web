@@ -1,5 +1,5 @@
-import { FastifyInstance } from "fastify";
-import { Theme, prisma, Prisma } from "@plinkk/prisma";
+import type { FastifyInstance } from "fastify";
+import { prisma, type Prisma } from "@plinkk/prisma";
 import { coerceThemeData, readBuiltInThemes } from "@plinkk/shared";
 import { logUserAction } from "../../../lib/userLogger";
 import { themeColors } from "../../../lib/themeNames";
@@ -74,7 +74,7 @@ export function apiMeThemesRoutes(fastify: FastifyInstance) {
         .code(400)
         .send({ error: "Seuls les brouillons sont modifiables" });
     const body = request.body as { name: string, description: string, data: string, isPrivate: boolean };
-    const patch: Partial<Theme> = {};
+    const patch: Prisma.ThemeUpdateInput = {};
     if (typeof body.name === "string" && body.name.trim())
       patch.name = body.name.trim();
     if (typeof body.description === "string")

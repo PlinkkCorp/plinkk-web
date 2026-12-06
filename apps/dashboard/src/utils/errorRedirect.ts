@@ -1,4 +1,4 @@
-import { FastifyReply } from "fastify";
+import type { FastifyReply } from "fastify";
 import { getSafeReturnTo } from "@plinkk/shared";
 
 export function redirectWithError(

@@ -336,7 +336,7 @@ export function applyTheme(theme) {
       const link = document.createElement("link");
       link.id = fontId;
       link.rel = "stylesheet";
-      link.href = `https://fonts.googleapis.com/css2?family=${_p.fontFamily.replace(/\s+/g, "+")}:wght@400;500;600;700&display=swap`;
+      link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(_p.fontFamily).replace(/%20/g, "+")}:wght@400;500;600;700&display=swap`;
       document.head.appendChild(link);
     }
   }
@@ -435,10 +435,22 @@ export function setBackgroundStyles(profileData) {
   const existingVideo = document.getElementById("background-video");
   if (existingVideo) existingVideo.remove();
 
-  if (bgType === "video" && _p.backgroundVideo) {
+  let safeVideoUrl = "";
+  if (bgType === "video" && typeof _p.backgroundVideo === "string") {
+    const rawVideo = _p.backgroundVideo.trim();
+    if (rawVideo) {
+      try {
+        const parsed = new URL(rawVideo, window.location.origin);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          safeVideoUrl = parsed.toString();
+        }
+      } catch {}
+    }
+  }
+  if (safeVideoUrl) {
     const video = document.createElement("video");
     video.id = "background-video";
-    video.src = _p.backgroundVideo;
+    video.src = safeVideoUrl;
     video.autoplay = true;
     video.loop = true;
     video.muted = true;
@@ -464,7 +476,8 @@ export function setBackgroundStyles(profileData) {
 
     document.body.style.background = "black"; // Fallback
   } else if (bgType === "image" && _p.backgroundImage) {
-    document.body.style.background = `url(${_p.backgroundImage})`;
+    const safeBgImage = sanitizeMediaUrl(_p.backgroundImage);
+    document.body.style.background = safeBgImage ? `url("${encodeURI(safeBgImage)}")` : "";
     document.body.style.backgroundSize = "cover";
     document.body.style.backgroundAttachment = "fixed";
     document.body.style.backgroundPosition = "center";
@@ -497,7 +510,8 @@ export function setBackgroundStyles(profileData) {
       typeof _p.background === "string" &&
       _p.background.trim() !== ""
     ) {
-      document.body.style.background = `url(${_p.background})`;
+      const safeBg = sanitizeMediaUrl(_p.background);
+      document.body.style.background = safeBg ? `url("${encodeURI(safeBg)}")` : "";
       document.body.style.backgroundSize = "cover";
       document.body.style.backgroundAttachment = "fixed";
     } else {

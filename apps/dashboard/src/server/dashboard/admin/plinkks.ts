@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
 import { ensurePermission } from "../../../lib/permissions";
 import { logAdminAction } from "../../../lib/adminLogger";
@@ -81,7 +81,7 @@ export function adminPlinkksRoutes(fastify: FastifyInstance) {
         if (!target) return reply.code(404).send({ error: "not_found" });
 
         await prisma.plinkk.delete({ where: { id } });
-        await reindexNonDefault(prisma, target.userId);
+        await reindexNonDefault(prisma as unknown as Parameters<typeof reindexNonDefault>[0], target.userId);
 
         await logAdminAction(request.userId!, "DELETE_PLINKK", id, { slug: target.slug }, request.ip);
 

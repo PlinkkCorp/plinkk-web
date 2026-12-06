@@ -1,9 +1,4 @@
-/**
- * Configuration Cron
- * - registerCronJobs
- */
-
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import fastifyCron from "fastify-cron";
 import { prisma } from "@plinkk/prisma";
 import { cleanExpiredSessions } from "../services/sessionService";

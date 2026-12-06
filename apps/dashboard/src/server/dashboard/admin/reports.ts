@@ -1,6 +1,5 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
-import { replyView } from "../../../lib/replyView";
 import { ensurePermission } from "../../../lib/permissions";
 import { logAdminAction } from "../../../lib/adminLogger";
 
@@ -14,30 +13,6 @@ interface ReportsQuery {
 }
 
 export function dashboardAdminReportsRoutes(fastify: FastifyInstance) {
-  
-  fastify.get("/", async function (request, reply) {
-    const sessionData = request.session.get("data");
-    const userId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
-    if (!userId) return reply.redirect(`/login?returnTo=${encodeURIComponent("/admin/reports")}`);
-    
-    const userInfo = await prisma.user.findFirst({
-      where: { id: userId },
-      include: { role: { include: { permissions: true } } },
-    });
-    if (!userInfo) return reply.redirect(`/login?returnTo=${encodeURIComponent("/admin/reports")}`);
-    
-    const ok = await ensurePermission(request, reply, 'VIEW_ADMIN', { mode: 'redirect' });
-    if (!ok) return;
-
-    let publicPath;
-    try {
-      const defaultPlinkk = await prisma.plinkk.findFirst({ where: { userId: userInfo.id, isDefault: true } });
-      publicPath = defaultPlinkk && defaultPlinkk.slug ? defaultPlinkk.slug : userInfo.id;
-    } catch (e) {}
-
-    return replyView(reply, "dashboard/admin/reports.ejs", userInfo, { publicPath });
-  });
-
   fastify.get<{ Querystring: ReportsQuery }>("/api", async function (request, reply) {
     const userId = request.session.get("data");
     if (!userId) return reply.code(401).send({ error: "unauthorized" });

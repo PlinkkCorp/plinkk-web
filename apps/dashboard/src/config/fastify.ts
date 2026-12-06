@@ -4,7 +4,6 @@
  */
 
 import fastifyStatic from "@fastify/static";
-import fastifyView from "@fastify/view";
 import fastifyCookie from "@fastify/cookie";
 import fastifyFormbody from "@fastify/formbody";
 import fastifyMultipart from "@fastify/multipart";
@@ -13,9 +12,8 @@ import fastifySecureSession from "@fastify/secure-session";
 import fastifyRateLimit from "@fastify/rate-limit";
 import fastifyCompress from "@fastify/compress";
 import fastifyOAuth2 from "@fastify/oauth2";
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import path from "path";
-import ejs from "ejs";
 import { fastifyWebsocket } from "@fastify/websocket";
 import Redis from "ioredis";
 
@@ -41,18 +39,6 @@ export async function registerPlugins(fastify: FastifyInstance) {
   await fastify.register(fastifyRateLimit, rateLimitOptions);
 
   await fastify.register(fastifyCompress);
-
-  const sharedViewsRoot = path.join(__dirname, "..", "..", "..", "..", "packages", "shared", "views");
-  await fastify.register(fastifyView, {
-    engine: { ejs },
-    root: path.join(__dirname, "..", "views"),
-    options: {
-      views: [
-        path.join(__dirname, "..", "views"),
-        sharedViewsRoot,
-      ],
-    },
-  });
 
   await fastify.register(fastifyStatic, {
     root: path.join(__dirname, "..", "public"),
@@ -104,8 +90,8 @@ export async function registerPlugins(fastify: FastifyInstance) {
     scope: ["user:email", "read:user"],
     credentials: {
       client: {
-        id: process.env.GITHUB_OAUTH2_ID,
-        secret: process.env.GITHUB_OAUTH2_SECRET,
+        id: process.env.GITHUB_OAUTH2_ID ?? "",
+        secret: process.env.GITHUB_OAUTH2_SECRET ?? "",
       },
       auth: fastifyOAuth2.GITHUB_CONFIGURATION,
     },
@@ -119,8 +105,8 @@ export async function registerPlugins(fastify: FastifyInstance) {
     scope: ["identify", "email"],
     credentials: {
       client: {
-        id: process.env.DISCORD_OAUTH2_ID,
-        secret: process.env.DISCORD_OAUTH2_SECRET,
+        id: process.env.DISCORD_OAUTH2_ID ?? "",
+        secret: process.env.DISCORD_OAUTH2_SECRET ?? "",
       },
       auth: fastifyOAuth2.DISCORD_CONFIGURATION,
     },

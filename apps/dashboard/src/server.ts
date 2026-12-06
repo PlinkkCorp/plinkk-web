@@ -11,14 +11,13 @@ import { apiRoutes } from "./server/apiRoutes";
 import { dashboardRoutes } from "./server/dashboardRoutes";
 import { plinkkPagesRoutes } from "./server/plinkkPagesRoutes";
 import { linkTrackingRoutes } from "./server/linkTrackingRoutes";
-import { authRoutes } from "./routes/auth";
-import { onboardingRoutes } from "./routes/onboarding";
+import { authRoutes } from "./legacy_routes/auth";
+import { onboardingRoutes } from "./legacy_routes/onboarding";
 import { registerOAuth2 } from "./config/fastifyOAuth2";
 import { discordService } from "./services/discordService";
 import { AppError, generateTheme } from "@plinkk/shared";
 import fastifyHelmet from "@fastify/helmet";
 import crypto from "crypto";
-import { replyView } from "./lib/replyView";
 
 const fastify = Fastify({ logger: true, trustProxy: true });
 
@@ -215,15 +214,8 @@ async function bootstrap() {
     return reply.callNotFound();
   });
 
-  fastify.setNotFoundHandler(async (request, reply) => {
-    if (request.raw.url?.startsWith("/api")) {
-      return reply.code(404).send({ error: "Not Found" });
-    }
-    const sessionData = request.session.get("data");
-    const userId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
-    return reply
-      .code(404)
-      .view("erreurs/404.ejs", { currentUser: userId ? { id: userId } : null, cspNonce: (request as any).cspNonce || '' });
+  fastify.setNotFoundHandler((_request, reply) => {
+    return reply.code(404).send({ error: "Not Found" });
   });
 
   fastify.setErrorHandler(async (error, request, reply) => {
@@ -239,46 +231,19 @@ async function bootstrap() {
     );
 
     if (error instanceof AppError) {
-      if (request.raw.url?.startsWith("/api")) {
-        return reply.code(error.statusCode).send({
-          error: error.code.toLowerCase(),
-          message: error.message,
-        });
-      }
-      const sessionData = request.session.get("data");
-      const userId = (
-        typeof sessionData === "object" ? sessionData?.id : sessionData
-      ) as string | undefined;
-
-      const user = userId ? await prisma.user.findUnique({
-        where: { id: userId },
-        include: { role: true }
-      }) : null;
-
-      const template =
-        error.statusCode === 404 ? "erreurs/404.ejs" : "erreurs/500.ejs";
-
-      return await replyView(reply, template, user, {
+      return reply.code(error.statusCode).send({
+        error: error.code.toLowerCase(),
         message: error.message,
-      }, error.statusCode);
+      });
     }
 
     if (request.raw.url?.startsWith("/api")) {
       return reply.code(500).send({ error: "internal_server_error" });
     }
-    const sessionData = request.session.get("data");
-    const userId = (
-      typeof sessionData === "object" ? sessionData?.id : sessionData
-    ) as string | undefined;
-
-    const user = userId ? await prisma.user.findUnique({
-      where: { id: userId },
-      include: { role: true }
-    }) : null;
-
-    return await replyView(reply, "erreurs/500.ejs", user, {
-      message: error && typeof error === 'object' && 'message' in error ? (error).message ?? "" : "",
-    }, 500);
+    return reply.code(500).send({
+      error: "internal_server_error",
+      message: error instanceof Error ? error.message : "",
+    });
   });
 
   fastify.listen({ port: PORT, host: "0.0.0.0" }, (err, address) => {

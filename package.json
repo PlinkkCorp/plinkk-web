@@ -21,15 +21,20 @@
     "build:public": "cd apps/public && bun run build",
     "dev:dashboard": "cd apps/dashboard && bun run dev",
     "dev:public": "cd apps/public && bun run dev",
+    "check": "cd packages/prisma && bun run build && cd ../shared && bun run build && cd ../../apps/dashboard && bun run check && cd ../public && bun run check",
     "launch-all": "concurrently \"cd apps/dashboard && bun run dev\" \"cd apps/public && bun run dev\"",
     "update": "bun upgrade && bun update"
   },
   "devDependencies": {
     "@prisma/adapter-pg": "^7.5.0",
+    "@tailwindcss/forms": "^0.5.11",
+    "@tailwindcss/typography": "^0.5.19",
+    "@tailwindcss/vite": "^4.3.3",
     "@types/pg": "8.18.0",
     "concurrently": "^9.2.1",
     "pg": "^8.20.0",
-    "prisma": "^7.5.0"
+    "prisma": "^7.5.0",
+    "tailwindcss": "^4.3.3"
   },
   "dependencies": {
     "@fastify/secure-session": "^8.3.0",

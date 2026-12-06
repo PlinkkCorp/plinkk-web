@@ -1,30 +1,12 @@
 import "dotenv/config";
 import fastifyStatic from "@fastify/static";
-import fastifyView from "@fastify/view";
-import Fastify, { FastifyError, FastifyRequest } from "fastify";
+import Fastify from "fastify";
+import type { FastifyRequest } from "fastify";
 import path from "path";
-import ejs from "ejs";
 import { readFileSync } from "fs";
-import {
-  Announcement,
-  AnnouncementRoleTarget,
-  AnnouncementTarget,
-  PlinkkSettings,
-  Role,
-  User,
-  PlinkkVersion,
-  BackgroundColor,
-  NeonColor,
-  Label,
-  SocialIcon,
-  PlinkkStatusbar,
-  Link,
-  Category,
-} from "@plinkk/prisma";
-import { PlinkkSnapshot } from "./types/plinkk";
-
 // Prisma client
-import { prisma, Prisma } from "@plinkk/prisma";
+import { prisma } from "@plinkk/prisma";
+import type { Prisma } from "@plinkk/prisma";
 
 import fastifyCookie from "@fastify/cookie";
 import fastifyFormbody from "@fastify/formbody";
@@ -37,9 +19,6 @@ import { plinkkFrontUserRoutes } from "./server/plinkkFrontUserRoutes";
 import { partnersRoutes } from "./server/partnersRoutes";
 import { patchNotesRoutes } from "./server/patchNotesRoutes";
 import { trackingRoutes } from "./server/trackingRoutes";
-import { indexRoutes } from "./server/indexRoutes";
-import { replyView } from "./lib/replyView";
-import { getCurrentUser } from "./lib/auth";
 import fastifyRateLimit from "@fastify/rate-limit";
 import fastifyCompress from "@fastify/compress";
 import fastifyHttpProxy from "@fastify/http-proxy";
@@ -141,18 +120,6 @@ fastify.register(fastifyCompress);
 
 // Proxy vers analytics retiré (Umami/analytics supprimés)
 
-const sharedViewsRoot = path.join(__dirname, "..", "..", "..", "packages", "shared", "views");
-fastify.register(fastifyView, {
-  engine: { ejs },
-  root: path.join(__dirname, "views"),
-  options: {
-    views: [
-      path.join(__dirname, "views"),
-      sharedViewsRoot,
-    ],
-  },
-});
-
 fastify.register(fastifyStatic, {
   root: [
     path.join(__dirname, "public"),
@@ -224,34 +191,57 @@ plinkkFrontUserRoutes(fastify);
 partnersRoutes(fastify);
 patchNotesRoutes(fastify);
 trackingRoutes(fastify);
-indexRoutes(fastify);
 
 fastify.register(apiBugReportsRoutes, { prefix: "/api/me/bug-reports" });
 
-fastify.setNotFoundHandler(async (request, reply) => {
-  if (request.raw.url?.startsWith("/api")) {
-    return reply.code(404).send({ error: "Not Found" });
+// ─── Funnel Event Tracking ──────────────────────────────────────────────────
+const ALLOWED_EVENTS = ['landing_visit', 'signup', 'premium_view', 'config_view', 'purchase', 'cancel'];
+
+fastify.post("/api/track", async (request, reply) => {
+  const body = request.body as { event?: string; meta?: Record<string, unknown> } | undefined;
+  const event = body?.event;
+  if (!event || !ALLOWED_EVENTS.includes(event)) {
+    return reply.code(400).send({ error: "invalid_event" });
   }
-  const user = await getCurrentUser(request);
-  return await replyView(reply, "erreurs/404.ejs", user, {}, 404);
+
+  // Session-based fingerprint
+  const sessionData = request.session.get("data");
+  const userId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
+
+  // Generate or reuse a tracking session ID via cookie
+  let trackingId = (request.cookies as Record<string, string>)?.["plinkk_tid"];
+  if (!trackingId) {
+    trackingId = crypto.randomUUID();
+    reply.setCookie("plinkk_tid", trackingId, {
+      path: "/",
+      maxAge: 365 * 24 * 60 * 60,
+      httpOnly: true,
+      sameSite: "lax",
+    });
+  }
+
+  try {
+    await prisma.funnelEvent.create({
+      data: {
+        event,
+        sessionId: trackingId,
+        userId: userId || null,
+        ip: request.ip,
+        userAgent: request.headers["user-agent"] || null,
+        referrer: request.headers.referer || null,
+        meta: (body?.meta as Prisma.InputJsonObject) || null,
+      },
+    });
+  } catch (e) {
+    // Silently fail — tracking should never break the page
+    request.log.error(e, "Failed to save funnel event");
+  }
+
+  return reply.send({ ok: true });
 });
 
-fastify.addHook('onSend', async (request, reply, payload) => {
-  if (request.raw.url?.startsWith("/api")) return payload;
-
-  const statusCode = reply.statusCode;
-  if ([401, 403, 410, 429, 503, 504].includes(statusCode)) {
-    const contentType = reply.getHeader('content-type');
-    if (contentType && typeof contentType === 'string' && contentType.includes('application/json')) {
-      // Remplacer par la vue d'erreur
-      const user = await getCurrentUser(request);
-
-      const html = await replyView(reply, `erreurs/${statusCode}.ejs`, user, {}, statusCode);
-      reply.header('content-type', 'text/html');
-      return html;
-    }
-  }
-  return payload;
+fastify.setNotFoundHandler(async (request, reply) => {
+  return reply.code(404).send({ error: "Not Found" });
 });
 
 fastify.setErrorHandler(async (error, request, reply) => {
@@ -267,28 +257,16 @@ fastify.setErrorHandler(async (error, request, reply) => {
   );
 
   if (error instanceof AppError) {
-    if (request.raw.url?.startsWith("/api")) {
-      return reply.code(error.statusCode).send({
-        error: error.code.toLowerCase(),
-        message: error.message
-      });
-    }
-    const user = await getCurrentUser(request);
-
-    const template = error.statusCode === 404 ? "erreurs/404.ejs" : "erreurs/500.ejs";
-    return await replyView(reply, template, user, {
-      message: error.message,
-    }, error.statusCode);
+    return reply.code(error.statusCode).send({
+      error: error.code.toLowerCase(),
+      message: error.message
+    });
   }
 
-  if (request.raw.url?.startsWith("/api")) {
-    return reply.code(500).send({ error: "internal_server_error" });
-  }
-  const user = await getCurrentUser(request);
-
-  return await replyView(reply, "erreurs/500.ejs", user, {
+  return reply.code(500).send({
+    error: "internal_server_error",
     message: error && typeof error === 'object' && 'message' in error ? (error).message ?? "" : "",
-  }, 500);
+  });
 });
 
 fastify.listen({ port: PORT, host: "0.0.0.0" }, function (err, address) {

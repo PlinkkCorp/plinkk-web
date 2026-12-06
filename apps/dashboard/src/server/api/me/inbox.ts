@@ -1,7 +1,7 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { UnauthorizedError } from "@plinkk/shared";
 import { prisma } from "@plinkk/prisma";
-import { getUserInboxItems, InboxItemType, markInboxItemAsRead, markAllInboxAsRead, getInboxItemDetail } from "../../../services/inboxService";
+import { getUserInboxItems, type InboxItemType, markInboxItemAsRead, markAllInboxAsRead, getInboxItemDetail } from "../../../services/inboxService";
 
 export function apiMeInboxRoutes(fastify: FastifyInstance) {
   fastify.get("/", async (request, reply) => {

@@ -7,7 +7,6 @@ export * from "./lib/resolvePlinkkPage.js";
 export * from "./lib/fileUtils.js";
 export * from "./lib/errors.js";
 export * from "./lib/verifyRole.js";
-export * from "./lib/replyView.js";
 export * from "./lib/dateUtils.js";
 export * from "./lib/plinkkUtils.js";
 export * from "./lib/userUtils.js";

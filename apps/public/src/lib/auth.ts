@@ -1,4 +1,4 @@
-import { FastifyRequest } from "fastify";
+import type { FastifyRequest } from "fastify";
 import { prisma } from "@plinkk/prisma";
 
 export async function getCurrentUser(request: FastifyRequest) {

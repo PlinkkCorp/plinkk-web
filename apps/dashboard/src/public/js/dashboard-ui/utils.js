@@ -324,15 +324,44 @@ export function isUrlish(v) {
   );
 }
 
+export function isAllowedDomain(hostname, domain) {
+  const h = String(hostname || "").toLowerCase();
+  const d = String(domain || "").toLowerCase();
+  return h === d || h.endsWith("." + d);
+}
+
+export function sanitizeAssetUrl(raw) {
+  if (!raw || typeof raw !== "string") return "";
+  const s = raw.trim();
+  if (!s) return "";
+  if (s.startsWith("/") && !s.startsWith("//") && !s.includes("\\")) return s;
+  if (/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/i.test(s)) return s;
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.toString();
+    }
+  } catch {}
+  return "";
+}
+
 export function getIconClass(src) {
   if (!src) return "";
-  const s = src.toLowerCase();
+  const s = String(src).toLowerCase();
+  let hostname = "";
+  let pathname = s;
+  try {
+    const parsed = new URL(String(src), window.location.origin);
+    hostname = parsed.hostname.toLowerCase();
+    pathname = parsed.pathname.toLowerCase();
+  } catch {}
+
   const isCatalogue =
-    s.includes("s3.marvideo.fr") ||
-    s.includes("cdn.plinkk.fr") ||
-    s.includes("/icons/");
+    isAllowedDomain(hostname, "s3.marvideo.fr") ||
+    isAllowedDomain(hostname, "cdn.plinkk.fr") ||
+    pathname.includes("/icons/");
   const isBootstrap = s.includes("bi-") || s.includes("bootstrap-icons");
-  const isJsDelivr = s.includes("cdn.jsdelivr.net");
+  const isJsDelivr = isAllowedDomain(hostname, "cdn.jsdelivr.net");
 
   if (isCatalogue || isBootstrap) return " icon-cdn";
   if (isJsDelivr) return " icon-black-source";

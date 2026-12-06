@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
 import { verifyRoleIsStaff, getS3Client } from "@plinkk/shared";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
@@ -11,6 +11,8 @@ interface S3ClientWithSend extends S3Client {
 }
 
 export function apiAdminPartnersRoutes(fastify: FastifyInstance) {
+  const adminIds = new WeakMap<object, string>();
+
   // Middleware to check admin role
   fastify.addHook("preHandler", async (request, reply) => {
     const sessionData = request.session.get("data");
@@ -24,7 +26,7 @@ export function apiAdminPartnersRoutes(fastify: FastifyInstance) {
       return reply.code(403).send({ error: "forbidden" });
     }
     // Store userId for later use in routes
-    request.adminId = String(userId);
+    adminIds.set(request, String(userId));
   });
 
   // --- UPLOAD ---
@@ -150,7 +152,7 @@ export function apiAdminPartnersRoutes(fastify: FastifyInstance) {
       }
     });
 
-    await logAdminAction(request.adminId!, 'CREATE_PARTNER', partner.id, body, request.ip);
+    await logAdminAction(adminIds.get(request) ?? "", 'CREATE_PARTNER', partner.id, body, request.ip);
 
     return reply.send({ ok: true, partner });
   });
@@ -174,7 +176,7 @@ export function apiAdminPartnersRoutes(fastify: FastifyInstance) {
         }
       });
 
-      await logAdminAction(request.adminId!, 'UPDATE_PARTNER', id, body, request.ip);
+      await logAdminAction(adminIds.get(request) ?? "", 'UPDATE_PARTNER', id, body, request.ip);
 
       return reply.send({ ok: true, partner });
     } catch (e) {
@@ -186,7 +188,7 @@ export function apiAdminPartnersRoutes(fastify: FastifyInstance) {
     const { id } = request.params as { id: string };
     try {
       await prisma.partner.delete({ where: { id } });
-      await logAdminAction(request.adminId!, 'DELETE_PARTNER', id, {}, request.ip);
+      await logAdminAction(adminIds.get(request) ?? "", 'DELETE_PARTNER', id, {}, request.ip);
       return reply.send({ ok: true });
     } catch (e) {
       return reply.code(404).send({ error: "not_found" });
@@ -214,7 +216,7 @@ export function apiAdminPartnersRoutes(fastify: FastifyInstance) {
         }
       });
 
-      await logAdminAction(request.adminId!, 'CREATE_QUEST', quest.id, { ...body, partnerId }, request.ip);
+      await logAdminAction(adminIds.get(request) ?? "", 'CREATE_QUEST', quest.id, { ...body, partnerId }, request.ip);
 
       return reply.send({ ok: true, quest });
     } catch (e) {
@@ -239,7 +241,7 @@ export function apiAdminPartnersRoutes(fastify: FastifyInstance) {
         }
       });
 
-      await logAdminAction(request.adminId!, 'UPDATE_QUEST', questId, { ...body, partnerId }, request.ip);
+      await logAdminAction(adminIds.get(request) ?? "", 'UPDATE_QUEST', questId, { ...body, partnerId }, request.ip);
 
       return reply.send({ ok: true, quest });
     } catch (e) {
@@ -251,7 +253,7 @@ export function apiAdminPartnersRoutes(fastify: FastifyInstance) {
     const { partnerId, questId } = request.params as { partnerId: string, questId: string };
     try {
       await prisma.partnerQuest.delete({ where: { id: questId } });
-      await logAdminAction(request.adminId!, 'DELETE_QUEST', questId, { partnerId }, request.ip);
+      await logAdminAction(adminIds.get(request) ?? "", 'DELETE_QUEST', questId, { partnerId }, request.ip);
       return reply.send({ ok: true });
     } catch (e) {
       return reply.code(404).send({ error: "not_found" });

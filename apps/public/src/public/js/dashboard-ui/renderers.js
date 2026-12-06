@@ -5,6 +5,7 @@ import {
   createGripSVG,
   enableDragHandle,
   isUrlish,
+  sanitizeAssetUrl,
 } from "./utils.js";
 import { openIconModal } from "./pickers.js";
 
@@ -829,9 +830,23 @@ export function renderSocial({ container, addBtn, socials, scheduleAutoSave }) {
       });
 
       function setPreviewByValue(val) {
-        if (isUrlish(val)) iconPreview.src = val;
-        else {
-          iconPreview.src = `https://cdn.plinkk.fr/icons/${val}.svg`;
+        const sVal = String(val || "").trim();
+        if (isUrlish(sVal)) {
+          if (/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/i.test(sVal)) {
+            iconPreview.src = sVal;
+            return;
+          }
+          try {
+            const parsed = new URL(sVal, window.location.origin);
+            if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+              iconPreview.src = parsed.toString();
+              return;
+            }
+          } catch {}
+          iconPreview.src = "";
+        } else {
+          const safeSlug = encodeURIComponent(sVal.replace(/[^a-zA-Z0-9_-]/g, ""));
+          iconPreview.src = safeSlug ? `https://cdn.plinkk.fr/plinkk-image/icons/${safeSlug}.svg` : "";
         }
       }
       function updateFromCatalog() {
@@ -889,17 +904,15 @@ export function renderSocial({ container, addBtn, socials, scheduleAutoSave }) {
           type: "platform",
           items: SOCIAL_PLATFORMS,
           renderCard: (item, i) => {
-            const card = document.createElement("button");
-            card.type = "button";
-            card.className =
-              "p-3 rounded border border-slate-800 bg-slate-900 hover:bg-slate-800 text-left flex items-center gap-3";
-            const img = document.createElement("img");
-            img.src = `https://cdn.plinkk.fr/icons/${item.iconSlug}.svg`;
-            img.className =
-              "h-8 w-8 rounded bg-slate-800 border border-slate-700";
-            const col = document.createElement("div");
-            const title = document.createElement("div");
-            title.className = "font-medium";
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'p-3 rounded border border-slate-800 bg-slate-900 hover:bg-slate-800 text-left flex items-center gap-3';
+            const img = document.createElement('img');
+            img.src = `https://cdn.plinkk.fr/plinkk-image/icons/${item.iconSlug}.svg`;
+            img.className = 'h-8 w-8 rounded bg-slate-800 border border-slate-700';
+            const col = document.createElement('div');
+            const title = document.createElement('div');
+            title.className = 'font-medium';
             title.textContent = item.name;
             const small = document.createElement("div");
             small.className = "text-xs text-slate-400";
@@ -1179,13 +1192,29 @@ export function renderLinks({ container, addBtn, links, scheduleAutoSave }) {
         );
       } catch {}
       function setPreviewByValue(val) {
-        if (isUrlish(val)) iconPreview.src = val;
-        else iconPreview.src = val;
+        const sVal = String(val || "").trim();
+        if (isUrlish(sVal)) {
+          if (/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/i.test(sVal)) {
+            iconPreview.src = sVal;
+            return;
+          }
+          try {
+            const parsed = new URL(sVal, window.location.origin);
+            if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+              iconPreview.src = parsed.toString();
+              return;
+            }
+          } catch {}
+          iconPreview.src = "";
+        } else {
+          const safeSlug = encodeURIComponent(sVal.replace(/[^a-zA-Z0-9_-]/g, ""));
+          iconPreview.src = safeSlug ? `https://cdn.plinkk.fr/plinkk-image/icons/${safeSlug}.svg` : "";
+        }
       }
 
       function openIconPickerForLink() {
         openIconModal((slug) => {
-          const replaced = `https://cdn.plinkk.fr/icons/${slug}.svg`;
+          const replaced = `https://cdn.plinkk.fr/plinkk-image/icons/${slug}.svg`;
           icon.value = replaced;
           l.icon = replaced;
           setPreviewByValue(l.icon);
@@ -1310,7 +1339,6 @@ export function renderLayout({
   container,
   order,
   scheduleAutoSave,
-  cfg = {},
   cfg = {},
 }) {
   if (!container) return;

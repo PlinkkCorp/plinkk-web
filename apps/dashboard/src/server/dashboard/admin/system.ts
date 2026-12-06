@@ -1,8 +1,7 @@
-import { FastifyInstance } from "fastify";
-import { replyView } from "../../../lib/replyView";
+import type { FastifyInstance } from "fastify";
 import { ensurePermission } from "../../../lib/permissions";
 import { logAdminAction } from "../../../lib/adminLogger";
-import { requireAuthRedirect, requireAuth } from "../../../middleware/auth";
+import { requireAuth } from "../../../middleware/auth";
 import * as os from "os";
 import { exec } from "child_process";
 
@@ -14,15 +13,6 @@ const ALLOWED_SCRIPTS = [
 ];
 
 export function adminSystemRoutes(fastify: FastifyInstance) {
-  fastify.get("/", { preHandler: [requireAuthRedirect] }, async function (request, reply) {
-    const ok = await ensurePermission(request, reply, "VIEW_SYSTEM_HEALTH", { mode: "view", active: "system" });
-    if (!ok) return;
-
-    return replyView(reply, "dashboard/admin/system.ejs", request.currentUser!, {
-      publicPath: request.publicPath,
-    });
-  });
-
   fastify.get("/api", { preHandler: [requireAuth] }, async function (request, reply) {
     const ok = await ensurePermission(request, reply, "VIEW_SYSTEM_HEALTH");
     if (!ok) return;

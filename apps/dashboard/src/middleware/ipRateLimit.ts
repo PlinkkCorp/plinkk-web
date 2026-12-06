@@ -6,7 +6,7 @@
  * - limitQrScans
  * - limitRedirects
  */
-import { FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyRequest, FastifyReply } from "fastify";
 
 const ipCache = new Map<string, number>();
 

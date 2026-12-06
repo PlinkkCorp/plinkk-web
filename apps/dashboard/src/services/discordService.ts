@@ -1,4 +1,4 @@
-import { PatchNote } from "@plinkk/prisma";
+import type { PatchNote } from "@plinkk/prisma";
 
 // Suppression de l'interface DiscordConfig (plus utilisée)
 interface DiscordEmbed {

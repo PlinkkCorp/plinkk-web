@@ -1,11 +1,10 @@
-import { FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { prisma } from "@plinkk/prisma";
 import { RESERVED_SLUGS } from "@plinkk/shared";
 import { generateBundle } from "../lib/generateBundle";
-import { replyView } from "../lib/replyView";
 import { resolvePlinkkPage, generateProfileConfig, coerceThemeData, generateTheme } from "@plinkk/shared";
 import { minify } from "uglify-js";
-import { PlinkkSnapshot } from "../types/plinkk";
+import type { PlinkkSnapshot } from "../types/plinkk";
 
 async function getCurrentUser(request: any) {
   const sessionData = request.session?.get("data");
@@ -37,6 +36,10 @@ export default async function onRequestHook(
       "/api/",
       "/favicon.ico",
       "/themes.json",
+      "/p/",
+      "/_app/",
+      "/plinkk/",
+      "/reserved",
     ];
 
     let effectivePath = effectiveUrl.split("?")[0];
@@ -124,89 +127,21 @@ export default async function onRequestHook(
             }
 
             const resolved = await resolvePlinkkPage(
-              prisma,
               userName,
               undefined,
               request
             );
             if (resolved.status !== 200 || !resolved.page || !resolved.user) {
-              const currentUser = await getCurrentUser(request);
-              if (resolved.status === 403) {
-                return await replyView(reply, "erreurs/404.ejs", currentUser, {}, 403);
-              }
-              return await replyView(reply, "erreurs/404.ejs", currentUser, {}, 404);
+              return reply.redirect(`/p/${encodeURIComponent(userName)}`);
             }
 
-            const query = (request.query as { versionId?: string });
+            const query = request.query as { versionId?: string };
             const versionId = query.versionId;
-
-            let displayPage = resolved.page;
-            let displayUser = resolved.user;
-
-            const [
-              settings,
-              background,
-              neonColors,
-              labels,
-              socialIcon,
-              statusbar,
-              links,
-              categories,
-            ] = await Promise.all([
-              prisma.plinkkSettings.findUnique({ where: { plinkkId: resolved.page.id } }),
-              prisma.backgroundColor.findMany({ where: { plinkkId: resolved.page.id } }),
-              prisma.neonColor.findMany({ where: { plinkkId: resolved.page.id } }),
-              prisma.label.findMany({ where: { plinkkId: resolved.page.id } }),
-              prisma.socialIcon.findMany({ where: { plinkkId: resolved.page.id } }),
-              prisma.plinkkStatusbar.findUnique({ where: { plinkkId: resolved.page.id } }),
-              prisma.link.findMany({ where: { plinkkId: resolved.page.id }, orderBy: { index: "asc" } }),
-              prisma.category.findMany({ where: { plinkkId: resolved.page.id }, orderBy: { order: "asc" } }),
-            ]);
-
-            let displaySettings = settings;
-            let displayBackground = background;
-            let displayNeonColors = neonColors;
-            let displayLabels = labels;
-            let displaySocialIcons = socialIcon;
-            let displayStatusbar = statusbar;
-            let displayLinks = links;
-            let displayCategories = categories;
-
-            if (versionId) {
-              const version = await prisma.plinkkVersion.findUnique({ where: { id: versionId } });
-              if (version && version.plinkkId === resolved.page.id) {
-                const snapshot = version.snapshot as PlinkkSnapshot;
-                if (snapshot?.plinkk) displayPage = { ...displayPage, ...snapshot.plinkk };
-                if (snapshot?.settings) displaySettings = { ...displaySettings, ...snapshot.settings };
-                if (snapshot?.background) displayBackground = snapshot.background;
-                if (snapshot?.neonColors) displayNeonColors = snapshot.neonColors;
-                if (snapshot?.labels) displayLabels = snapshot.labels;
-                if (snapshot?.socialIcon) displaySocialIcons = snapshot.socialIcon;
-                if (snapshot?.statusbar) displayStatusbar = snapshot.statusbar;
-                if (snapshot?.links) displayLinks = snapshot.links;
-                if (snapshot?.categories) displayCategories = snapshot.categories;
-              }
-            }
-
-            const isOwner =
-              request.session &&
-              (request.session.get("data") as string | undefined) ===
-              resolved.user.id;
-            const publicPath =
-              displayPage && displayPage.slug
-                ? displayPage.slug
-                : displayUser.id;
-
-            const currentUser = await getCurrentUser(request);
-            return await replyView(reply, "plinkk/show.ejs", currentUser, {
-              page: displayPage,
-              userId: displayUser.id,
-              username: displayUser.id,
-              isOwner,
-              links: displayLinks,
-              publicPath,
-              settings: displaySettings,
-            });
+            const publicPath = resolved.page.slug || resolved.user.id || userName;
+            const target = `/p/${encodeURIComponent(publicPath)}${
+              versionId ? `?versionId=${encodeURIComponent(versionId)}` : ""
+            }`;
+            return reply.redirect(target);
           } else if (request.url.startsWith("/config.js")) {
             let page = hostDb?.plinkk;
             let resolvedUser: any = page?.user;
@@ -214,7 +149,6 @@ export default async function onRequestHook(
               const q = request.query as { username?: string };
               if (q.username) {
                 const resolved = await resolvePlinkkPage(
-                  prisma,
                   q.username.trim(),
                   undefined,
                   request
@@ -294,7 +228,7 @@ export default async function onRequestHook(
                 // Override with snapshot data
                 // Note: we must map them carefully if the shape differs, but since we saved them direct from DB, they should match.
                 // Dates might be strings now.
-                if (snap.settings) finalSettings = { ...finalSettings, ...snap.settings }; // Merge with default settings to ensure no missing fields
+                if (snap.settings && finalSettings) finalSettings = { ...finalSettings, ...snap.settings } as typeof finalSettings;
                 if (snap.background) finalBackground = snap.background;
                 if (snap.neonColors) finalNeon = snap.neonColors;
                 if (snap.labels) finalLabels = snap.labels;
@@ -492,7 +426,7 @@ export default async function onRequestHook(
               finalLabels,
               finalNeon,
               finalSocial,
-              finalStatusbar,
+              finalStatusbar as NonNullable<typeof finalStatusbar>,
               injectedObj,
               finalCategories
             );
@@ -522,8 +456,7 @@ export default async function onRequestHook(
             );
           }
           // Si domaine vérifié mais route non trouvée, afficher "Accès restreint"
-          const currentUser = await getCurrentUser(request);
-          return await replyView(reply, "erreurs/reserved.ejs", currentUser, {}, 409);
+          return reply.redirect("/reserved");
         }
       } // end else (not a dev public route)
     }

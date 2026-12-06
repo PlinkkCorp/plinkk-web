@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import Stripe from "stripe";
 import { requireAuth } from "../../middleware/auth";
 import { prisma } from "@plinkk/prisma";
@@ -11,8 +11,8 @@ import {
   getUserPurchases,
   getOrCreateStripeCustomer,
   PRODUCTS,
-  ProductType,
 } from "../../services/stripeService";
+import type { ProductType } from "../../services/stripeService";
 
 export function apiStripeRoutes(fastify: FastifyInstance) {
   // ─── Liste des produits disponibles ───────────────────────────────────────
@@ -56,7 +56,7 @@ export function apiStripeRoutes(fastify: FastifyInstance) {
         dashboardUrl
       );
       
-      await logUserAction(userId, "UPDATE_PLAN", null, { premium: body.premium, extraPlinkks: body.extraPlinkks, extraRedirects: body.extraRedirects, extraQrCodes: body.extraQrCodes, plan: body.plan }, request.ip);
+      await logUserAction(userId, "UPDATE_PLAN", undefined, { premium: body.premium, extraPlinkks: body.extraPlinkks, extraRedirects: body.extraRedirects, extraQrCodes: body.extraQrCodes, plan: body.plan }, request.ip);
 
       return reply.send(result);
     } catch (e: unknown) {

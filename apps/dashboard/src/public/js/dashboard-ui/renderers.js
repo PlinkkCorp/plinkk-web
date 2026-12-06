@@ -5,6 +5,8 @@ import {
   createGripSVG,
   enableDragHandle,
   isUrlish,
+  isAllowedDomain,
+  sanitizeAssetUrl,
   getIconClass,
 } from "./utils.js";
 import { openIconModal } from "./pickers.js";
@@ -796,7 +798,7 @@ export function renderSocial({ container, addBtn, socials, scheduleAutoSave }) {
       if (s.icon) {
         srcUrl = isUrlish(s.icon)
           ? s.icon
-          : `https://cdn.plinkk.fr/icons/${s.icon}.svg`;
+          : `https://cdn.plinkk.fr/plinkk-image/icons/${s.icon}.svg`;
       }
       const iconImg = el("img", {
         class:
@@ -814,8 +816,8 @@ export function renderSocial({ container, addBtn, socials, scheduleAutoSave }) {
       iconContainer.appendChild(iconImg);
       if (s.icon) {
         iconImg.src = isUrlish(s.icon)
-          ? s.icon
-          : `https://cdn.plinkk.fr/icons/${s.icon}.svg`;
+          ? sanitizeAssetUrl(s.icon)
+          : `https://cdn.plinkk.fr/plinkk-image/icons/${encodeURIComponent(String(s.icon))}.svg`;
       }
       const textWrap = el("div", { class: "min-w-0" });
       const title = el("div", {
@@ -960,8 +962,24 @@ export function renderSocial({ container, addBtn, socials, scheduleAutoSave }) {
         cancelBtn.textContent = "Annuler";
 
         function setPreviewByValue(val) {
-          if (isUrlish(val)) iconPreview.src = val;
-          else iconPreview.src = `https://cdn.plinkk.fr/icons/${val}.svg`;
+          const sVal = String(val || "").trim();
+          if (isUrlish(sVal)) {
+            if (/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/i.test(sVal)) {
+              iconPreview.src = sVal;
+              return;
+            }
+            try {
+              const parsed = new URL(sVal, window.location.origin);
+              if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+                iconPreview.src = parsed.toString();
+                return;
+              }
+            } catch {}
+            iconPreview.src = "";
+          } else {
+            const safeSlug = encodeURIComponent(sVal.replace(/[^a-zA-Z0-9_-]/g, ""));
+            iconPreview.src = safeSlug ? `https://cdn.plinkk.fr/plinkk-image/icons/${safeSlug}.svg` : "";
+          }
         }
         function updateFromCatalog() {
           s.icon = iconName.value;
@@ -1457,7 +1475,7 @@ export function renderLinks({
           const replaced =
             slug.startsWith("http://") || slug.startsWith("https://")
               ? slug
-              : `https://cdn.plinkk.fr/icons/${slug}.svg`;
+              : `https://cdn.plinkk.fr/plinkk-image/icons/${slug}.svg`;
           if (iconInput) iconInput.value = replaced;
         }, "linkModalIconInput");
       });
@@ -1525,7 +1543,7 @@ export function renderLinks({
                   card.className =
                     "p-3 rounded border border-slate-700 bg-slate-900 hover:bg-slate-800 text-left flex items-center gap-3";
                   const img = document.createElement("img");
-                  img.src = `https://cdn.plinkk.fr/icons/${item.iconSlug}.svg`;
+                  img.src = `https://cdn.plinkk.fr/plinkk-image/icons/${item.iconSlug}.svg`;
                   img.loading = "lazy";
                   img.className = "h-8 w-8 rounded bg-slate-800";
                   const col = document.createElement("div");
@@ -1580,7 +1598,7 @@ export function renderLinks({
                             document.getElementById("linkModalIconInput");
                           if (iconSourceEl) iconSourceEl.value = "catalog";
                           if (iconInput)
-                            iconInput.value = `https://cdn.plinkk.fr/icons/${plat.iconSlug}.svg`;
+                            iconInput.value = `https://cdn.plinkk.fr/plinkk-image/icons/${plat.iconSlug}.svg`;
                         }
                       },
                     );
@@ -1604,7 +1622,7 @@ export function renderLinks({
               title: plat.name,
             });
             const img = el("img", {
-              src: `https://cdn.plinkk.fr/icons/${plat.iconSlug}.svg`,
+              src: `https://cdn.plinkk.fr/plinkk-image/icons/${plat.iconSlug}.svg`,
               class: "h-7 w-7",
               loading: "lazy",
             });
@@ -1651,7 +1669,7 @@ export function renderLinks({
                         document.getElementById("linkModalIconInput");
                       if (iconSourceEl) iconSourceEl.value = "catalog";
                       if (iconInput)
-                        iconInput.value = `https://cdn.plinkk.fr/icons/${plat.iconSlug}.svg`;
+                        iconInput.value = `https://cdn.plinkk.fr/plinkk-image/icons/${plat.iconSlug}.svg`;
                     }
                   },
                 );
@@ -2027,7 +2045,7 @@ export function renderLinks({
                   "data-name": plat.name.toLowerCase(),
                 });
                 const img = el("img", {
-                  src: `https://cdn.plinkk.fr/icons/${plat.iconSlug}.svg`,
+                  src: `https://cdn.plinkk.fr/plinkk-image/icons/${plat.iconSlug}.svg`,
                   class: "h-7 w-7",
                 });
                 const label = el("div", {
@@ -2067,7 +2085,7 @@ export function renderLinks({
                             document.getElementById("linkModalIconInput");
                           if (iconSourceEl) iconSourceEl.value = "catalog";
                           if (iconInput)
-                            iconInput.value = `https://cdn.plinkk.fr/icons/${plat.iconSlug}.svg`;
+                            iconInput.value = `https://cdn.plinkk.fr/plinkk-image/icons/${plat.iconSlug}.svg`;
                         }
                       },
                     );
@@ -2619,16 +2637,22 @@ export function renderLinks({
     if (!displayIcon) {
       const type = l.type || "LINK";
       if (type === "EMBED") {
-        const url = (l.url || "").toLowerCase();
-        if (url.includes("youtube.com") || url.includes("youtu.be"))
-          displayIcon = "https://cdn.plinkk.fr/icons/youtube-alt.svg";
-        else if (url.includes("spotify.com"))
-          displayIcon = "https://cdn.plinkk.fr/icons/spotify.svg";
-        else displayIcon = "https://cdn.plinkk.fr/icons/video.svg"; // fallback
+        let host = "";
+        try {
+          const parsed = new URL(l.url || "");
+          if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+            host = parsed.hostname.toLowerCase();
+          }
+        } catch {}
+        if (isAllowedDomain(host, "youtube.com") || isAllowedDomain(host, "youtu.be"))
+          displayIcon = "https://cdn.plinkk.fr/plinkk-image/icons/youtube-alt.svg";
+        else if (isAllowedDomain(host, "spotify.com"))
+          displayIcon = "https://cdn.plinkk.fr/plinkk-image/icons/spotify.svg";
+        else displayIcon = "https://cdn.plinkk.fr/plinkk-image/icons/video.svg"; // fallback
       } else if (type === "FORM") {
-        displayIcon = "https://cdn.plinkk.fr/icons/messenger.svg"; // Or a mail icon
+        displayIcon = "https://cdn.plinkk.fr/plinkk-image/icons/messenger.svg"; // Or a mail icon
       } else if (type === "HEADER") {
-        displayIcon = "https://cdn.plinkk.fr/icons/list.svg";
+        displayIcon = "https://cdn.plinkk.fr/plinkk-image/icons/list.svg";
       }
     }
 

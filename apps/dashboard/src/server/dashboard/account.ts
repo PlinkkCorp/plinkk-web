@@ -1,87 +1,9 @@
-import { FastifyInstance } from "fastify";
-import { prisma, User } from "@plinkk/prisma";
-import { replyView } from "../../lib/replyView";
+import type { FastifyInstance } from "fastify";
+import { prisma } from "@plinkk/prisma";
 import { requireAuthRedirect } from "../../middleware/auth";
 import { logUserAction } from "../../lib/userLogger";
 
 export function dashboardAccountRoutes(fastify: FastifyInstance) {
-  fastify.get("/", { preHandler: [requireAuthRedirect] }, async function (request, reply) {
-    const userInfo = await prisma.user.findFirst({
-      where: { id: request.userId },
-      include: { cosmetics: true, role: true },
-    });
-
-    if (!userInfo) {
-      return reply.redirect(`/login?returnTo=${encodeURIComponent("/account")}`);
-    }
-
-    const isEmailPublic = Boolean(userInfo.publicEmail);
-    const pages = await prisma.plinkk.findMany({
-      where: { userId: userInfo.id },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        isDefault: true,
-        index: true,
-        createdAt: true,
-        views: true,
-      },
-      orderBy: [{ isDefault: "desc" }, { index: "asc" }, { createdAt: "asc" }],
-    });
-
-    const connections = await prisma.connection.findMany({
-      where: { userId: userInfo.id },
-      select: { provider: true, createdAt: true, name: true, email: true },
-    });
-
-    // Stats calculations
-    const rank = await prisma.user.count({
-      where: { createdAt: { lt: userInfo.createdAt } }
-    }) + 1;
-
-    const sessionCount = await prisma.session.count({
-      where: { userId: userInfo.id }
-    });
-
-    const totalViews = pages.reduce((acc, p) => acc + (p.views || 0), 0);
-
-    const [linkClicksAgg, redirectClicksAgg] = await Promise.all([
-      prisma.link.aggregate({
-        where: { userId: userInfo.id },
-        _sum: { clicks: true }
-      }),
-      prisma.redirect.aggregate({
-        where: { userId: userInfo.id },
-        _sum: { clicks: true }
-      })
-    ]);
-
-    const totalLinkClicks = linkClicksAgg._sum.clicks || 0;
-    const totalRedirectClicks = redirectClicksAgg._sum.clicks || 0;
-    
-    const stats = {
-      rank,
-      sessionCount,
-      totalViews,
-      totalLinkClicks,
-      totalRedirectClicks,
-      ctr: totalViews > 0 ? ((totalLinkClicks / totalViews) * 100).toFixed(2) : "0.00"
-    };
-
-    const googleClientId = process.env.GOOGLE_OAUTH2_ID || process.env.ID_CLIENT;
-    console.log("Serving Account Page with Client ID:", googleClientId);
-    return replyView(reply, "dashboard/user/account.ejs", userInfo, {
-      isEmailPublic,
-      publicPath: request.publicPath,
-      pages,
-      plinkks: pages,
-      connections,
-      googleClientId,
-      stats,
-    });
-  });
-
   fastify.post("/connections/unlink", { preHandler: [requireAuthRedirect] }, async function (request, reply) {
     const { provider } = request.body as { provider: string };
     const userId = request.userId!;

@@ -2,8 +2,8 @@
  * EmailQueueService — Gestion de la file d'attente d'emails
  * Permet de différer l'envoi d'emails non-critiques en mode économie
  */
-import { prisma } from "@plinkk/prisma";
-import { EmailService, SendEmailOptions } from "./emailService";
+import { prisma, type EmailQueueStatus } from "@plinkk/prisma";
+import { EmailService, type SendEmailOptions } from "./emailService";
 
 export interface QueuedEmail {
   id: string;
@@ -135,7 +135,7 @@ export const emailQueueService = {
           console.warn(`[EmailQueue] ❌ Échec email ${email.id} (tentative ${email.attempts + 1}/3)`);
         }
       } catch (error: any) {
-        console.error(`[EmailQueue] Erreur traitement email ${email.id}:`, error);
+        console.error("[EmailQueue] Erreur traitement email %s:", email.id, error);
         
         // Marquer comme échoué après 3 tentatives
         const newStatus = email.attempts >= 2 ? "FAILED" : "PENDING";
@@ -210,7 +210,7 @@ export const emailQueueService = {
     limit: number = 100
   ): Promise<QueuedEmail[]> {
     return prisma.emailQueue.findMany({
-      where: status ? { status: status as any } : {},
+      where: status ? { status: status as EmailQueueStatus } : {},
       orderBy: [
         { priority: "desc" },
         { createdAt: "desc" }
@@ -230,7 +230,7 @@ export const emailQueueService = {
       });
       return true;
     } catch (error) {
-      console.error(`[EmailQueue] Erreur annulation ${id}:`, error);
+      console.error("[EmailQueue] Erreur annulation %s:", id, error);
       return false;
     }
   },

@@ -1,4 +1,4 @@
-import { FastifyInstance } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 import { prisma } from "@plinkk/prisma";
 import { ensurePermission } from '../../../lib/permissions';
 import { logAdminAction } from '../../../lib/adminLogger';
@@ -48,6 +48,7 @@ export function apiAdminRolesRoutes(fastify: FastifyInstance) {
     if (!ok) return;
     const sessionData = request.session.get("data");
     const userId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
+    if (!userId) return reply.code(401).send({ error: 'unauthorized' });
     const body = request.body as { name: string; isStaff?: boolean; priority?: number; color?: string; maxPlinkks?: number; maxThemes?: number; maxRedirects?: number; permissions?: string[] };
     const name = (body.name || '').trim().toUpperCase();
     if (!name) return reply.code(400).send({ error: 'missing_name' });
@@ -69,7 +70,7 @@ export function apiAdminRolesRoutes(fastify: FastifyInstance) {
         } catch {}
       }
     }
-    await logAdminAction(userId, 'CREATE_ROLE', role.id, { name: role.name, ...body }, request.ip);
+    await logAdminAction(userId, 'CREATE_ROLE', role.id, { ...body, name: role.name }, request.ip);
     return reply.send({ ok: true, roleId: role.id });
   });
 
@@ -78,6 +79,7 @@ export function apiAdminRolesRoutes(fastify: FastifyInstance) {
     if (!ok) return;
     const sessionData = request.session.get("data");
     const userId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
+    if (!userId) return reply.code(401).send({ error: 'unauthorized' });
     const body = request.body as { ids: string[] };
     const ids = Array.isArray(body?.ids) ? body.ids.filter(Boolean) : [];
     if (!ids.length) return reply.code(400).send({ error: 'missing_ids' });
@@ -93,6 +95,7 @@ export function apiAdminRolesRoutes(fastify: FastifyInstance) {
     if (!ok) return;
     const sessionData = request.session.get("data");
     const userId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
+    if (!userId) return reply.code(401).send({ error: 'unauthorized' });
     const { id } = request.params as { id: string };
     const body = request.body as { name?: string; isStaff?: boolean; priority?: number; color?: string | null; maxPlinkks?: number; maxThemes?: number; maxRedirects?: number; addPermissions?: string[]; removePermissions?: string[] };
     const role = await prisma.role.findUnique({ where: { id } });
@@ -127,6 +130,7 @@ export function apiAdminRolesRoutes(fastify: FastifyInstance) {
     if (!ok) return;
     const sessionData = request.session.get("data");
     const userId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
+    if (!userId) return reply.code(401).send({ error: 'unauthorized' });
     const { id } = request.params as { id: string };
     const role = await prisma.role.findUnique({ where: { id }, include: { users: true } });
     if (!role) return reply.code(404).send({ error: 'not_found' });

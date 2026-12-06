@@ -1,5 +1,5 @@
-import { FastifyInstance } from "fastify";
-import { prisma } from "@plinkk/prisma";
+import type { FastifyInstance } from "fastify";
+import { prisma, Prisma } from "@plinkk/prisma";
 import { coerceThemeData, generateTheme } from "@plinkk/shared";
 import { ensurePermission } from "../../lib/permissions";
 import { logUserAction } from "../../lib/userLogger";
@@ -62,7 +62,7 @@ export function apiThemeRoutes(fastify: FastifyInstance) {
       where: { id },
       data: {
         data: t.pendingUpdate,
-        pendingUpdate: null,
+        pendingUpdate: Prisma.DbNull,
         pendingUpdateAt: null,
         pendingUpdateMessage: null,
       },
@@ -90,7 +90,7 @@ export function apiThemeRoutes(fastify: FastifyInstance) {
     await prisma.theme.update({
       where: { id },
       data: {
-        pendingUpdate: null,
+        pendingUpdate: Prisma.DbNull,
         pendingUpdateAt: null,
         pendingUpdateMessage: null,
       },

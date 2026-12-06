@@ -1,6 +1,5 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
-import { replyView } from "../../../lib/replyView";
 import { ensurePermission } from "../../../lib/permissions";
 import { logAdminAction } from "../../../lib/adminLogger";
 
@@ -14,32 +13,6 @@ interface SessionsQuery {
 }
 
 export function dashboardAdminSessionsRoutes(fastify: FastifyInstance) {
-  
-  // View: Sessions List
-  fastify.get("/", async function (request, reply) {
-    const sessionData = request.session.get("data");
-    const userId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
-    if (!userId) return reply.redirect(`/login?returnTo=${encodeURIComponent("/admin/sessions")}`);
-    
-    const userInfo = await prisma.user.findFirst({
-      where: { id: userId },
-      include: { role: { include: { permissions: true } } },
-    });
-    if (!userInfo) return reply.redirect(`/login?returnTo=${encodeURIComponent("/admin/sessions")}`);
-    
-    const ok = await ensurePermission(request, reply, 'VIEW_ADMIN', { mode: 'redirect' });
-    if (!ok) return;
-
-    let publicPath;
-    try {
-      const defaultPlinkk = await prisma.plinkk.findFirst({ where: { userId: userInfo.id, isDefault: true } });
-      publicPath = defaultPlinkk && defaultPlinkk.slug ? defaultPlinkk.slug : userInfo.id;
-    } catch (e) {}
-
-    return replyView(reply, "dashboard/admin/sessions.ejs", userInfo, { publicPath });
-  });
-
-
   fastify.get<{ Querystring: SessionsQuery }>("/api", async function (request, reply) {
     const sessionData = request.session.get("data");
     const userId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;

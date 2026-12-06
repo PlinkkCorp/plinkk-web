@@ -1,11 +1,16 @@
-import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { emailQueueService } from "../../../services/emailQueueService";
 import { logAdminAction } from "../../../lib/adminLogger";
+import { ensurePermission } from "../../../lib/permissions";
 
 /**
  * Routes pour gérer la file d'attente des emails
  */
 export function adminEmailQueueRoutes(fastify: FastifyInstance) {
+  fastify.addHook("preHandler", async (request, reply) => {
+    const ok = await ensurePermission(request, reply, "SEND_EMAILS");
+    if (!ok) return reply;
+  });
   /**
   * GET /admin/emails/queue
   * Redirection vers la page emails principale

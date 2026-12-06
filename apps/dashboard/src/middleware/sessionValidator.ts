@@ -2,7 +2,7 @@
  * Middleware pour la validation de session
  * - registerSessionValidator
  */
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
 import { updateSessionActivity } from "../services/sessionService";
 
@@ -28,8 +28,8 @@ export function registerSessionValidator(fastify: FastifyInstance) {
       if (originalAdmin) {
         request.session.set("data", originalAdmin);
         request.session.set("is_impersonated", false);
-        request.session.set("impersonation_expires", null);
-        request.session.set("original_admin", null);
+        request.session.set("impersonation_expires", undefined);
+        request.session.set("original_admin", undefined);
         request.log.info({ adminId: originalAdmin }, "Impersonation session expired, reverted to admin.");
       } else {
         request.session.delete();

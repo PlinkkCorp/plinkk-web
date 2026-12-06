@@ -1,81 +1,12 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
-import { replyView } from "../../lib/replyView";
 import { requireAuthRedirect } from "../../middleware/auth";
-import { affiliateService } from "@plinkk/shared";
-import { verifyRolePartner, verifyRoleIsStaff } from "@plinkk/shared";
+import { affiliateService, verifyRoleIsStaff } from "@plinkk/shared";
 
 export async function dashboardPartnershipRoutes(fastify: FastifyInstance) {
     fastify.addHook("preHandler", requireAuthRedirect);
 
-    fastify.get("/", async (request, reply) => {
-        const userInfo = request.currentUser!;
-        const userId = request.userId!;
-
-        // Vérifier si l'utilisateur est un partenaire
-        if (!verifyRolePartner(userInfo.role)) {
-            return reply.redirect("/");
-        }
-
-        const affiliateLinks = await affiliateService.getUserLinks(userId);
-
-        // Récupérer les stats pour chaque lien (sur les 30 derniers jours)
-        const linksWithStats = await Promise.all(
-            affiliateLinks.map(async (link) => {
-                const stats = await affiliateService.getLinkStats(link.id);
-                return {
-                    ...link,
-                    stats,
-                };
-            })
-        );
-
-        // Récupérer les infos du partenaire (si applicable via le modèle Partner existant)
-        // Ici on suppose que le partenaire peut avoir une entrée dans la table Partner
-        // Mais pour l'instant on se concentre sur les liens affiliés liés à l'utilisateur
-
-        // If the user has a Partner entry, aggregate partner stats
-        let partnerInfo = null;
-        try {
-            const partner = await prisma.partner.findUnique({ where: { userId } });
-            if (partner) {
-                // Sum partner daily stats
-                const agg = await prisma.partnerStatDaily.groupBy({
-                    by: ['partnerId'],
-                    where: { partnerId: partner.id },
-                    _sum: { views: true, clicks: true }
-                });
-                const sums = agg[0]?._sum || { views: 0, clicks: 0 };
-
-                // Sum gems rewarded for quests of this partner
-                const quests = await prisma.partnerQuest.findMany({ where: { partnerId: partner.id }, select: { id: true, title: true } });
-                const questIds = quests.map(q => q.id);
-                const gemsAgg = questIds.length > 0 ? await prisma.userQuest.groupBy({
-                    by: ['partnerQuestId'],
-                    where: { partnerQuestId: { in: questIds } },
-                    _sum: { gemsRewarded: true }
-                }) : [];
-
-                const gemsPerQuest = new Map<string, number>();
-                gemsAgg.forEach(g => gemsPerQuest.set(g.partnerQuestId, g._sum.gemsRewarded || 0));
-
-                partnerInfo = {
-                    partner,
-                    stats: { views: sums.views || 0, clicks: sums.clicks || 0 },
-                    quests: quests.map(q => ({ ...q, gemsAwarded: gemsPerQuest.get(q.id) || 0 }))
-                };
-            }
-        } catch (e) {
-            request.log?.error?.(e);
-        }
-
-        return replyView(reply, "dashboard/user/partnership.ejs", userInfo, {
-            active: "partnership",
-            affiliateLinks: linksWithStats,
-            publicPath: request.publicPath,
-            partnerInfo,
-        });
-    });
+    // GET /partnership is served by SvelteKit
 
     fastify.post("/links", async (request, reply) => {
         const userId = request.userId!;

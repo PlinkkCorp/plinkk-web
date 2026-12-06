@@ -1,5 +1,57 @@
 import { setSafeText, isSafeUrl, isSafeColor, disableDrag, disableContextMenuOnImage } from './security.js';
 import { btnIconThemeConfig } from '../config/btnIconThemeConfig.js';
+
+function sanitizeDomUrl(raw, allowDataImage = false) {
+    if (typeof raw !== 'string') return '';
+    const s = raw.trim();
+    if (!s) return '';
+    if (allowDataImage && /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/i.test(s)) {
+        return s;
+    }
+    if (s.startsWith('/') && !s.startsWith('//') && !s.includes('\\')) {
+        try {
+            const rel = new URL(s, window.location.origin);
+            if (rel.origin === window.location.origin) {
+                return `${rel.pathname}${rel.search}${rel.hash}`;
+            }
+        } catch {
+            return '';
+        }
+    }
+    try {
+        const u = new URL(s);
+        if (u.protocol === 'https:' || u.protocol === 'http:') {
+            return u.toString();
+        }
+    } catch {}
+    return '';
+}
+
+function isSafeHttpUrl(url) {
+    if (typeof url !== 'string') return false;
+    try {
+        const u = new URL(url.trim());
+        return u.protocol === 'https:' || u.protocol === 'http:';
+    } catch (e) {
+        return false;
+    }
+}
+
+function isDomainHost(urlObj, domain) {
+    if (!urlObj || (urlObj.protocol !== 'https:' && urlObj.protocol !== 'http:')) return false;
+    const h = urlObj.hostname.toLowerCase();
+    return h === domain || h.endsWith('.' + domain);
+}
+
+function isUrlOnDomain(urlStr, domain) {
+    if (typeof urlStr !== 'string') return false;
+    try {
+        const u = new URL(urlStr, window.location.origin);
+        return isDomainHost(u, domain);
+    } catch (e) {
+        return false;
+    }
+}
 // themes are provided at runtime by src/public/js/init.js via the exported
 // `themes` array which is populated from the server-side DB. Do not import
 // the old static config file.
@@ -7,8 +59,9 @@ export function createProfileContainer(profileData) {
     const profileContainer = document.createElement("div");
     profileContainer.className = "profile-container";
     const profileLink = document.createElement("a");
-    if (isSafeUrl(profileData.profileLink)) {
-        profileLink.href = profileData.profileLink;
+    const safeProfileLink = sanitizeDomUrl(profileData.profileLink);
+    if (safeProfileLink) {
+        profileLink.href = safeProfileLink;
         profileLink.target = "_blank";
         profileLink.rel = "noopener noreferrer";
     }
@@ -45,11 +98,12 @@ export function createProfileContainer(profileData) {
     // -------------------------------
 
     const profilePic = document.createElement("img");
-    if (isSafeUrl(profileData.profileImage)) {
-        profilePic.src = profileData.profileImage;
+    const safeProfileImage = sanitizeDomUrl(profileData.profileImage, true);
+    if (safeProfileImage) {
+        profilePic.src = safeProfileImage;
     }
     else {
-        profilePic.src = "https://cdn.plinkk.fr/logo.svg";
+        profilePic.src = "https://cdn.plinkk.fr/plinkk-image/logo.svg";
     }
     // Try a single fallback to the username logo, then stop retrying to avoid infinite loops
     profilePic.onerror = function () {
@@ -57,7 +111,7 @@ export function createProfileContainer(profileData) {
             if (!this._triedFallback) {
                 this._triedFallback = true;
                 // Attempt a single fallback
-                this.src = "https://cdn.plinkk.fr/logo.svg";
+                this.src = "https://cdn.plinkk.fr/plinkk-image/logo.svg";
                 return;
             }
         }
@@ -109,8 +163,9 @@ export function createProfileContainer(profileData) {
     profileIconWrapper.style.overflow = "hidden";
 
     const profileIcon = document.createElement("img");
-    if (isSafeUrl(profileData.profileIcon)) {
-        profileIcon.src = profileData.profileIcon;
+    const safeProfileIcon = sanitizeDomUrl(profileData.profileIcon, true);
+    if (safeProfileIcon) {
+        profileIcon.src = safeProfileIcon;
     }
     else {
         profileIcon.src = "https://cdn.plinkk.fr/default_profile.png";
@@ -211,7 +266,14 @@ export function createEmailAndDescription(profileData) {
     emailDiv.style.position = "relative"; // Pour le positionnement du modal
     emailDiv.style.padding = "0";
     const emailLink = document.createElement("a");
-    emailLink.href = `mailto:${profileData.email}`;
+    const safeEmail = String(profileData.email || "").trim();
+    const emailMatch = /^([A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+)@([A-Za-z0-9.-]+\.[A-Za-z]{2,})$/.exec(safeEmail);
+    if (emailMatch) {
+        const mailtoUrl = new URL(`mailto:${encodeURIComponent(emailMatch[1])}@${encodeURIComponent(emailMatch[2])}`);
+        emailLink.href = mailtoUrl.protocol === "mailto:" ? mailtoUrl.toString() : "#";
+    } else {
+        emailLink.href = "#";
+    }
     setSafeText(emailLink, profileData.email);
     emailLink.style.display = "block"; // pour que le padding s'applique sur toute la largeur
     emailLink.style.padding = "12px"; // padding interne
@@ -415,15 +477,12 @@ export function createEmailAndDescription(profileData) {
     const descriptionDiv = document.createElement("div");
     descriptionDiv.className = "profile-description";
     const descriptionText = document.createElement("p");
-    // Escape HTML then convert newlines to <br> for line breaks
-    const escapedDescription = profileData.description
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;')
-        .replace(/\n/g, '<br>');
-    descriptionText.innerHTML = escapedDescription;
+    // Render plain text safely with <br> elements for line breaks (no innerHTML)
+    const descLines = String(profileData.description || '').split('\n');
+    descLines.forEach((line, idx) => {
+        if (idx > 0) descriptionText.appendChild(document.createElement("br"));
+        descriptionText.appendChild(document.createTextNode(line));
+    });
     descriptionDiv.appendChild(descriptionText);
     container.appendChild(emailDiv);
     container.appendChild(descriptionDiv);
@@ -560,13 +619,16 @@ export function createLinkBoxes(profileData) {
                 // --- SMART EMBED LOGIC ---
                 try {
                     const urlObj = new URL(embedUrl);
+                    if (urlObj.protocol !== 'https:' && urlObj.protocol !== 'http:') {
+                        throw new Error('Unsafe embed protocol');
+                    }
                     const host = urlObj.hostname.toLowerCase();
 
                     // 1. YouTube
-                    if (host.includes('youtube.com') || host.includes('youtu.be')) {
+                    if (isDomainHost(urlObj, 'youtube.com') || isDomainHost(urlObj, 'youtu.be')) {
                         embedType = 'youtube';
                         let videoId = null;
-                        if (host.includes('youtu.be')) {
+                        if (isDomainHost(urlObj, 'youtu.be')) {
                             videoId = urlObj.pathname.slice(1);
                         } else if (urlObj.pathname.includes('/watch')) {
                             videoId = urlObj.searchParams.get('v');
@@ -577,12 +639,12 @@ export function createLinkBoxes(profileData) {
                         }
                         if (videoId) {
                             videoId = videoId.split(/[?&#]/)[0];
-                            embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1`;
+                            embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?rel=0&modestbranding=1`;
                         }
                     }
 
                     // 2. Spotify
-                    else if (host.includes('spotify.com')) {
+                    else if (isDomainHost(urlObj, 'spotify.com')) {
                         embedType = 'spotify';
                         if (!urlObj.pathname.includes('/embed')) {
                             let cleanPath = urlObj.pathname;
@@ -593,23 +655,24 @@ export function createLinkBoxes(profileData) {
                     }
 
                     // 3. SoundCloud
-                    else if (host.includes('soundcloud.com')) {
+                    else if (isDomainHost(urlObj, 'soundcloud.com')) {
                         embedType = 'soundcloud';
-                        if (!host.includes('w.soundcloud.com')) {
+                        if (!isDomainHost(urlObj, 'w.soundcloud.com')) {
                             embedUrl = `https://w.soundcloud.com/player/?url=${encodeURIComponent(embedUrl)}&color=%23ff5500&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=true`;
                         }
                     }
 
                     // 4. Apple Music
-                    else if (host.includes('music.apple.com')) {
+                    else if (isDomainHost(urlObj, 'music.apple.com')) {
                         embedType = 'apple-music';
                         if (!urlObj.pathname.includes('/embed')) {
-                            embedUrl = embedUrl.replace('music.apple.com', 'embed.music.apple.com');
+                            urlObj.hostname = 'embed.music.apple.com';
+                            embedUrl = urlObj.href;
                         }
                     }
 
                     // 5. Deezer
-                    else if (host.includes('deezer.com') || host.includes('deezer.page.link') || host.includes('link.deezer.com')) {
+                    else if (isDomainHost(urlObj, 'deezer.com') || isDomainHost(urlObj, 'deezer.page.link') || isDomainHost(urlObj, 'link.deezer.com')) {
                         const deezerMatch = urlObj.pathname.match(/\/(track|album|playlist|artist)\/(\d+)/);
                         if (deezerMatch) {
                             embedType = 'deezer';
@@ -621,20 +684,20 @@ export function createLinkBoxes(profileData) {
                     }
 
                     // 6. Twitch
-                    else if (host.includes('twitch.tv')) {
+                    else if (isDomainHost(urlObj, 'twitch.tv')) {
                         embedType = 'twitch';
                         const parentHost = window.location.hostname || 'plinkk.fr';
                         const channelMatch = urlObj.pathname.match(/^\/([a-zA-Z0-9_]+)\/?$/);
                         const videoMatch = urlObj.pathname.match(/\/videos\/(\d+)/);
                         if (videoMatch) {
-                            embedUrl = `https://player.twitch.tv/?video=${videoMatch[1]}&parent=${parentHost}`;
+                            embedUrl = `https://player.twitch.tv/?video=${videoMatch[1]}&parent=${encodeURIComponent(parentHost)}`;
                         } else if (channelMatch && !['directory', 'videos', 'settings', 'subscriptions', 'inventory', 'wallet'].includes(channelMatch[1])) {
-                            embedUrl = `https://player.twitch.tv/?channel=${channelMatch[1]}&parent=${parentHost}`;
+                            embedUrl = `https://player.twitch.tv/?channel=${channelMatch[1]}&parent=${encodeURIComponent(parentHost)}`;
                         }
                     }
 
                     // 7. TikTok
-                    else if (host.includes('tiktok.com')) {
+                    else if (isDomainHost(urlObj, 'tiktok.com')) {
                         embedType = 'tiktok';
                         const tiktokMatch = urlObj.pathname.match(/\/video\/(\d+)/);
                         if (tiktokMatch) {
@@ -643,12 +706,12 @@ export function createLinkBoxes(profileData) {
                     }
 
                     // 8. Discord (server widget or invite card)
-                    else if (host.includes('discord.gg') || host.includes('discord.com')) {
+                    else if (isDomainHost(urlObj, 'discord.gg') || isDomainHost(urlObj, 'discord.com')) {
                         const serverIdParam = urlObj.searchParams.get('id');
                         if (serverIdParam || urlObj.pathname.includes('/widget')) {
                             embedType = 'discord';
                             if (serverIdParam) {
-                                embedUrl = `https://discord.com/widget?id=${serverIdParam}&theme=dark`;
+                                embedUrl = `https://discord.com/widget?id=${encodeURIComponent(serverIdParam)}&theme=dark`;
                             }
                         } else {
                             // Invite links (discord.gg/xxx) — can't iframe, render as styled card
@@ -657,15 +720,17 @@ export function createLinkBoxes(profileData) {
                     }
 
                     // 9. Calendly
-                    else if (host.includes('calendly.com')) {
+                    else if (isDomainHost(urlObj, 'calendly.com')) {
                         embedType = 'calendly';
-                        if (!embedUrl.includes('embed_type=')) {
-                            embedUrl += (embedUrl.includes('?') ? '&' : '?') + 'embed_type=Inline&embed_domain=1';
+                        if (!urlObj.searchParams.has('embed_type')) {
+                            urlObj.searchParams.set('embed_type', 'Inline');
+                            urlObj.searchParams.set('embed_domain', '1');
+                            embedUrl = urlObj.href;
                         }
                     }
 
                     // 10. Typeform
-                    else if (host.includes('typeform.com')) {
+                    else if (isDomainHost(urlObj, 'typeform.com')) {
                         embedType = 'typeform';
                         const typeformMatch = urlObj.pathname.match(/\/to\/([a-zA-Z0-9]+)/);
                         if (typeformMatch) {
@@ -674,7 +739,7 @@ export function createLinkBoxes(profileData) {
                     }
 
                     // 11. Tally
-                    else if (host.includes('tally.so')) {
+                    else if (isDomainHost(urlObj, 'tally.so')) {
                         embedType = 'tally';
                         const tallyMatch = urlObj.pathname.match(/\/(r|forms?)\/([a-zA-Z0-9]+)/);
                         if (tallyMatch) {
@@ -683,43 +748,45 @@ export function createLinkBoxes(profileData) {
                     }
 
                     // 12. Google Maps
-                    else if ((host.includes('google.com') && urlObj.pathname.includes('/maps')) || host.includes('maps.google.com') || host.includes('goo.gl')) {
+                    else if ((isDomainHost(urlObj, 'google.com') && urlObj.pathname.includes('/maps')) || isDomainHost(urlObj, 'maps.google.com') || isDomainHost(urlObj, 'goo.gl')) {
                         embedType = 'google-maps';
-                        if (!embedUrl.includes('/embed')) {
+                        if (!urlObj.pathname.includes('/embed')) {
                             const q = urlObj.searchParams.get('q') || urlObj.pathname.replace('/maps/place/', '').replace('/maps/', '');
                             if (q && q !== '/') {
                                 embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(q)}&output=embed`;
                             } else {
-                                embedUrl = link.embedData.url.replace('/maps/', '/maps/embed?');
+                                urlObj.pathname = urlObj.pathname.replace('/maps/', '/maps/embed?');
+                                embedUrl = urlObj.href;
                             }
                         }
                     }
 
                     // 13. Buy Me a Coffee
-                    else if (host.includes('buymeacoffee.com')) {
+                    else if (isDomainHost(urlObj, 'buymeacoffee.com')) {
                         embedType = 'buymeacoffee-card';
                         // Keep original URL for the card link
                     }
 
                     // 14. Ko-fi
-                    else if (host.includes('ko-fi.com')) {
+                    else if (isDomainHost(urlObj, 'ko-fi.com')) {
                         embedType = 'kofi';
                         const kofiUser = urlObj.pathname.replace(/^\//, '').split('/')[0];
                         if (kofiUser) {
-                            embedUrl = `https://ko-fi.com/${kofiUser}/?hidefeed=true&widget=true&embed=true`;
+                            embedUrl = `https://ko-fi.com/${encodeURIComponent(kofiUser)}/?hidefeed=true&widget=true&embed=true`;
                         }
                     }
 
                     // 15. Gumroad
-                    else if (host.includes('gumroad.com')) {
+                    else if (isDomainHost(urlObj, 'gumroad.com')) {
                         embedType = 'gumroad';
-                        if (!embedUrl.includes('wanted=true')) {
-                            embedUrl += (embedUrl.includes('?') ? '&' : '?') + 'wanted=true';
+                        if (!urlObj.searchParams.has('wanted')) {
+                            urlObj.searchParams.set('wanted', 'true');
+                            embedUrl = urlObj.href;
                         }
                     }
 
                     // 16. Substack
-                    else if (host.includes('substack.com')) {
+                    else if (isDomainHost(urlObj, 'substack.com')) {
                         embedType = 'substack';
                         if (!urlObj.pathname.includes('/embed')) {
                             embedUrl = `https://${host}/embed`;
@@ -727,7 +794,7 @@ export function createLinkBoxes(profileData) {
                     }
 
                     // 17. Pinterest
-                    else if (host.includes('pinterest.com') || host.includes('pin.it')) {
+                    else if (isDomainHost(urlObj, 'pinterest.com') || isDomainHost(urlObj, 'pin.it')) {
                         embedType = 'pinterest';
                         const pinMatch = urlObj.pathname.match(/\/pin\/(\d+)/);
                         if (pinMatch) {
@@ -736,22 +803,22 @@ export function createLinkBoxes(profileData) {
                     }
 
                     // 18. Dailymotion
-                    else if (host.includes('dailymotion.com') || host.includes('dai.ly')) {
+                    else if (isDomainHost(urlObj, 'dailymotion.com') || isDomainHost(urlObj, 'dai.ly')) {
                         embedType = 'dailymotion';
                         let dmVideoId = null;
-                        if (host.includes('dai.ly')) {
+                        if (isDomainHost(urlObj, 'dai.ly')) {
                             dmVideoId = urlObj.pathname.slice(1);
                         } else {
                             const dmMatch = urlObj.pathname.match(/\/video\/([a-zA-Z0-9]+)/);
                             if (dmMatch) dmVideoId = dmMatch[1];
                         }
                         if (dmVideoId) {
-                            embedUrl = `https://www.dailymotion.com/embed/video/${dmVideoId}`;
+                            embedUrl = `https://www.dailymotion.com/embed/video/${encodeURIComponent(dmVideoId)}`;
                         }
                     }
 
                     // 19. Vimeo
-                    else if (host.includes('vimeo.com')) {
+                    else if (isDomainHost(urlObj, 'vimeo.com')) {
                         embedType = 'vimeo';
                         const vimeoMatch = urlObj.pathname.match(/\/(\d+)/);
                         if (vimeoMatch) {
@@ -760,19 +827,20 @@ export function createLinkBoxes(profileData) {
                     }
 
                     // 20. Figma
-                    else if (host.includes('figma.com')) {
+                    else if (isDomainHost(urlObj, 'figma.com')) {
                         embedType = 'figma';
                         embedUrl = `https://www.figma.com/embed?embed_host=plinkk&url=${encodeURIComponent(embedUrl)}`;
                     }
 
                 } catch (e) {
                     console.warn("Invalid embed URL:", embedUrl);
+                    embedUrl = '';
                 }
 
                 // --- Discord invite: styled card instead of iframe ---
                 if (embedType === 'discord-invite') {
                     const card = document.createElement('a');
-                    card.href = link.embedData.url;
+                    card.href = isSafeHttpUrl(link.embedData.url) ? link.embedData.url : '#';
                     card.target = '_blank';
                     card.rel = 'noopener noreferrer';
                     card.style.cssText = 'display:flex;align-items:center;gap:12px;padding:16px;background:#5865F2;border-radius:12px;text-decoration:none;color:#fff;transition:filter 0.2s;';
@@ -799,7 +867,7 @@ export function createLinkBoxes(profileData) {
                 } else if (embedType === 'buymeacoffee-card') {
                     // --- Buy Me a Coffee: Custom Styled Card ---
                     const card = document.createElement('a');
-                    card.href = link.embedData.url;
+                    card.href = isSafeHttpUrl(link.embedData.url) ? link.embedData.url : '#';
                     card.target = '_blank';
                     card.rel = 'noopener noreferrer';
                     card.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;background:#FFDD00;border-radius:12px;text-decoration:none;color:#000000;font-family:"Cookie", cursive, sans-serif;transition:transform 0.2s;';
@@ -823,7 +891,7 @@ export function createLinkBoxes(profileData) {
                 } else if (embedType === 'deezer-card') {
                     // --- Deezer: Styled Card Fallback ---
                     const card = document.createElement('a');
-                    card.href = link.embedData.url;
+                    card.href = isSafeHttpUrl(link.embedData.url) ? link.embedData.url : '#';
                     card.target = '_blank';
                     card.rel = 'noopener noreferrer';
                     card.style.cssText = 'display:flex;align-items:center;gap:16px;padding:16px;background:linear-gradient(90deg, #323232 0%, #191414 100%);border-radius:12px;text-decoration:none;color:#fff;transition:opacity 0.2s;';
@@ -860,7 +928,7 @@ export function createLinkBoxes(profileData) {
                     card.appendChild(textWrap);
                     container.appendChild(card);
                     container.style.border = 'none';
-                } else {
+                } else if (isSafeHttpUrl(embedUrl)) {
                     const iframe = document.createElement("iframe");
                     iframe.src = embedUrl;
                     iframe.style.width = "100%";
@@ -975,7 +1043,7 @@ export function createLinkBoxes(profileData) {
             toggle.className = "form-toggle-btn";
 
             const icon = document.createElement("img");
-            icon.src = link.icon || 'https://cdn.plinkk.fr/icons/mail.svg';
+            icon.src = isSafeUrl(link.icon) ? link.icon : 'https://cdn.plinkk.fr/plinkk-image/icons/mail.svg';
             icon.className = "w-6 h-6 object-contain";
             icon.loading = "lazy";
             icon.style.position = "relative";
@@ -1051,7 +1119,10 @@ export function createLinkBoxes(profileData) {
                     labelIcon = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>`;
                 }
 
-                label.innerHTML = `${labelIcon}${field.label}`;
+                if (labelIcon) {
+                    label.innerHTML = labelIcon;
+                }
+                label.appendChild(document.createTextNode(field.label || ''));
 
                 let input;
                 if (field.type === 'textarea') {
@@ -1252,7 +1323,8 @@ export function createLinkBoxes(profileData) {
             }
             else {
                 discordBox.className = "discord-box";
-                discordIcon.src = String(link.icon || '').trim();
+                const rawIcon = String(link.icon || '').trim();
+                discordIcon.src = isSafeUrl(rawIcon) ? rawIcon : '';
                 discordIcon.alt = link.text;
                 discordIcon.loading = "lazy";
                 discordIcon.classList.add("link-icon");
@@ -1260,7 +1332,8 @@ export function createLinkBoxes(profileData) {
         }
         else {
             discordBox.className = "discord-box";
-            discordIcon.src = String(link.icon || '').trim();
+            const rawIcon = String(link.icon || '').trim();
+            discordIcon.src = isSafeUrl(rawIcon) ? rawIcon : '';
             discordIcon.alt = link.text;
             discordIcon.loading = "lazy";
             discordIcon.classList.add("link-icon");
@@ -1268,9 +1341,9 @@ export function createLinkBoxes(profileData) {
 
         // Selective inversion logic based on source
         const src = (discordIcon.src || '').toLowerCase();
-        const isCatalogue = src.includes('s3.marvideo.fr') || src.includes('cdn.plinkk.fr') || src.startsWith('/icons/');
+        const isCatalogue = isUrlOnDomain(src, 's3.marvideo.fr') || isUrlOnDomain(src, 'cdn.plinkk.fr') || src.startsWith('/icons/');
         const isBootstrap = src.includes('bi-') || src.includes('bootstrap-icons');
-        const isJsDelivr = src.includes('cdn.jsdelivr.net');
+        const isJsDelivr = isUrlOnDomain(src, 'cdn.jsdelivr.net');
 
         // Reset classes
         discordIcon.classList.remove('bi-invert', 'icon-cdn');
@@ -1553,10 +1626,12 @@ export function createIconList(profileData) {
         // Supporte slug (catalogue), URL absolue et data URI
         const iconVal = String(iconData.icon || '').trim();
         const isBootstrap = iconVal.startsWith('bi-');
-        if (/^(https?:\/\/|\/|data:)/i.test(iconVal)) {
-            iconImg.src = iconVal;
+        const safeIconSrc = sanitizeDomUrl(iconVal, true);
+        if (safeIconSrc) {
+            iconImg.src = safeIconSrc;
         } else {
-            iconImg.src = `/icons/${iconVal.toLowerCase().replace(/ /g, '-')}.svg`;
+            const safeSlug = encodeURIComponent(iconVal.toLowerCase().replace(/[^a-z0-9_-]/g, '-'));
+            iconImg.src = `/icons/${safeSlug}.svg`;
         }
         iconImg.onload = () => {
             iconImg.classList.remove('opacity-0');
@@ -1568,9 +1643,9 @@ export function createIconList(profileData) {
         setSafeText(iconImg, iconData.icon);
         iconImg.alt = iconData.icon;
         const src = (iconImg.src || '').toLowerCase();
-        const isCatalogue = src.includes('s3.marvideo.fr') || src.includes('cdn.plinkk.fr') || src.startsWith('/icons/');
+        const isCatalogue = isUrlOnDomain(src, 's3.marvideo.fr') || isUrlOnDomain(src, 'cdn.plinkk.fr') || src.startsWith('/icons/');
         const isBootstrapIcon = isBootstrap || src.includes('bi-') || src.includes('bootstrap-icons');
-        const isJsDelivr = src.includes('cdn.jsdelivr.net');
+        const isJsDelivr = isUrlOnDomain(src, 'cdn.jsdelivr.net');
 
         // Use consistent inversion classes
         iconImg.classList.remove('bi-invert', 'icon-cdn');
@@ -1582,8 +1657,9 @@ export function createIconList(profileData) {
         disableDrag(iconImg);
         disableContextMenuOnImage(iconImg);
         const iconLink = document.createElement("a");
-        if (isSafeUrl(iconData.url)) {
-            iconLink.href = iconData.url;
+        const safeIconLink = sanitizeDomUrl(iconData.url);
+        if (safeIconLink) {
+            iconLink.href = safeIconLink;
             iconLink.target = "_blank";
             iconLink.rel = "noopener noreferrer";
         }

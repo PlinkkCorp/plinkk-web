@@ -1,8 +1,15 @@
+/**
+ * Routes TOTP
+ * GET  /totp               → page de vérification TOTP
+ * POST /totp               → vérification TOTP
+ */
+
 import type { FastifyInstance } from "fastify";
 import { authenticator } from "otplib";
 import { prisma } from "@plinkk/prisma";
 import { createUserSession } from "../../services/sessionService";
 import { logUserAction } from "../../lib/userLogger";
+import { getSafeReturnTo } from "@plinkk/shared";
 
 export function totpRoutes(fastify: FastifyInstance) {
   fastify.post("/totp", async (request, reply) => {
@@ -38,7 +45,7 @@ export function totpRoutes(fastify: FastifyInstance) {
       await createUserSession(user.id, request);
       await logUserAction(user.id, "LOGIN_2FA", undefined, { method: "TOTP" }, request.ip);
 
-      return reply.redirect(returnTo || "/");
+      return reply.redirect(getSafeReturnTo(returnTo));
     }
 
     try {

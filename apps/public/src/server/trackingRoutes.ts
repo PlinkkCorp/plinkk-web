@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
+import type { Prisma } from "@plinkk/prisma";
 import { recordPlinkkView } from "@plinkk/shared";
 import { shouldRecordProfileView, shouldRecordLinkClick } from "../middleware/ipRateLimit";
 
@@ -71,19 +72,14 @@ export function trackingRoutes(fastify: FastifyInstance) {
 
       // Enregistrer le clic daté (agrégation quotidienne)
       try {
-        await prisma.$executeRawUnsafe(
-          'CREATE TABLE IF NOT EXISTS "LinkClickDaily" ("linkId" TEXT NOT NULL, "date" TEXT NOT NULL, "count" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("linkId","date"))',
-        );
         const now = new Date();
-        const y = now.getUTCFullYear();
-        const m = String(now.getUTCMonth() + 1).padStart(2, "0");
-        const d = String(now.getUTCDate()).padStart(2, "0");
-        const dateStr = `${y}-${m}-${d}`;
-        await prisma.$executeRawUnsafe(
-          'INSERT INTO "LinkClickDaily" ("linkId","date","count") VALUES (?,?,1) ON CONFLICT("linkId","date") DO UPDATE SET "count" = "count" + 1',
-          linkId,
-          dateStr,
-        );
+        const dateObj = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+
+        await prisma.linkClickDaily.upsert({
+          where: { linkId_date: { linkId, date: dateObj } },
+          create: { linkId, date: dateObj, count: 1 },
+          update: { count: { increment: 1 } },
+        });
       } catch (e) {
         request.log?.warn({ err: e }, "LinkClickDaily failed");
       }
@@ -110,5 +106,51 @@ export function trackingRoutes(fastify: FastifyInstance) {
       tracked: shouldTrack,
       url: link.url,
     });
+  });
+
+  // ─── Funnel Event Tracking ──────────────────────────────────────────────────
+  const ALLOWED_EVENTS = ['landing_visit', 'signup', 'premium_view', 'config_view', 'purchase', 'cancel'];
+
+  fastify.post("/api/track", async (request, reply) => {
+    const body = request.body as { event?: string; meta?: Record<string, unknown> } | undefined;
+    const event = body?.event;
+    if (!event || !ALLOWED_EVENTS.includes(event)) {
+      return reply.code(400).send({ error: "invalid_event" });
+    }
+
+    // Session-based fingerprint
+    const sessionData = request.session.get("data");
+    const userId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
+
+    // Generate or reuse a tracking session ID via cookie
+    let trackingId = (request.cookies as Record<string, string>)?.["plinkk_tid"];
+    if (!trackingId) {
+      trackingId = Math.random().toString(36).substring(2) + Date.now().toString(36);
+      reply.setCookie("plinkk_tid", trackingId, {
+        path: "/",
+        maxAge: 365 * 24 * 60 * 60,
+        httpOnly: true,
+        sameSite: "lax",
+      });
+    }
+
+    try {
+      await prisma.funnelEvent.create({
+        data: {
+          event,
+          sessionId: trackingId,
+          userId: userId || null,
+          ip: request.ip,
+          userAgent: request.headers["user-agent"] || null,
+          referrer: request.headers.referer || null,
+          meta: (body?.meta as Prisma.InputJsonObject) || null,
+        },
+      });
+    } catch (e) {
+      // Silently fail — tracking should never break the page
+      request.log.error(e, "Failed to save funnel event");
+    }
+
+    return reply.send({ ok: true });
   });
 }

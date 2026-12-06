@@ -8,7 +8,7 @@ export function partnersRoutes(fastify: FastifyInstance) {
             include: {
                 quests: {
                     where: { isActive: true }
-                }
+                },
             },
             orderBy: { order: 'asc' }
         });

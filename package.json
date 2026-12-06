@@ -22,7 +22,8 @@
     "dev:dashboard": "cd apps/dashboard && bun run dev",
     "dev:public": "cd apps/public && bun run dev",
     "check": "cd packages/prisma && bun run build && cd ../shared && bun run build && cd ../../apps/dashboard && bun run check && cd ../public && bun run check",
-    "launch-all": "concurrently \"cd apps/dashboard && bun run dev\" \"cd apps/public && bun run dev\""
+    "launch-all": "concurrently \"cd apps/dashboard && bun run dev\" \"cd apps/public && bun run dev\"",
+    "update": "bun upgrade && bun update"
   },
   "devDependencies": {
     "@prisma/adapter-pg": "^7.5.0",
@@ -45,6 +46,36 @@
   },
   "private": true,
   "overrides": {
-    "@types/pg": "8.18.0"
+    "fastify": ">=4.28.1",
+    "@types/pg": "8.18.0",
+    "fast-xml-parser": ">=5.5.7",
+    "minimatch": ">=9.0.5",
+    "undici": ">=6.19.2",
+    "hono": ">=4.4.11",
+    "@hono/node-server": ">=1.19.0",
+    "ws": ">=7.4.6",
+    "glob": ">=9.0.0",
+    "lodash": ">=4.17.23",
+    "ajv": ">=8.12.1",
+    "diff": ">=3.5.0",
+    "effect": ">=3.10.8",
+    "@fastify/reply-from": ">=9.7.0",
+    "@isaacs/brace-expansion": ">=2.0.1"
+  },
+  "resolutions": {
+    "fastify": ">=4.28.1",
+    "fast-xml-parser": ">=5.5.7",
+    "minimatch": ">=9.0.5",
+    "undici": ">=6.19.2",
+    "hono": ">=4.4.11",
+    "@hono/node-server": ">=1.19.0",
+    "ws": ">=7.4.6",
+    "glob": ">=9.0.0",
+    "lodash": ">=4.17.23",
+    "ajv": ">=8.12.1",
+    "diff": ">=3.5.0",
+    "effect": ">=3.10.8",
+    "@fastify/reply-from": ">=9.7.0",
+    "@isaacs/brace-expansion": ">=2.0.1"
   }
 }

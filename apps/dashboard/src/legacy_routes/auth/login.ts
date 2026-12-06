@@ -1,3 +1,15 @@
+/**
+ * Routes de connexion
+ * - loginRoutes
+ * 
+ * GET  /login                → page de connexion
+ * POST /login                → connexion
+ * POST /login/email          → envoie un email avec un code OTP
+ * GET  /login/magic          → connexion instantanée via Magic Link
+ * POST /impersonate/:id      → connexion instantanée via Magic Link
+ * POST /impersonate-link/:id → connexion instantanée via Magic Link
+ */
+
 import type { FastifyInstance } from "fastify";
 import { randomBytes } from "crypto";
 import z from "zod";
@@ -6,7 +18,12 @@ import { createUserSession } from "../../services/sessionService";
 import { redirectWithError } from "../../utils/errorRedirect";
 import { logUserAction } from "../../lib/userLogger";
 import { sendOtp } from "../../services/otpService";
+import { getSafeReturnTo } from "@plinkk/shared";
 
+/**
+ * Enregistre les routes de connexion
+ * @param fastify - L'instance fastify
+ */
 export function loginRoutes(fastify: FastifyInstance) {
 
   fastify.post("/login/email", async (request, reply) => {
@@ -66,11 +83,11 @@ export function loginRoutes(fastify: FastifyInstance) {
       step: "password",
       email: normalizedEmail,
     });
-    if (returnTo) params.set("returnTo", String(returnTo));
+    if (returnTo) params.set("returnTo", getSafeReturnTo(String(returnTo)));
     return reply.redirect(`/login?${params.toString()}`);
   });
 
-  fastify.post("/login", async (request, reply) => {
+  fastify.post("/login", { config: { rateLimit: { max: 5, timeWindow: "1 minute" } } }, async (request, reply) => {
     const currentUserId = request.session.get("data");
     if (currentUserId && !String(currentUserId).includes("__totp")) {
       return reply.redirect("/");
@@ -150,7 +167,7 @@ export function loginRoutes(fastify: FastifyInstance) {
     await createUserSession(user.id, request);
     await logUserAction(user.id, "LOGIN", undefined, { method: "PASSWORD" }, request.ip);
 
-    return reply.redirect(returnTo || "/");
+    return reply.redirect(getSafeReturnTo(returnTo));
   });
 
   fastify.post("/impersonate/:id", async (request, reply) => {
@@ -175,12 +192,19 @@ export function loginRoutes(fastify: FastifyInstance) {
 
     if (!target) return reply.code(404).send({ error: "Target not found" });
 
-    // Store original admin ID in session to allow "returning" if needed
+    // Store original admin ID and metadata
     request.session.set("original_admin", meId);
+    request.session.set("is_impersonated", true);
+    request.session.set("impersonation_expires", Date.now() + 15 * 60 * 1000); // 15 minutes limit
 
     // Switch session to target user
     await createUserSession(target.id, request);
-    await logUserAction(meId, "IMPERSONATE", target.id, { targetUsername: target.userName }, request.ip);
+    
+    // Log with clear audit trail
+    await logUserAction(meId, "IMPERSONATE", target.id, { 
+      targetUsername: target.userName,
+    }, request.ip);
+    
     return reply.send({ success: true });
   });
 

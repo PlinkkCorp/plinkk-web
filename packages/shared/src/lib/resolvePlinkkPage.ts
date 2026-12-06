@@ -9,11 +9,14 @@ export interface PlinkkPageRequestContext {
   };
 }
 
-export function parseIdentifier(id?: string | null): { kind: 'default' | 'index' | 'slug'; value?: number | string } {
-  if (!id || id === '' || id === 'default') return { kind: 'default' };
-  if (id === '0') return { kind: 'default' };
-  if (/^\d+$/.test(id)) return { kind: 'index', value: Number(id) };
-  return { kind: 'slug', value: id };
+export function parseIdentifier(id?: string | null): {
+  kind: "default" | "index" | "slug";
+  value?: number | string;
+} {
+  if (!id || id === "" || id === "default") return { kind: "default" };
+  if (id === "0") return { kind: "default" };
+  if (/^\d+$/.test(id)) return { kind: "index", value: Number(id) };
+  return { kind: "slug", value: id };
 }
 
 export type ResolvePlinkkPageResult =
@@ -42,7 +45,7 @@ export async function resolvePlinkkPage(username: string, identifier: string | u
   if (!user) return { status: 404 as const, error: 'user_not_found' };
 
   const parsed = parseIdentifier(identifier);
-  let page = await (async (): Promise<Plinkk | null> => {
+  const page = await (async (): Promise<Plinkk | null> => {
     if (parsed.kind === 'default') {
       const byDefault = await prisma.plinkk.findFirst({ where: { userId: user.id, isDefault: true } });
       if (byDefault) return byDefault;
@@ -54,8 +57,8 @@ export async function resolvePlinkkPage(username: string, identifier: string | u
     return prisma.plinkk.findFirst({ where: { userId: user.id, slug: parsed.value as string } });
   })();
 
-  if (!page) return { status: 404 as const, error: 'page_not_found' };
-  if (!page.isActive) return { status: 403 as const, error: 'page_inactive' };
+  if (!page) return { status: 404 as const, error: "page_not_found" };
+  if (!page.isActive) return { status: 403 as const, error: "page_inactive" };
   const isPrivate = page.visibility === Visibility.PRIVATE;
   const sessionData = request?.session?.get("data");
   const sessionUserId =
@@ -69,13 +72,13 @@ export async function resolvePlinkkPage(username: string, identifier: string | u
 
   if (isPrivate && !isOwner) {
     if (!user.isPublic) {
-      return { status: 403 as const, error: 'forbidden' };
+      return { status: 403 as const, error: "forbidden" };
     }
   }
 
   const isPasswordProtected = !!page.passwordHash;
 
-  const safeUser = toSafeUser(user)
+  const safeUser = toSafeUser(user);
 
   return { status: 200 as const, user: safeUser, page, isOwner, isPasswordProtected };
 }

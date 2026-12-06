@@ -1,3 +1,10 @@
+/**
+ * Lib User Utils
+ * - getPublicPath -> Promise<string>
+ * - getUserWithRole -> Promise<UserWithRole>
+ * - getUserWithRoleAndCosmetics -> Promise<UserWithRoleAndCosmetics>
+ */
+
 import { prisma } from "@plinkk/prisma";
 import { 
   getPublicPath as sharedGetPublicPath, 
@@ -7,14 +14,29 @@ import {
 
 const sharedPrisma = prisma as unknown as Parameters<typeof sharedGetPublicPath>[0];
 
+/**
+ * Gets the public path for a user
+ * @param userId The ID of the user
+ * @returns A promise that resolves to the public path
+ */
 export async function getPublicPath(userId: string): Promise<string> {
   return sharedGetPublicPath(sharedPrisma, userId);
 }
 
+/**
+ * Gets a user with their role
+ * @param userId The ID of the user
+ * @returns A promise that resolves to the user with their role
+ */
 export async function getUserWithRole(userId: string) {
   return sharedGetUserWithRole(sharedPrisma, userId);
 }
 
+/**
+ * Gets a user with their role and cosmetics
+ * @param userId The ID of the user
+ * @returns A promise that resolves to the user with their role and cosmetics
+ */
 export async function getUserWithRoleAndCosmetics(userId: string) {
   return sharedGetUserWithRoleAndCosmetics(sharedPrisma, userId);
 }

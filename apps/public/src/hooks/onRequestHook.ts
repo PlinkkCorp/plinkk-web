@@ -6,6 +6,13 @@ import { resolvePlinkkPage, generateProfileConfig, coerceThemeData, generateThem
 import { minify } from "uglify-js";
 import type { PlinkkSnapshot } from "../types/plinkk";
 
+async function getCurrentUser(request: any) {
+  const sessionData = request.session?.get("data");
+  const currentUserId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
+  if (!currentUserId) return null;
+  return await prisma.user.findUnique({ where: { id: currentUserId }, include: { role: true } });
+}
+
 export default async function onRequestHook(
   request: FastifyRequest,
   reply: FastifyReply
@@ -423,8 +430,13 @@ export default async function onRequestHook(
               injectedObj,
               finalCategories
             );
-            const mini = minify(generated);
-            return reply.type("text/javascript").send(mini.code || "");
+            try {
+              const mini = minify(generated);
+              return reply.type("text/javascript").send(mini && mini.code ? mini.code : generated);
+            } catch (err) {
+              request.log.warn({ err }, "minify failed in onRequestHook for config.js — sending unminified code");
+              return reply.type("text/javascript").send(generated);
+            }
           } else if (request.url === "/themes.json") {
             return reply.send(await generateTheme(hostDb.plinkk.userId));
           } else if (
@@ -438,7 +450,7 @@ export default async function onRequestHook(
             return reply.sendFile(
               `canvaAnimation/${request.url.replace("/canvaAnimation/", "")}`
             );
-          } else if (request.url.startsWith("/public")) {
+          } else if (request.url.startsWith("/public/images/")) {
             return reply.sendFile(
               `images/${request.url.replace("/public/images/", "")}`
             );

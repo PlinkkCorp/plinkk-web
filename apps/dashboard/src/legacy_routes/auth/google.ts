@@ -1,3 +1,11 @@
+/**
+ * Routes d'inscription par Google
+ * - googleAuthRoutes
+ * 
+ * GET  /auth/google     → page d'inscription par Google
+ * POST /auth/google/callback → callback de Google
+ */
+
 import type { FastifyInstance } from "fastify";
 // use global fetch instead of undici
 import { prisma } from "@plinkk/prisma";

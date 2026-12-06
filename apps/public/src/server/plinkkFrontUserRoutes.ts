@@ -319,7 +319,7 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
 
       const js = await generateBundle();
 
-      reply.type("application/javascript").send(js);
+      return reply.type("application/javascript").send(js);
     },
   );
 
@@ -714,8 +714,13 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
       if (isDebug) {
         return reply.type("text/javascript").send(generated);
       }
-      const mini = minify(generated);
-      return reply.type("text/javascript").send(mini.code || "");
+      try {
+        const mini = minify(generated);
+        return reply.type("text/javascript").send(mini && mini.code ? mini.code : generated);
+      } catch (err) {
+        request.log.warn({ err }, "minify failed for config.js — sending unminified code");
+        return reply.type("text/javascript").send(generated);
+      }
     },
   );
 
@@ -725,8 +730,14 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
     async function (request, reply) {
       const { userId } = request.query as { userId: string };
 
-      // Return built-ins first, then community and mine
-      return reply.send(await generateTheme(userId));
+      try {
+        // Return built-ins first, then community and mine
+        const themes = await generateTheme(userId);
+        return reply.send(themes);
+      } catch (err) {
+        request.log.error({ err }, "Failed to generate themes.json");
+        return reply.code(500).send({ error: "internal_server_error" });
+      }
     },
   );
 
@@ -846,19 +857,14 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
 
       // Enregistrer le clic daté (agrégation quotidienne)
       try {
-        await prisma.$executeRawUnsafe(
-          'CREATE TABLE IF NOT EXISTS "LinkClickDaily" ("linkId" TEXT NOT NULL, "date" TEXT NOT NULL, "count" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("linkId","date"))',
-        );
         const now = new Date();
-        const y = now.getUTCFullYear();
-        const m = String(now.getUTCMonth() + 1).padStart(2, "0");
-        const d = String(now.getUTCDate()).padStart(2, "0");
-        const dateStr = `${y}-${m}-${d}`;
-        await prisma.$executeRawUnsafe(
-          'INSERT INTO "LinkClickDaily" ("linkId","date","count") VALUES (?,?,1) ON CONFLICT("linkId","date") DO UPDATE SET "count" = "count" + 1',
-          linkId,
-          dateStr,
-        );
+        const dateObj = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+        
+        await prisma.linkClickDaily.upsert({
+          where: { linkId_date: { linkId: linkId, date: dateObj } },
+          create: { linkId: linkId, date: dateObj, count: 1 },
+          update: { count: { increment: 1 } },
+        });
       } catch (e) { }
 
       try {
@@ -966,7 +972,7 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
           request.host +
             "https://cdn.plinkk.fr/default_profile.png"; */
 
-      const avatar = await loadImage(image);
+      const avatar = await loadImage(image.replace("webp", "png"));
 
       // Halo néon violet autour de l'avatar
       const glowRadius = avatarSize * 0.65;

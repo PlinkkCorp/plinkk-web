@@ -1,3 +1,8 @@
+/**
+ * Configuration Fastify
+ * - registerPlugins
+ */
+
 import fastifyStatic from "@fastify/static";
 import fastifyCookie from "@fastify/cookie";
 import fastifyFormbody from "@fastify/formbody";
@@ -9,15 +14,29 @@ import fastifyCompress from "@fastify/compress";
 import fastifyOAuth2 from "@fastify/oauth2";
 import type { FastifyInstance } from "fastify";
 import path from "path";
-import { readFileSync } from "fs";
-import fastifyHttpProxy from "@fastify/http-proxy";
-import fastifyWebsocket from "@fastify/websocket";
+import { fastifyWebsocket } from "@fastify/websocket";
+import Redis from "ioredis";
 
+/**
+ * Registers the plugins for the fastify instance
+ * @param fastify The fastify instance
+ */
 export async function registerPlugins(fastify: FastifyInstance) {
-  await fastify.register(fastifyRateLimit, {
+  const redisUrl = process.env.REDIS_URL;
+  const rateLimitOptions: any = {
     max: 500,
     timeWindow: "2 minutes",
-  });
+  };
+
+  if (redisUrl) {
+    const redis = new Redis(redisUrl);
+    rateLimitOptions.redis = redis;
+    fastify.log.info("Redis rate limit store initialized");
+  } else {
+    fastify.log.warn("Redis not configured, using in-memory rate limit store");
+  }
+
+  await fastify.register(fastifyRateLimit, rateLimitOptions);
 
   await fastify.register(fastifyCompress);
 
@@ -51,10 +70,17 @@ export async function registerPlugins(fastify: FastifyInstance) {
         httpOnly: true,
       };
 
+  let sessionKeyEnv = process.env.SESSION_SECRET_KEY;
+  if (!sessionKeyEnv || sessionKeyEnv.length < 32) {
+    fastify.log.warn(`SESSION_SECRET_KEY is ${!sessionKeyEnv ? 'missing' : 'too short (' + sessionKeyEnv.length + ' chars)'}. Using fallback 32-byte key.`);
+    sessionKeyEnv = (sessionKeyEnv || "a").padEnd(32, "a").slice(0, 32);
+  }
+  const sessionKey = Buffer.from(sessionKeyEnv);
+
   await fastify.register(fastifySecureSession, {
     sessionName: "session",
     cookieName: "plinkk-backend",
-    key: readFileSync(path.join(__dirname, "..", "secret-key")),
+    key: sessionKey,
     expiry: 24 * 60 * 60,
     cookie: cookieConfig,
   });
@@ -95,7 +121,7 @@ export async function registerPlugins(fastify: FastifyInstance) {
         credentials: true,
       }
     : {
-        origin: true, // Permet toutes les origines en dev
+        origin: ["http://localhost:3000", "http://localhost:3001", "http://localhost:3002"],
         credentials: true,
       };
 

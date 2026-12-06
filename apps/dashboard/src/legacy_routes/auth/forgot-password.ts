@@ -1,3 +1,12 @@
+/**
+ * Route pour réinitialiser son mot de passe
+ * - forgotPasswordRoutes
+ * 
+ * GET  /auth/forgot-password     → page formulaire email
+ * POST /auth/forgot-password     → envoie un email avec un lien de réinitialisation
+ * GET  /auth/reset-password      → page de réinitialisation du mot de passe
+ * POST /auth/reset-password      → réinitialisation du mot de passe
+ */
 import type { FastifyInstance } from "fastify";
 import z from "zod";
 import { prisma } from "@plinkk/prisma";
@@ -5,6 +14,10 @@ import { generateToken } from "../../lib/token";
 import { logUserAction } from "../../lib/userLogger";
 import { EmailService } from "../../services/emailService";
 
+/**
+ * Enregistre les routes pour la réinitialisation du mot de passe
+ * @param fastify - L'instance fastify
+ */
 export function forgotPasswordRoutes(fastify: FastifyInstance) {
     // POST: Process forgot password request
     fastify.post("/auth/forgot-password", async (request, reply) => {
@@ -25,7 +38,6 @@ export function forgotPasswordRoutes(fastify: FastifyInstance) {
             select: { id: true, userName: true },
         });
 
-        // We don't reveal if user exists for security, but we only create ticket if it does
         if (user) {
             const token = generateToken(32);
             const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
@@ -40,7 +52,6 @@ export function forgotPasswordRoutes(fastify: FastifyInstance) {
 
             const resetLink = `${process.env.FRONTEND_URL || "https://dash.plinkk.fr"}/auth/reset-password?token=${token}`;
 
-            // Send password reset email asynchronously
             setImmediate(() => {
                 EmailService.sendPasswordResetEmail(email, user.userName, token).catch((err) => {
                     console.error("[EMAIL ERROR] Failed to send password reset email:", err);
@@ -54,7 +65,6 @@ export function forgotPasswordRoutes(fastify: FastifyInstance) {
         return reply.redirect("/auth/forgot-password?success=1");
     });
 
-    // POST: Process password reset
     fastify.post("/auth/reset-password", async (request, reply) => {
         const { token, password, confirmPassword } = request.body as {
             token?: string;

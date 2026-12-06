@@ -1,6 +1,14 @@
+/**
+ * Configuration OAuth2
+ * - getGitHubUserDetails
+ * - getDiscordUserDetails
+ * - registerOAuth2
+ * 
+ * GET /login/github/callback → callback GitHub
+ * GET /login/discord/callback → callback Discord
+ */
+
 import type { FastifyInstance } from "fastify";
-// Use the global fetch API (bun/node) instead of undici
-import "../types/index";
 import type { GithubUser } from "../types/githubUser";
 import { prisma } from "@plinkk/prisma";
 import { slugify } from "@plinkk/shared";
@@ -8,6 +16,11 @@ import { createUserSession } from "../services/sessionService";
 import { createDefaultPlinkk } from "../legacy_routes/auth/register";
 import type { discordUser } from "../types/discordUser";
 
+/**
+ * Gets the user details from GitHub
+ * @param token The access token from GitHub
+ * @returns A promise that resolves to the user details
+ */
 async function getGitHubUserDetails(token: { access_token: string }) {
   const res = await fetch("https://api.github.com/user", {
     headers: {
@@ -38,6 +51,11 @@ async function getGitHubUserDetails(token: { access_token: string }) {
   return user;
 }
 
+/**
+ * Gets the user details from Discord
+ * @param token The access token from Discord
+ * @returns A promise that resolves to the user details
+ */
 async function getDiscordUserDetails(token: { access_token: string }) {
   const res = await fetch("https://discord.com/api/users/@me", {
     headers: {
@@ -51,6 +69,10 @@ async function getDiscordUserDetails(token: { access_token: string }) {
   return user;
 }
 
+/**
+ * Registers the OAuth2 routes for GitHub and Discord
+ * @param fastify The fastify instance
+ */
 export async function registerOAuth2(fastify: FastifyInstance) {
   fastify.get("/login/github/callback", async function (request, reply) {
     const { token } =
@@ -96,7 +118,6 @@ export async function registerOAuth2(fastify: FastifyInstance) {
     }
     await createUserSession(plinkkUser.id, request);
 
-    // reply.send({ access_token: token.access_token });
     return reply.redirect("/")
   });
 
@@ -144,7 +165,6 @@ export async function registerOAuth2(fastify: FastifyInstance) {
     }
     await createUserSession(plinkkUser.id, request);
 
-    // reply.send({ access_token: token.access_token });
     return reply.redirect("/")
   });
 }

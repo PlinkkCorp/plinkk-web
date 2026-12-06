@@ -4,6 +4,37 @@ import { logAdminAction } from "../../../lib/adminLogger";
 import { requireAuth } from "../../../middleware/auth";
 import { prisma } from "@plinkk/prisma";
 
+const ALLOWED_WEBHOOK_HOSTS = ["discord.com", "discordapp.com"];
+
+function isAllowedWebhookUrl(urlString: string): boolean {
+  try {
+    const url = new URL(urlString);
+    if (url.protocol !== "https:") return false;
+    const hostname = url.hostname.toLowerCase();
+    const isWebhookHost = ALLOWED_WEBHOOK_HOSTS.some(
+      (h) => hostname === h || hostname.endsWith("." + h)
+    );
+    const isWebhookPath = url.pathname.startsWith("/api/webhooks/");
+    return isWebhookHost && isWebhookPath;
+  } catch {
+    return false;
+  }
+}
+
+function getSafeDiscordWebhookUrl(urlString: string): string {
+  const url = new URL(urlString);
+
+  if (url.protocol !== "https:") {
+    throw new Error("Invalid protocol for Discord webhook URL");
+  }
+
+  if (!ALLOWED_WEBHOOK_HOSTS.includes(url.hostname)) {
+    throw new Error("Invalid host for Discord webhook URL");
+  }
+
+  return url.toString();
+}
+
 export function adminSettingsRoutes(fastify: FastifyInstance) {
   // Mettre à jour un paramètre
   fastify.post("/update", { preHandler: [requireAuth] }, async function (request, reply) {
@@ -26,13 +57,8 @@ export function adminSettingsRoutes(fastify: FastifyInstance) {
 
     // Validation URL pour les webhooks
     if (key.startsWith("discord_webhook_") && value) {
-      try {
-        const url = new URL(value);
-        if (!url.hostname.includes("discord.com") && !url.hostname.includes("discordapp.com")) {
-          return reply.code(400).send({ error: "invalid_webhook_url" });
-        }
-      } catch (e) {
-        return reply.code(400).send({ error: "invalid_url_format" });
+      if (!isAllowedWebhookUrl(value)) {
+        return reply.code(400).send({ error: "invalid_webhook_url" });
       }
     }
 
@@ -65,13 +91,8 @@ export function adminSettingsRoutes(fastify: FastifyInstance) {
       return reply.code(400).send({ error: "webhook_url_required" });
     }
 
-    try {
-      const url = new URL(webhookUrl);
-      if (!url.hostname.includes("discord.com") && !url.hostname.includes("discordapp.com")) {
-        return reply.code(400).send({ error: "invalid_webhook_url" });
-      }
-    } catch (e) {
-      return reply.code(400).send({ error: "invalid_url_format" });
+    if (!isAllowedWebhookUrl(webhookUrl)) {
+      return reply.code(400).send({ error: "invalid_webhook_url" });
     }
 
     // Envoi d'un message de test
@@ -88,7 +109,8 @@ export function adminSettingsRoutes(fastify: FastifyInstance) {
     };
 
     try {
-      const response = await fetch(webhookUrl, {
+      const safeWebhookUrl = getSafeDiscordWebhookUrl(webhookUrl);
+      const response = await fetch(safeWebhookUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

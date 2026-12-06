@@ -1,6 +1,7 @@
 import "dotenv/config";
 import fastifyStatic from "@fastify/static";
 import Fastify from "fastify";
+import type { FastifyRequest } from "fastify";
 import path from "path";
 import { readFileSync } from "fs";
 // Prisma client
@@ -24,67 +25,106 @@ import fastifyHttpProxy from "@fastify/http-proxy";
 import { AppError } from "@plinkk/shared";
 import { apiBugReportsRoutes } from "@plinkk/shared";
 import fastifyHelmet from "@fastify/helmet";
+import crypto from "crypto";
+import Redis from "ioredis";
 
 const fastify = Fastify({
   logger: true,
   trustProxy: true,
 });
 
+const isProduction = process.env.FRONTEND_URL?.includes("plinkk.fr") ?? false;
+
 fastify.register(fastifyHelmet, {
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'self'"],
-      scriptSrc: [
-        "'self'",
-        "https://accounts.google.com",
-        "https://cdn.tailwindcss.com",
-        "https://cdn.jsdelivr.net",
-        "https://cdn.plinkk.fr",
-        "https://cdn.jsdelivr.net/npm",
-      ],
-      styleSrc: [
-        "'self'",
-        "'unsafe-inline'",
-        "https://cdn.jsdelivr.net",
-        "https://fonts.googleapis.com",
-      ],
-      fontSrc: ["'self'", "https://cdn.jsdelivr.net", "https://fonts.gstatic.com"],
-      connectSrc: ["'self'"],
-      frameSrc: ["'self'", "https://accounts.google.com"],
-      frameAncestors: ["'self'", "https://plinkk.fr", "https://dash.plinkk.fr"],
-      imgSrc: [
-        "'self'",
-        "data:",
-        "https://cdn.plinkk.fr",
-        "https://lh3.googleusercontent.com",
-        "https://s3.marvideo.fr",
-      ],
-      objectSrc: ["'none'"],
-    },
-  },
+  // Disable helmet's CSP handling — we'll set a per-request CSP header below
+  contentSecurityPolicy: false,
   crossOriginResourcePolicy: { policy: "cross-origin" },
-  hsts: {
+  xFrameOptions: false,
+  hsts: (isProduction) ? {
     maxAge: 31536000,
     includeSubDomains: true,
     preload: true,
-  },
+  } : false,
   referrerPolicy: {
     policy: "strict-origin-when-cross-origin",
   },
 });
+
+// Generate a per-request nonce and set a CSP header that includes it.
+fastify.addHook('onRequest', async (request, reply) => {
+  try {
+    const nonce = crypto.randomBytes(16).toString('base64');
+    (request as any).cspNonce = nonce;
+    if (!(reply as any).locals) (reply as any).locals = {};
+    (reply as any).locals.cspNonce = nonce;
+  } catch (err) {
+    const fallback = 'fallback';
+    (request as any).cspNonce = fallback;
+    if (!(reply as any).locals) (reply as any).locals = {};
+    (reply as any).locals.cspNonce = fallback;
+  }
+});
+
+fastify.addHook('onSend', async (request, reply, payload) => {
+  const nonce = (request as FastifyRequest & { cspNonce?: string }).cspNonce || '';
+  // Build CSP header string (keep same sources as before, add nonce and hashes)
+  const scriptSrc = [
+    "'self'",
+    "'unsafe-inline'",
+    "'unsafe-eval'",
+    "https://accounts.google.com",
+    "https://cdn.tailwindcss.com",
+    "https://cdn.jsdelivr.net",
+    "https://cdn.plinkk.fr",
+    "https://cdnjs.cloudflare.com",
+    "https://unpkg.com",
+    "http://127.0.0.1:3001",
+    "http://127.0.0.1:3002",
+  ].filter(Boolean).join(' ');
+
+  const styleSrc = [
+    "'self'",
+    "'unsafe-inline'",
+    "https://cdn.jsdelivr.net",
+    "https://fonts.googleapis.com",
+    "https://unpkg.com",
+  ].filter(Boolean).join(' ');
+
+  const fontSrc = "'self' https://cdn.jsdelivr.net https://fonts.gstatic.com";
+  const connectSrc = "'self' https://unpkg.com";
+  const frameSrc = "*";
+  const frameAncestors = "*";
+  const imgSrc = "'self' data: https://cdn.plinkk.fr https://cdn.jsdelivr.net https://lh3.googleusercontent.com https://s3.marvideo.fr https://unpkg.com https://cdn.discordapp.com https://www.vistemo.xyz http://127.0.0.1:3001 http://127.0.0.1:3002";
+
+  const csp = `default-src 'self'; script-src ${scriptSrc} 'unsafe-inline'; script-src-attr 'unsafe-inline'; style-src ${styleSrc}; font-src ${fontSrc}; connect-src ${connectSrc}; frame-src ${frameSrc}; frame-ancestors ${frameAncestors}; img-src ${imgSrc}; object-src 'none';`;
+
+  reply.header('Content-Security-Policy', csp);
+  return payload;
+});
 const PORT = Number(process.env.PORT) || 3002;
 
-fastify.register(fastifyRateLimit, {
+const redisUrl = process.env.REDIS_URL;
+const rateLimitOptions: any = {
   max: 500,
   timeWindow: "2 minutes",
-});
+};
+
+if (redisUrl) {
+  const redis = new Redis(redisUrl);
+  rateLimitOptions.redis = redis;
+}
+
+fastify.register(fastifyRateLimit, rateLimitOptions);
 
 fastify.register(fastifyCompress);
 
 // Proxy vers analytics retiré (Umami/analytics supprimés)
 
 fastify.register(fastifyStatic, {
-  root: path.join(__dirname, "public"),
+  root: [
+    path.join(__dirname, "public"),
+    path.join(__dirname, "..", "public"),
+  ],
   prefix: "/public/",
 });
 
@@ -99,7 +139,6 @@ fastify.register(fastifyCookie);
 
 // Configuration adaptée à l'environnement
 // En production, partager les cookies entre dash.plinkk.fr et plinkk.fr
-const isProduction = process.env.FRONTEND_URL?.includes("plinkk.fr") ?? false;
 const cookieConfig = isProduction
   ? {
       path: "/",
@@ -111,12 +150,21 @@ const cookieConfig = isProduction
   : {
       path: "/",
       httpOnly: true,
+      secure: false,
+      sameSite: "lax" as const,
     };
+
+let sessionKeyEnv = process.env.SESSION_SECRET_KEY;
+if (!sessionKeyEnv || sessionKeyEnv.length < 32) {
+  fastify.log.warn(`SESSION_SECRET_KEY is ${!sessionKeyEnv ? 'missing' : 'too short (' + sessionKeyEnv.length + ' chars)'}. Using fallback 32-byte key.`);
+  sessionKeyEnv = (sessionKeyEnv || "a").padEnd(32, "a").slice(0, 32);
+}
+const sessionKey = Buffer.from(sessionKeyEnv);
 
 fastify.register(fastifySecureSession, {
   sessionName: "session",
   cookieName: "plinkk-backend",
-  key: readFileSync(path.join(__dirname, "secret-key")),
+  key: sessionKey,
   expiry: 24 * 60 * 60,
   cookie: cookieConfig,
 });

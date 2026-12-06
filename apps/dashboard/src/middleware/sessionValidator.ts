@@ -1,15 +1,39 @@
+/**
+ * Middleware pour la validation de session
+ * - registerSessionValidator
+ */
 import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
 import { updateSessionActivity } from "../services/sessionService";
 
 const ACTIVITY_THROTTLE_MS = 60 * 1000;
 
+/**
+ * Enregistre le hook pour la validation de session
+ * @param fastify - L'instance fastify
+ */
 export function registerSessionValidator(fastify: FastifyInstance) {
   fastify.addHook("preHandler", async (request, _reply) => {
     const userId = request.session.get("data");
     const sessionId = request.session.get("sessionId");
 
     if (!userId || String(userId).includes("__totp")) {
+      return;
+    }
+
+    const isImpersonated = request.session.get("is_impersonated");
+    const impExpires = request.session.get("impersonation_expires");
+    if (isImpersonated && impExpires && Date.now() > impExpires) {
+      const originalAdmin = request.session.get("original_admin");
+      if (originalAdmin) {
+        request.session.set("data", originalAdmin);
+        request.session.set("is_impersonated", false);
+        request.session.set("impersonation_expires", undefined);
+        request.session.set("original_admin", undefined);
+        request.log.info({ adminId: originalAdmin }, "Impersonation session expired, reverted to admin.");
+      } else {
+        request.session.delete();
+      }
       return;
     }
 

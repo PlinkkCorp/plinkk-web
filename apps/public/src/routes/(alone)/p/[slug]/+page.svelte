@@ -9,6 +9,8 @@
   import UserName from "$lib/components/plinkk/UserName.svelte";
   import ProfileContainer from "$lib/components/plinkk/ProfileContainer.svelte";
   import CanvasAnimation from "$lib/components/plinkk/CanvasAnimation.svelte";
+  import ProfilePasswordPrompt from "$lib/components/plinkk/ProfilePasswordPrompt.svelte";
+  import BannedProfile from "$lib/components/plinkk/BannedProfile.svelte";
   import { page } from "$app/stores";
   import { initTheme, toggleTheme } from "$lib/themeStore.js";
 
@@ -36,7 +38,12 @@
 
   $: sortedLayout = (() => {
     const rawOrder: string[] =
-      profileConfig?.settings?.layoutOrder || DEFAULT_LAYOUT;
+      Array.isArray(profileConfig?.settings?.layoutOrder) &&
+      profileConfig.settings.layoutOrder.every(
+        (item: unknown) => typeof item === "string",
+      )
+        ? profileConfig.settings.layoutOrder
+        : DEFAULT_LAYOUT;
     const knownSet = new Set(DEFAULT_LAYOUT);
 
     const filtered = rawOrder.filter((k) => knownSet.has(k));
@@ -63,7 +70,7 @@
       .find((row) => row.startsWith("theme="))
       ?.split("=")[1];
 
-    initTheme(data.theme, savedCookie);
+    if (data.theme) initTheme(data.theme, savedCookie ?? "");
 
     return () => {
       window.removeEventListener("message", handleMessage);
@@ -78,7 +85,22 @@
   });
 </script>
 
-<Head title={pageTitle} description={profileConfig.page.description} />
+{#if data.isBanned}
+  <BannedProfile
+    reason={data.banReason ?? "Violation des règles"}
+    until={data.banUntil}
+  />
+{:else if data.isPasswordProtected}
+  <ProfilePasswordPrompt
+    username={data.formUsername ?? data.user.id}
+    identifier={data.formIdentifier}
+    errorMessage={data.passwordError ?? undefined}
+  />
+{:else}
+<Head
+  title={pageTitle}
+  description={profileConfig.settings?.description ?? ""}
+/>
 
 <CanvasAnimation profileData={profileConfig} />
 
@@ -105,7 +127,7 @@
           profileSiteText: profileConfig.settings?.profileSiteText,
           profileHoverColor: profileConfig.bgColor?.[0]?.color || "#ffffff",
           userName: profileConfig.user?.name,
-          cosmetics: profileConfig.settings?.cosmetics,
+          cosmetics: profileConfig.cosmetics,
           statusbar: profileConfig.statusBar,
         }}
       />
@@ -127,7 +149,7 @@
       <EmailAndDescription
         profileData={{
           email: profileConfig.user?.email,
-          description: profileConfig.page?.description,
+          description: profileConfig.settings?.description,
         }}
       />
     {:else if key === "links"}
@@ -153,6 +175,7 @@
     Créé avec Plinkk
   </a>
 </div>
+{/if}
 
 <style>
   /* :global(body) {

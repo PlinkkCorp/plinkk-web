@@ -21,6 +21,7 @@
     "build:public": "cd apps/public && bun run build",
     "dev:dashboard": "cd apps/dashboard && bun run dev",
     "dev:public": "cd apps/public && bun run dev",
+    "check": "cd packages/prisma && bun run build && cd ../shared && bun run build && cd ../../apps/dashboard && bun run check && cd ../public && bun run check",
     "launch-all": "concurrently \"cd apps/dashboard && bun run dev\" \"cd apps/public && bun run dev\""
   },
   "devDependencies": {

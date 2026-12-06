@@ -1,4 +1,4 @@
-import {
+import type {
   FastifyReply,
   FastifySchema,
   FastifyTypeProviderDefault,
@@ -6,10 +6,12 @@ import {
   RouteGenericInterface,
 } from "fastify";
 import "@fastify/view";
-import ejs from "ejs";
-import { Announcement, AnnouncementRoleTarget, AnnouncementTarget, prisma } from "@plinkk/prisma";
-import { IncomingMessage, ServerResponse } from "http";
-import { toSafeUser, UserWithInclude } from "../types/user.js";
+import type ejs from "ejs";
+import { prisma } from "@plinkk/prisma";
+import type { Announcement, AnnouncementRoleTarget, AnnouncementTarget } from "@plinkk/prisma";
+import type { IncomingMessage, ServerResponse } from "http";
+import { toSafeUser } from "../types/user.js";
+import type { UserWithInclude } from "../types/user.js";
 import { getGravatarUrl } from "./userUtils.js";
 import "dotenv/config"
 
@@ -25,16 +27,17 @@ export async function replyView(
     unknown
   >,
   template: string,
-  user: UserWithInclude,
+  user: UserWithInclude | null,
   data: ejs.Data,
-  extraData: Record<string, any> = {},
+  extraData: Record<string, unknown> = {},
   statusCode: number = 200
 ): Promise<string> {
   const frontendUrl = process.env.FRONTEND_URL || process.env.PUBLIC_URL || (process.env.NODE_ENV !== 'production' ? 'http://127.0.0.1:3002' : '');
+  const platform = typeof extraData.__platform === "string" ? extraData.__platform : undefined;
 
   if (user === null) {
     return reply.code(statusCode).view(template, {
-      __SITE_MESSAGES__: await getActiveAnnouncementsForUser(null, extraData.__platform),
+      __SITE_MESSAGES__: await getActiveAnnouncementsForUser(null, platform),
       user: null,
       currentUser: null,
       isAdmin: false,
@@ -55,7 +58,7 @@ export async function replyView(
   }
 
   return reply.code(statusCode).view(template, {
-    __SITE_MESSAGES__: await getActiveAnnouncementsForUser(user.id, extraData.__platform),
+    __SITE_MESSAGES__: await getActiveAnnouncementsForUser(user.id, platform),
     user: toSafeUser(user),
     currentUser: toSafeUser(user),
     isAdmin: isAdmin,

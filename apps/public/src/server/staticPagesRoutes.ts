@@ -1,30 +1,5 @@
-import { FastifyInstance, FastifyRequest } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import { prisma } from "@plinkk/prisma";
-import { replyView } from "../lib/replyView";
-
-const STATIC_PAGES = [
-  { path: "/about", template: "about/about.ejs" },
-  { path: "/privacy", template: "about/privacy.ejs" },
-  { path: "/terms", template: "about/terms.ejs" },
-  { path: "/cgv", template: "about/cgv.ejs" },
-  { path: "/cookies", template: "about/cookies.ejs" },
-  { path: "/legal", template: "about/legal.ejs" },
-  { path: "/docs", template: "docs.ejs" },
-  { path: "/pricing", template: "pricing.ejs" },
-  { path: "/partners", template: "partners.ejs" },
-  { path: "/features", template: "features.ejs" },
-];
-
-  // Redirect trailing slash to canonical path
-  // (keeps behaviour consistent with /docs)
-  // Note: we register the redirect after the STATIC_PAGES handling below
-
-async function getCurrentUser(request: FastifyRequest) {
-  const sessionData = request.session.get("data");
-  if (!sessionData) return null;
-  const userId = typeof sessionData === "object" ? sessionData.id : sessionData;
-  return await prisma.user.findUnique({ where: { id: userId } });
-}
 
 function getBaseUrl(request: FastifyRequest): string {
   const host =
@@ -53,13 +28,6 @@ const SITEMAP_STATIC_PATHS = [
 ];
 
 export function staticPagesRoutes(fastify: FastifyInstance) {
-  for (const page of STATIC_PAGES) {
-    fastify.get(page.path, async (request, reply) => {
-      const currentUser = await getCurrentUser(request);
-      return replyView(reply, page.template, currentUser, {});
-    });
-  }
-
   fastify.get("/docs/", async (request, reply) => {
     return reply.code(301).redirect("/docs");
   });

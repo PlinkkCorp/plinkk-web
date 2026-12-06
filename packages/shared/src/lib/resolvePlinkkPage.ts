@@ -1,7 +1,13 @@
-import { Plinkk, Prisma, prisma, User, Visibility } from "@plinkk/prisma";
-import { FastifyRequest } from "fastify";
+import { Plinkk, prisma, Visibility } from "@plinkk/prisma";
 import "@fastify/secure-session";
 import { SafeUser, toSafeUser } from "../types/user";
+
+export interface PlinkkPageRequestContext {
+  query?: unknown;
+  session?: {
+    get(name: string): unknown;
+  };
+}
 
 export function parseIdentifier(id?: string | null): { kind: 'default' | 'index' | 'slug'; value?: number | string } {
   if (!id || id === '' || id === 'default') return { kind: 'default' };
@@ -21,7 +27,7 @@ export type ResolvePlinkkPageResult =
       isPasswordProtected: boolean;
     };
 
-export async function resolvePlinkkPage(username: string, identifier: string | undefined, request?: FastifyRequest): Promise<ResolvePlinkkPageResult> {
+export async function resolvePlinkkPage(username: string, identifier: string | undefined, request?: PlinkkPageRequestContext): Promise<ResolvePlinkkPageResult> {
   let user = await prisma.user.findUnique({ where: { id: username } });
   if (!user) {
     user = await prisma.user.findFirst({ 
@@ -51,7 +57,14 @@ export async function resolvePlinkkPage(username: string, identifier: string | u
   if (!page) return { status: 404 as const, error: 'page_not_found' };
   if (!page.isActive) return { status: 403 as const, error: 'page_inactive' };
   const isPrivate = page.visibility === Visibility.PRIVATE;
-  const sessionUserId = request && request.session ? (request.session.get('data') as string | undefined) : undefined;
+  const sessionData = request?.session?.get("data");
+  const sessionUserId =
+    typeof sessionData === "string"
+      ? sessionData
+      : sessionData && typeof sessionData === "object" && "id" in sessionData &&
+          typeof sessionData.id === "string"
+        ? sessionData.id
+        : undefined;
   const isOwner = !!sessionUserId && sessionUserId === user.id;
 
   if (isPrivate && !isOwner) {
@@ -61,8 +74,6 @@ export async function resolvePlinkkPage(username: string, identifier: string | u
   }
 
   const isPasswordProtected = !!page.passwordHash;
-
-  const isPreview = (request?.query as { preview: string })?.preview === '1';
 
   const safeUser = toSafeUser(user)
 

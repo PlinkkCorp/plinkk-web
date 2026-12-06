@@ -39,10 +39,10 @@
 				<div class="flex items-center gap-3 mb-6">
 					<span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">v{patchNote.version}</span>
 				</div>
-				<h1 class="text-4xl font-bold tracking-tight text-white mb-6">{patchNote.title}</h1>
+				<h1 class="break-words text-4xl font-bold tracking-tight text-white mb-6">{patchNote.title}</h1>
 
-				<div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 text-sm text-slate-400">
-					<div class="flex items-center gap-2">
+				<div class="flex flex-col gap-4 text-sm text-slate-400 sm:flex-row sm:items-center sm:gap-6">
+					<div class="flex min-w-0 items-center gap-2">
 						<time datetime={patchNote.publishedAt}>{formatDate(patchNote.publishedAt)}</time>
 					</div>
 
@@ -55,15 +55,15 @@
 									{patchNote.createdBy.name.charAt(0).toUpperCase()}
 								</div>
 							{/if}
-							<span>{patchNote.createdBy.name}</span>
+							<span class="break-words">{patchNote.createdBy.name}</span>
 						</div>
 					{/if}
 				</div>
 			</div>
 
 			<div class="prose prose-invert max-w-none">
-				<div class="patch-note-content text-slate-300 leading-relaxed">
-					<SvelteMarkdown source={patchNote.content} options={{ breaks: true }} />
+				<div class="patch-note-content overflow-x-auto break-words text-slate-300 leading-relaxed">
+					<SvelteMarkdown source={patchNote.content} />
 				</div>
 			</div>
 
@@ -88,5 +88,9 @@
 	}
 	:global(.patch-note-content p) {
 		margin-bottom: 1rem;
+	}
+	:global(.patch-note-content img) {
+		max-width: 100%;
+		height: auto;
 	}
 </style>

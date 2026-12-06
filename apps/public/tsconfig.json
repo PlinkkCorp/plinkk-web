@@ -17,6 +17,5 @@
         "sourceMap": true,
         "strict": true
     },
-    "include": ["src"],
-    "exclude": ["dist", "src/public"]
+    "exclude": ["dist", "src/public", "src/views"]
 }

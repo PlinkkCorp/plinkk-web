@@ -47,17 +47,17 @@
 					<a href="/patch-notes/{note.version}" class="block group">
 						<div class="bg-slate-900/40 backdrop-blur-md rounded-2xl border border-white/5 p-6 sm:p-8 shadow-xl hover:border-violet-500/20 hover:bg-slate-900/60 transition-all duration-300">
 							<div class="flex items-start justify-between gap-4 mb-4">
-								<div class="flex items-center gap-3 flex-1">
+								<div class="flex min-w-0 flex-1 items-center gap-3">
 									<span class="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/10 text-violet-400 text-sm font-bold shrink-0">{index + 1}</span>
-									<h3 class="text-lg sm:text-xl font-bold text-white group-hover:text-violet-300 transition-colors truncate">{note.title}</h3>
+									<h3 class="min-w-0 text-lg sm:text-xl font-bold text-white group-hover:text-violet-300 transition-colors truncate">{note.title}</h3>
 								</div>
-								<span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">v{note.version}</span>
+								<span class="inline-block shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">v{note.version}</span>
 							</div>
 
-							<div class="flex items-center gap-4 text-sm text-slate-400 mb-4">
+							<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-400 mb-4">
 								<span>{formatDate(note.publishedAt)}</span>
 								{#if note.createdBy}
-									<div class="flex items-center gap-2">
+									<div class="flex min-w-0 items-center gap-2">
 										{#if note.createdBy.image}
 											<img src={note.createdBy.image} alt={note.createdBy.name} class="w-5 h-5 rounded-full object-cover">
 										{:else}
@@ -65,12 +65,12 @@
 												{note.createdBy.name.charAt(0).toUpperCase()}
 											</div>
 										{/if}
-										<span>{note.createdBy.name}</span>
+										<span class="break-words">{note.createdBy.name}</span>
 									</div>
 								{/if}
 							</div>
 
-							<p class="text-slate-300 text-sm leading-relaxed line-clamp-2">
+							<p class="break-words text-slate-300 text-sm leading-relaxed line-clamp-2">
 								{stripHtmlAndTruncate(note.content, 200)}
 							</p>
 

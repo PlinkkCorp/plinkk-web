@@ -4,7 +4,7 @@ export function isSafeUrl(url) {
     // Autoriser les data URLs d'images (avatar, favicon, etc.)
     if (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s)) return true;
     // Autoriser les URLs relatives au même domaine (ex: /public/uploads/...)
-    if (s.startsWith('/')) return true;
+    if (s.startsWith('/') && !s.startsWith('//') && !s.startsWith('/\\')) return true;
     // Autoriser http/https explicites
     return /^https?:\/\//i.test(s);
 }

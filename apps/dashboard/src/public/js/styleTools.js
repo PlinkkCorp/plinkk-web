@@ -288,7 +288,17 @@ export function setBackgroundStyles(profileData) {
         }
         document.body.style.backgroundSize = "cover";
     } else if (typeof _p.background === 'string' && _p.background.trim() !== '') {
-        document.body.style.background = `url(${_p.background})`;
+        const raw = _p.background.trim();
+        let safeBg = '';
+        if (raw.startsWith('/') && !raw.startsWith('//') && !raw.includes('\\')) {
+            safeBg = raw;
+        } else {
+            try {
+                const u = new URL(raw);
+                if (u.protocol === 'https:' || u.protocol === 'http:') safeBg = u.toString();
+            } catch {}
+        }
+        document.body.style.background = safeBg ? `url("${encodeURI(safeBg)}")` : '';
         document.body.style.backgroundSize = `${_p.backgroundSize || 100}%`;
     } else {
         document.body.style.background = '';

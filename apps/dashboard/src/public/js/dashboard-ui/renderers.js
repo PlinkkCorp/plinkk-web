@@ -816,8 +816,8 @@ export function renderSocial({ container, addBtn, socials, scheduleAutoSave }) {
       iconContainer.appendChild(iconImg);
       if (s.icon) {
         iconImg.src = isUrlish(s.icon)
-          ? s.icon
-          : `https://cdn.plinkk.fr/plinkk-image/icons/${s.icon}.svg`;
+          ? sanitizeAssetUrl(s.icon)
+          : `https://cdn.plinkk.fr/plinkk-image/icons/${encodeURIComponent(String(s.icon))}.svg`;
       }
       const textWrap = el("div", { class: "min-w-0" });
       const title = el("div", {

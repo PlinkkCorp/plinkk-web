@@ -23,6 +23,20 @@ async function ensureCanvas(): Promise<CanvasMod> {
   return _canvasMod;
 }
 
+function isSafeRelativeRedirect(target: string): boolean {
+  return target.startsWith("/") && !target.startsWith("//") && !target.includes("\\");
+}
+
+function resolveSafePublicFile(subDir: string, filePath: string): { resolvedPath: string; sendPath: string } | null {
+  const rootDir = path.resolve(__dirname, "..", "public", subDir);
+  const resolvedPath = path.resolve(rootDir, filePath);
+  if (!resolvedPath.startsWith(rootDir + path.sep)) {
+    return null;
+  }
+  const relativePath = path.relative(rootDir, resolvedPath).split(path.sep).join("/");
+  return { resolvedPath, sendPath: `${subDir}/${relativePath}` };
+}
+
 export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
   fastify.post(
     "/plinkk/verify-password",
@@ -38,7 +52,8 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
       const resolved = await resolvePlinkkPage(username, identifier, request);
 
       if (resolved.status !== 200 || !resolved.page || !resolved.user) {
-        return reply.redirect(`/${username}`);
+        const redirectTarget = `/${encodeURIComponent(username)}`;
+        return reply.redirect(isSafeRelativeRedirect(redirectTarget) ? redirectTarget : "/");
       }
 
       const targetUrl = `/p/${encodeURIComponent(username)}${
@@ -296,10 +311,10 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
         reply.code(404).send({ error: "please specify a js file" });
         return;
       }
-      if (
-        existsSync(path.join(__dirname, "..", "public", "css", cssFileName))
-      ) {
-        return reply.sendFile(`css/${cssFileName}`);
+      const safeCssName = path.basename(cssFileName);
+      const resolved = resolveSafePublicFile("css", safeCssName);
+      if (resolved && existsSync(resolved.resolvedPath)) {
+        return reply.sendFile(resolved.sendPath);
       }
       return reply.code(404).send({ error: "non existant file" });
     },
@@ -371,18 +386,9 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
         reply.code(404).send({ error: "please specify a css file" });
         return;
       }
-      if (
-        existsSync(
-          path.join(
-            __dirname,
-            "..",
-            "public",
-            "canvaAnimation",
-            animationFileName,
-          ),
-        )
-      ) {
-        return reply.sendFile(`canvaAnimation/${animationFileName}`);
+      const resolved = resolveSafePublicFile("canvaAnimation", animationFileName);
+      if (resolved && existsSync(resolved.resolvedPath)) {
+        return reply.sendFile(resolved.sendPath);
       }
       return reply.code(404).send({ error: "non existant file" });
     },
@@ -747,8 +753,9 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
       reply.code(404).send({ error: "please specify a css file" });
       return;
     }
-    if (existsSync(path.join(__dirname, "..", "public", "images", image))) {
-      return reply.sendFile(`images/${image}`);
+    const resolved = resolveSafePublicFile("images", image);
+    if (resolved && existsSync(resolved.resolvedPath)) {
+      return reply.sendFile(resolved.sendPath);
     }
     return reply.code(404).send({ error: "non existant file" });
   });
@@ -780,7 +787,8 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
         });
         if (global && global.userId !== username) {
           // redirection permanente non obligatoire; on utilise 302 pour être sûr
-          return reply.redirect(`/${parsed.value}`);
+          const redirectTarget = `/${encodeURIComponent(String(parsed.value))}`;
+          return reply.redirect(isSafeRelativeRedirect(redirectTarget) ? redirectTarget : "/");
         }
       }
     } catch (e) {

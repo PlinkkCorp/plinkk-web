@@ -135,7 +135,7 @@ export const emailQueueService = {
           console.warn(`[EmailQueue] ❌ Échec email ${email.id} (tentative ${email.attempts + 1}/3)`);
         }
       } catch (error: any) {
-        console.error(`[EmailQueue] Erreur traitement email ${email.id}:`, error);
+        console.error("[EmailQueue] Erreur traitement email %s:", email.id, error);
         
         // Marquer comme échoué après 3 tentatives
         const newStatus = email.attempts >= 2 ? "FAILED" : "PENDING";
@@ -230,7 +230,7 @@ export const emailQueueService = {
       });
       return true;
     } catch (error) {
-      console.error(`[EmailQueue] Erreur annulation ${id}:`, error);
+      console.error("[EmailQueue] Erreur annulation %s:", id, error);
       return false;
     }
   },

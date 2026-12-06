@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { randomUUID } from "node:crypto";
 import { prisma, Prisma } from "@plinkk/prisma";
 import {
   listBannedSlugs,
@@ -27,6 +28,51 @@ import { apiAdminPatchNotesRoutes } from "./api/admin/patchnotes";
 // const prisma = new PrismaClient();
 
 let bootstrapIconsCache: { slug: string; displayName: string; url: string }[] | null = null;
+
+function getAllowedRedirectHosts(): Set<string> {
+  const hosts = new Set<string>(["plinkk.fr", "dash.plinkk.fr", "www.plinkk.fr"]);
+  for (const envUrl of [
+    process.env.FRONTEND_URL,
+    process.env.DASHBOARD_URL,
+    process.env.PUBLIC_URL,
+    process.env.BACKEND_URL,
+    process.env.APP_URL,
+  ]) {
+    if (!envUrl) continue;
+    try {
+      hosts.add(new URL(envUrl).hostname.toLowerCase());
+    } catch {
+      // Ignore invalid env URLs
+    }
+  }
+  return hosts;
+}
+
+function getSafeRedirectTarget(target: string): string | null {
+  if (!target || /[\r\n\0]/.test(target)) {
+    return null;
+  }
+
+  if (target.startsWith("/") && !target.startsWith("//") && !target.includes("\\")) {
+    return target;
+  }
+
+  try {
+    const parsed = new URL(target);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null;
+    }
+
+    const hostname = parsed.hostname.toLowerCase();
+    const allowedHosts = getAllowedRedirectHosts();
+    if (allowedHosts.has(hostname) || hostname.endsWith(".plinkk.fr")) {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 export function apiRoutes(fastify: FastifyInstance) {
   fastify.register(apiMeRoutes, { prefix: "/me" });
@@ -91,6 +137,11 @@ export function apiRoutes(fastify: FastifyInstance) {
       return reply.code(400).send({ error: "missing_destination" });
     }
 
+    const safeDestination = getSafeRedirectTarget(destination);
+    if (!safeDestination) {
+      return reply.code(400).send({ error: "invalid_destination" });
+    }
+
     if (campaignId && recipientEmail) {
       try {
         await prisma.emailTrackingEvent.create({
@@ -115,7 +166,7 @@ export function apiRoutes(fastify: FastifyInstance) {
       }
     }
 
-    return reply.redirect(destination);
+    return reply.redirect(safeDestination);
   });
 
   // ─── Funnel Event Tracking ──────────────────────────────────────────────────
@@ -133,7 +184,7 @@ export function apiRoutes(fastify: FastifyInstance) {
 
     let trackingId = (request.cookies as Record<string, string>)?.["plinkk_tid"];
     if (!trackingId) {
-      trackingId = Math.random().toString(36).substring(2) + Date.now().toString(36);
+      trackingId = randomUUID();
       reply.setCookie("plinkk_tid", trackingId, {
         path: "/",
         maxAge: 365 * 24 * 60 * 60,

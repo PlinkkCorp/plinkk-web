@@ -962,10 +962,22 @@ export function renderSocial({ container, addBtn, socials, scheduleAutoSave }) {
         cancelBtn.textContent = "Annuler";
 
         function setPreviewByValue(val) {
-          if (isUrlish(val)) {
-            iconPreview.src = sanitizeAssetUrl(val);
+          const sVal = String(val || "").trim();
+          if (isUrlish(sVal)) {
+            if (/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/i.test(sVal)) {
+              iconPreview.src = sVal;
+              return;
+            }
+            try {
+              const parsed = new URL(sVal, window.location.origin);
+              if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+                iconPreview.src = parsed.toString();
+                return;
+              }
+            } catch {}
+            iconPreview.src = "";
           } else {
-            const safeSlug = encodeURIComponent(String(val || "").replace(/[^a-zA-Z0-9_-]/g, ""));
+            const safeSlug = encodeURIComponent(sVal.replace(/[^a-zA-Z0-9_-]/g, ""));
             iconPreview.src = safeSlug ? `https://cdn.plinkk.fr/plinkk-image/icons/${safeSlug}.svg` : "";
           }
         }

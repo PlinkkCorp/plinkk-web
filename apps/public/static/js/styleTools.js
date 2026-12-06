@@ -381,21 +381,18 @@ export function setBackgroundStyles(profileData) {
     const existingVideo = document.getElementById('background-video');
     if (existingVideo) existingVideo.remove();
 
-    const sanitizeMediaUrl = (raw) => {
-        if (!raw || typeof raw !== 'string') return '';
-        const s = raw.trim();
-        if (!s) return '';
-        if (s.startsWith('/') && !s.startsWith('//') && !s.includes('\\')) return s;
-        try {
-            const parsed = new URL(s);
-            if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-                return parsed.toString();
-            }
-        } catch {}
-        return '';
-    };
-
-    const safeVideoUrl = bgType === 'video' ? sanitizeMediaUrl(_p.backgroundVideo) : '';
+    let safeVideoUrl = '';
+    if (bgType === 'video' && typeof _p.backgroundVideo === 'string') {
+        const rawVideo = _p.backgroundVideo.trim();
+        if (rawVideo) {
+            try {
+                const parsed = new URL(rawVideo, window.location.origin);
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                    safeVideoUrl = parsed.toString();
+                }
+            } catch {}
+        }
+    }
     if (safeVideoUrl) {
         const video = document.createElement('video');
         video.id = 'background-video';

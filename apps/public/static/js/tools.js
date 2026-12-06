@@ -1,6 +1,32 @@
 import { setSafeText, isSafeUrl, isSafeColor, disableDrag, disableContextMenuOnImage } from './security.js';
 import { btnIconThemeConfig } from '../config/btnIconThemeConfig.js';
 
+function sanitizeDomUrl(raw, allowDataImage = false) {
+    if (typeof raw !== 'string') return '';
+    const s = raw.trim();
+    if (!s) return '';
+    if (allowDataImage && /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/i.test(s)) {
+        return s;
+    }
+    if (s.startsWith('/') && !s.startsWith('//') && !s.includes('\\')) {
+        try {
+            const rel = new URL(s, window.location.origin);
+            if (rel.origin === window.location.origin) {
+                return `${rel.pathname}${rel.search}${rel.hash}`;
+            }
+        } catch {
+            return '';
+        }
+    }
+    try {
+        const u = new URL(s);
+        if (u.protocol === 'https:' || u.protocol === 'http:') {
+            return u.toString();
+        }
+    } catch {}
+    return '';
+}
+
 function isSafeHttpUrl(url) {
     if (typeof url !== 'string') return false;
     try {
@@ -33,8 +59,9 @@ export function createProfileContainer(profileData) {
     const profileContainer = document.createElement("div");
     profileContainer.className = "profile-container";
     const profileLink = document.createElement("a");
-    if (isSafeUrl(profileData.profileLink)) {
-        profileLink.href = profileData.profileLink;
+    const safeProfileLink = sanitizeDomUrl(profileData.profileLink);
+    if (safeProfileLink) {
+        profileLink.href = safeProfileLink;
         profileLink.target = "_blank";
         profileLink.rel = "noopener noreferrer";
     }
@@ -71,8 +98,9 @@ export function createProfileContainer(profileData) {
     // -------------------------------
 
     const profilePic = document.createElement("img");
-    if (isSafeUrl(profileData.profileImage)) {
-        profilePic.src = profileData.profileImage;
+    const safeProfileImage = sanitizeDomUrl(profileData.profileImage, true);
+    if (safeProfileImage) {
+        profilePic.src = safeProfileImage;
     }
     else {
         profilePic.src = "https://cdn.plinkk.fr/plinkk-image/logo.svg";
@@ -135,8 +163,9 @@ export function createProfileContainer(profileData) {
     profileIconWrapper.style.overflow = "hidden";
 
     const profileIcon = document.createElement("img");
-    if (isSafeUrl(profileData.profileIcon)) {
-        profileIcon.src = profileData.profileIcon;
+    const safeProfileIcon = sanitizeDomUrl(profileData.profileIcon, true);
+    if (safeProfileIcon) {
+        profileIcon.src = safeProfileIcon;
     }
     else {
         profileIcon.src = "https://cdn.plinkk.fr/default_profile.png";
@@ -237,7 +266,12 @@ export function createEmailAndDescription(profileData) {
     emailDiv.style.position = "relative"; // Pour le positionnement du modal
     emailDiv.style.padding = "0";
     const emailLink = document.createElement("a");
-    emailLink.href = `mailto:${profileData.email}`;
+    const safeEmail = String(profileData.email || "").trim();
+    if (/^[^\s@<>'"\\]+@[^\s@<>'"\\]+\.[^\s@<>'"\\]+$/.test(safeEmail)) {
+        emailLink.href = `mailto:${safeEmail}`;
+    } else {
+        emailLink.href = "#";
+    }
     setSafeText(emailLink, profileData.email);
     emailLink.style.display = "block"; // pour que le padding s'applique sur toute la largeur
     emailLink.style.padding = "12px"; // padding interne
@@ -1590,10 +1624,12 @@ export function createIconList(profileData) {
         // Supporte slug (catalogue), URL absolue et data URI
         const iconVal = String(iconData.icon || '').trim();
         const isBootstrap = iconVal.startsWith('bi-');
-        if (isSafeUrl(iconVal)) {
-            iconImg.src = iconVal;
+        const safeIconSrc = sanitizeDomUrl(iconVal, true);
+        if (safeIconSrc) {
+            iconImg.src = safeIconSrc;
         } else {
-            iconImg.src = `/icons/${encodeURIComponent(iconVal.toLowerCase().replace(/ /g, '-'))}.svg`;
+            const safeSlug = encodeURIComponent(iconVal.toLowerCase().replace(/[^a-z0-9_-]/g, '-'));
+            iconImg.src = `/icons/${safeSlug}.svg`;
         }
         iconImg.onload = () => {
             iconImg.classList.remove('opacity-0');
@@ -1619,8 +1655,9 @@ export function createIconList(profileData) {
         disableDrag(iconImg);
         disableContextMenuOnImage(iconImg);
         const iconLink = document.createElement("a");
-        if (isSafeUrl(iconData.url)) {
-            iconLink.href = iconData.url;
+        const safeIconLink = sanitizeDomUrl(iconData.url);
+        if (safeIconLink) {
+            iconLink.href = safeIconLink;
             iconLink.target = "_blank";
             iconLink.rel = "noopener noreferrer";
         }

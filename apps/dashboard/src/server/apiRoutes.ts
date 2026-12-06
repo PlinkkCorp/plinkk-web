@@ -54,7 +54,13 @@ function getSafeRedirectTarget(target: string): string | null {
   }
 
   if (target.startsWith("/") && !target.startsWith("//") && !target.includes("\\")) {
-    return target;
+    try {
+      const parsed = new URL(target, "https://plinkk.fr");
+      if (parsed.origin !== "https://plinkk.fr") return null;
+      return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    } catch {
+      return null;
+    }
   }
 
   try {
@@ -65,8 +71,12 @@ function getSafeRedirectTarget(target: string): string | null {
 
     const hostname = parsed.hostname.toLowerCase();
     const allowedHosts = getAllowedRedirectHosts();
-    if (allowedHosts.has(hostname) || hostname.endsWith(".plinkk.fr")) {
-      return parsed.toString();
+    const matchedHost = Array.from(allowedHosts).find((h) => h === hostname);
+    if (matchedHost) {
+      return new URL(`${parsed.pathname}${parsed.search}${parsed.hash}`, `${parsed.protocol}//${matchedHost}`).toString();
+    }
+    if (hostname.endsWith(".plinkk.fr") && /^[a-z0-9-]+(\.[a-z0-9-]+)*$/.test(hostname)) {
+      return new URL(`${parsed.pathname}${parsed.search}${parsed.hash}`, `${parsed.protocol}//${hostname}`).toString();
     }
     return null;
   } catch {

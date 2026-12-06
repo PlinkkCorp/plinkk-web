@@ -23,8 +23,14 @@ async function ensureCanvas(): Promise<CanvasMod> {
   return _canvasMod;
 }
 
-function isSafeRelativeRedirect(target: string): boolean {
-  return target.startsWith("/") && !target.startsWith("//") && !target.includes("\\");
+const SAFE_USERNAME_RE = /^[a-zA-Z0-9._-]{1,64}$/;
+
+function buildSafeProfileRedirect(rawSlug: string, prefix = "/"): string {
+  const trimmed = String(rawSlug || "").trim();
+  if (!SAFE_USERNAME_RE.test(trimmed)) {
+    return "/";
+  }
+  return `${prefix}${encodeURIComponent(trimmed)}`;
 }
 
 function resolveSafePublicFile(subDir: string, filePath: string): { resolvedPath: string; sendPath: string } | null {
@@ -52,8 +58,7 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
       const resolved = await resolvePlinkkPage(username, identifier, request);
 
       if (resolved.status !== 200 || !resolved.page || !resolved.user) {
-        const redirectTarget = `/${encodeURIComponent(username)}`;
-        return reply.redirect(isSafeRelativeRedirect(redirectTarget) ? redirectTarget : "/");
+        return reply.redirect(buildSafeProfileRedirect(username, "/"));
       }
 
       const targetUrl = `/p/${encodeURIComponent(username)}${
@@ -787,8 +792,7 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
         });
         if (global && global.userId !== username) {
           // redirection permanente non obligatoire; on utilise 302 pour être sûr
-          const redirectTarget = `/${encodeURIComponent(String(parsed.value))}`;
-          return reply.redirect(isSafeRelativeRedirect(redirectTarget) ? redirectTarget : "/");
+          return reply.redirect(buildSafeProfileRedirect(String(parsed.value), "/"));
         }
       }
     } catch (e) {

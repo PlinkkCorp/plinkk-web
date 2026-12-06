@@ -1,63 +1,38 @@
 import type { FastifyInstance } from "fastify";
-import net from "node:net";
 import { ensurePermission } from "../../../lib/permissions";
 import { logAdminAction } from "../../../lib/adminLogger";
 import { requireAuth } from "../../../middleware/auth";
 import { prisma } from "@plinkk/prisma";
 
-const ALLOWED_WEBHOOK_HOSTS = ["discord.com", "discordapp.com"] as const;
+const ALLOWED_WEBHOOK_HOSTS = new Map<string, string>([
+  ["discord.com", "https://discord.com"],
+  ["discordapp.com", "https://discordapp.com"],
+  ["ptb.discord.com", "https://ptb.discord.com"],
+  ["canary.discord.com", "https://canary.discord.com"],
+]);
 
-function isPrivateOrLocalHost(hostname: string): boolean {
-  const normalized = hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  if (
-    !normalized ||
-    normalized === "localhost" ||
-    normalized.endsWith(".localhost") ||
-    normalized.endsWith(".local") ||
-    normalized.endsWith(".internal")
-  ) {
-    return true;
-  }
-  return net.isIP(normalized) !== 0;
-}
+const DISCORD_WEBHOOK_PATH_RE = /^\/api\/webhooks\/([0-9]{10,25})\/([A-Za-z0-9_-]{20,120})$/;
 
 function getSafeDiscordWebhookUrl(urlString: string): string {
   const url = new URL(urlString);
 
-  if (url.protocol !== "https:") {
-    throw new Error("Invalid protocol for Discord webhook URL");
+  if (url.protocol !== "https:" || url.username || url.password || url.port) {
+    throw new Error("Invalid Discord webhook URL");
   }
 
-  if (url.username || url.password || url.port) {
-    throw new Error("Invalid credentials or port for Discord webhook URL");
-  }
-
-  const hostname = url.hostname.toLowerCase();
-  if (isPrivateOrLocalHost(hostname)) {
-    throw new Error("Local or private host is not allowed for Discord webhook URL");
-  }
-
-  const matchedBaseHost = ALLOWED_WEBHOOK_HOSTS.find(
-    (h) => hostname === h || hostname.endsWith("." + h)
-  );
-  if (!matchedBaseHost) {
+  const baseOrigin = ALLOWED_WEBHOOK_HOSTS.get(url.hostname.toLowerCase());
+  if (!baseOrigin) {
     throw new Error("Invalid host for Discord webhook URL");
   }
 
-  if (!url.pathname.startsWith("/api/webhooks/")) {
+  const pathMatch = DISCORD_WEBHOOK_PATH_RE.exec(url.pathname);
+  if (!pathMatch) {
     throw new Error("Invalid path for Discord webhook URL");
   }
 
-  let safeHost: string;
-  if (hostname === matchedBaseHost) {
-    safeHost = matchedBaseHost;
-  } else if (/^[a-z0-9-]+(\.[a-z0-9-]+)*$/.test(hostname)) {
-    safeHost = hostname;
-  } else {
-    throw new Error("Invalid subdomain for Discord webhook URL");
-  }
-
-  return new URL(`${url.pathname}${url.search}`, `https://${safeHost}`).toString();
+  const webhookId = pathMatch[1];
+  const webhookToken = pathMatch[2];
+  return `${baseOrigin}/api/webhooks/${webhookId}/${webhookToken}`;
 }
 
 function isAllowedWebhookUrl(urlString: string): boolean {

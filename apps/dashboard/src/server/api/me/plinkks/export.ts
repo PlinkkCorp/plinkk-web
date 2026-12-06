@@ -1,5 +1,5 @@
-import { FastifyInstance } from "fastify";
-import { PlinkkSettings, User, prisma } from "@plinkk/prisma";
+import type { FastifyInstance } from "fastify";
+import { type PlinkkSettings, type User, prisma } from "@plinkk/prisma";
 import path from "path";
 import archiver from "archiver";
 import { existsSync } from "fs";
@@ -119,7 +119,15 @@ export function plinkksExportRoutes(fastify: FastifyInstance) {
       page.labels,
       page.neonColors,
       page.socialIcons,
-      page.statusbar,
+      page.statusbar ?? {
+        id: "",
+        plinkkId: page.id,
+        text: "",
+        colorBg: "#222222",
+        colorText: null,
+        fontTextColor: 1,
+        statusText: "offline",
+      },
       undefined,
       page.categories
     );

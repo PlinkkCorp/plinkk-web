@@ -1,8 +1,7 @@
 
-import {
-    prisma,
+import { prisma, Prisma } from "@plinkk/prisma";
+import type {
     Plinkk,
-    Prisma,
     BackgroundColor,
     NeonColor,
     Label,
@@ -21,7 +20,7 @@ interface PlinkkSnapshot {
         changes?: (string | Change)[];
     };
     plinkk?: Partial<Pick<Plinkk, 'name' | 'slug' | 'isDefault' | 'isPublic' | 'visibility'>>;
-    settings?: Partial<PlinkkSettings>;
+    settings?: Partial<PlinkkSettings> & { layoutMode?: unknown };
     background?: BackgroundColor[];
     neonColors?: NeonColor[];
     labels?: Label[];
@@ -145,7 +144,7 @@ export async function createPlinkkVersion(
         await prisma.plinkkVersion.create({
             data: {
                 plinkkId,
-                snapshot: JSON.parse(JSON.stringify(snapshot)) as Prisma.JsonValue, // Store the full snapshot
+                snapshot: JSON.parse(JSON.stringify(snapshot)) as Prisma.InputJsonValue, // Store the full snapshot
                 label: changeLabel,
             }
         });
@@ -192,17 +191,24 @@ export async function restorePlinkkVersion(plinkkId: string, versionId: string, 
         if (snapshot.settings) {
             // Remove ID/relation fields AND removed Bento fields from data
             const {
-                id,
+                id: _id,
                 plinkkId: _pid,
-                // @ts-ignore - removed fields might still be in snapshots
                 layoutMode: _lm,
+                layoutOrder,
                 ...rest
             } = snapshot.settings;
 
+            const settingsData = {
+                ...rest,
+                ...(layoutOrder !== undefined && {
+                    layoutOrder: layoutOrder === null ? Prisma.JsonNull : (layoutOrder as Prisma.InputJsonValue),
+                }),
+            };
+
             await tx.plinkkSettings.upsert({
                 where: { plinkkId },
-                create: { plinkkId, ...rest },
-                update: { ...rest }
+                create: { plinkkId, ...settingsData },
+                update: settingsData
             });
         }
 

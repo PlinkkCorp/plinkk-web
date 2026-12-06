@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { ensurePermission } from "../../../lib/permissions";
 import { requireAuthRedirect } from "../../../middleware/auth";
 import { emailQuotaService } from "../../../services/emailQuotaService";

@@ -1,5 +1,5 @@
-import { FastifyInstance } from "fastify";
-import { Announcement, prisma } from "@plinkk/prisma";
+import type { FastifyInstance } from "fastify";
+import { type Announcement, prisma } from "@plinkk/prisma";
 import { ensurePermission } from "../../../lib/permissions";
 import { logAdminAction } from "../../../lib/adminLogger";
 import { requireAuth } from "../../../middleware/auth";

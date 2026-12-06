@@ -2,6 +2,27 @@
   import { onMount, onDestroy } from "svelte";
   import canvaData from "./config/canvaConfig";
 
+  /**
+   * @typedef {Object} CanvasProfileSettings
+   * @property {number | null} [selectedCanvasIndex]
+   * @property {string | null} [backgroundType]
+   * @property {string | null} [backgroundVideo]
+   * @property {string | null} [backgroundImage]
+   * @property {number | null} [degBackgroundColor]
+   */
+
+  /**
+   * @typedef {Object} CanvasProfileData
+   * @property {CanvasProfileSettings | null} [settings]
+   * @property {{ data?: unknown } | null} [cosmetics]
+   * @property {string | null} [backgroundType]
+   * @property {string | null} [backgroundVideo]
+   * @property {string | null} [backgroundImage]
+   * @property {string | Array<string | { color?: string | null; stop?: number | null }> | null} [bgColor]
+   * @property {number | null} [degBackgroundColor]
+   */
+
+  /** @type {CanvasProfileData} */
   export let profileData = {};
   let selectedCanvasIndex = profileData.settings?.selectedCanvasIndex === null ? undefined : profileData.settings?.selectedCanvasIndex;
 
@@ -128,7 +149,7 @@
   }
 
   /**
-   * @param {{}} pData
+   * @param {CanvasProfileData} pData
    */
   function setBackgroundStyles(pData) {
     if (typeof document === "undefined") return;
@@ -137,8 +158,8 @@
     const settings = _p.settings || {};
 
     const cosmetics = _p.cosmetics || {};
-    const data = cosmetics.data || {};
-    const effect = data.effect;
+    const data = cosmetics.data && typeof cosmetics.data === "object" && !Array.isArray(cosmetics.data) ? cosmetics.data : {};
+    const effect = "effect" in data && typeof data.effect === "string" ? data.effect : undefined;
 
     const bgType = settings.backgroundType || _p.backgroundType || "color";
 
@@ -155,7 +176,9 @@
 
     if (bgType === "canvas") {
       if (canvas) canvas.style.display = "block";
-      loadAndRunAnimation(selectedCanvasIndex);
+      if (selectedCanvasIndex !== undefined) {
+        loadAndRunAnimation(selectedCanvasIndex);
+      }
     } else {
       if (canvas) {
         canvas.style.display = "none";
@@ -165,6 +188,7 @@
 
       if (bgType === "video" && (settings.backgroundVideo || _p.backgroundVideo)) {
         const videoSrc = settings.backgroundVideo || _p.backgroundVideo;
+        if (!videoSrc) return;
         const video = document.createElement("video");
         video.id = "background-video";
         video.src = videoSrc;

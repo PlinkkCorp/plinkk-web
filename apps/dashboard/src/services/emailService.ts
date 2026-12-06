@@ -124,17 +124,19 @@ export class EmailService {
     }
 
     try {
-      const { data, error } = await resend.emails.send({
+      const basePayload = {
         from: options.from || this.fromEmail,
         to: options.to,
         subject: options.subject,
-        html: options.html,
-        text: options.text,
         replyTo: options.replyTo,
         cc: options.cc,
         bcc: options.bcc,
         tags: options.tags,
-      });
+      };
+      const emailPayload = options.html !== undefined
+        ? { ...basePayload, html: options.html, text: options.text }
+        : { ...basePayload, text: options.text ?? "" };
+      const { data, error } = await resend.emails.send(emailPayload);
 
       if (error) {
         console.error("❌ Erreur lors de l'envoi d'email:", error);

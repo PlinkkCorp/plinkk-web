@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { authenticator } from "otplib";
 import { prisma } from "@plinkk/prisma";
 import { createUserSession } from "../../services/sessionService";
@@ -36,7 +36,7 @@ export function totpRoutes(fastify: FastifyInstance) {
         (request.query as { returnTo: string })?.returnTo;
 
       await createUserSession(user.id, request);
-      await logUserAction(user.id, "LOGIN_2FA", null, { method: "TOTP" }, request.ip);
+      await logUserAction(user.id, "LOGIN_2FA", undefined, { method: "TOTP" }, request.ip);
 
       return reply.redirect(returnTo || "/");
     }

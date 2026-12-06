@@ -454,9 +454,12 @@
                     class="control-btn"
                     title="Recharger"
                     aria-label="Recharger"
-                    onclick={() =>
-                      (document.getElementById("preview").src =
-                        document.getElementById("preview").src)}
+                    onclick={() => {
+                      const iframe = document.getElementById(
+                        "preview",
+                      ) as HTMLIFrameElement | null;
+                      if (iframe) iframe.src = iframe.src;
+                    }}
                   >
                     <svg
                       class="h-5 w-5 text-slate-300"

@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma, Prisma } from "@plinkk/prisma";
 import {
   listBannedSlugs,
@@ -245,7 +245,7 @@ export function apiRoutes(fastify: FastifyInstance) {
       await logAdminAction(userId, 'UNBAN_SLUG', id, {}, request.ip);
       return reply.send({ ok: true });
     } catch (e) {
-      if (String(e?.message) === "bannedslug_table_missing") {
+      if (e instanceof Error && e.message === "bannedslug_table_missing") {
         request.log?.error(e, "BannedSlug table missing in DB");
         return reply.code(500).send({
           error: "bannedslug_table_missing",

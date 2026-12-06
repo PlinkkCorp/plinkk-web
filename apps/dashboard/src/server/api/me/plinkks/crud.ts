@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
 import {
   reindexNonDefault,
@@ -16,6 +16,7 @@ import { calculateObjectDiff } from "../../../../lib/diffUtils";
 
 
 export function plinkksCrudRoutes(fastify: FastifyInstance) {
+  const sharedPrisma = prisma as unknown as Parameters<typeof reindexNonDefault>[0];
   const cannotPublish = async (userId: string) => {
     const me = await prisma.user.findUnique({
       where: { id: userId },
@@ -61,7 +62,7 @@ export function plinkksCrudRoutes(fastify: FastifyInstance) {
           data: { isDefault: true, index: 0 },
         }),
       ]);
-      await reindexNonDefault(prisma, userId);
+      await reindexNonDefault(sharedPrisma, userId);
     }
     if (Object.keys(patch).length > 0) {
       await prisma.plinkk.update({ where: { id }, data: patch });
@@ -119,7 +120,7 @@ export function plinkksCrudRoutes(fastify: FastifyInstance) {
           data: { isDefault: true, index: 0 },
         }),
       ]);
-      await reindexNonDefault(prisma, userId);
+      await reindexNonDefault(sharedPrisma, userId);
     }
     if (Object.keys(patch).length > 0) {
       await prisma.plinkk.update({ where: { id }, data: patch });
@@ -153,7 +154,7 @@ export function plinkksCrudRoutes(fastify: FastifyInstance) {
         return reply.code(400).send({ error: "cannot_delete_default" });
     }
     await prisma.plinkk.delete({ where: { id } });
-    await reindexNonDefault(prisma, userId);
+    await reindexNonDefault(sharedPrisma, userId);
     await logDetailedAction(userId, "DELETE_PLINKK", id, page, {}, request.ip, {
       formatted: `Deleted Plinkk '${page.name}'`
     });
@@ -168,7 +169,7 @@ export function plinkksCrudRoutes(fastify: FastifyInstance) {
     const rawName = typeof body.name === "string" ? body.name : "";
     try {
       const base = slugify(rawSlug || rawName || "page");
-      if (!base || (await isReservedSlug(prisma, base)))
+      if (!base || (await isReservedSlug(sharedPrisma, base)))
         return reply.code(400).send({ error: "invalid_or_reserved_slug" });
       const userConflict = await prisma.user.findUnique({
         where: { id: base },
@@ -203,7 +204,7 @@ export function plinkksCrudRoutes(fastify: FastifyInstance) {
 
       const shouldForcePrivate = await cannotPublish(userId);
 
-      const created = await createPlinkkForUser(prisma, userId, {
+      const created = await createPlinkkForUser(sharedPrisma, userId, {
         name: rawName,
         slugBase: base,
         visibility: shouldForcePrivate ? "PRIVATE" : undefined,

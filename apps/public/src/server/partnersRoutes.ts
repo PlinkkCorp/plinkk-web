@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
 
 export function partnersRoutes(fastify: FastifyInstance) {
@@ -12,6 +12,11 @@ export function partnersRoutes(fastify: FastifyInstance) {
             },
             orderBy: { order: 'asc' }
         });
+
+        type PartnerWithStats = (typeof partners)[number] & {
+            stats?: { views: number; clicks: number; gemsAwarded: number };
+        };
+        const enrichedPartners: PartnerWithStats[] = partners;
 
         // Aggregate daily stats (views / clicks) and gems rewarded per partner
         try {
@@ -52,7 +57,7 @@ export function partnersRoutes(fastify: FastifyInstance) {
             });
 
             // Attach aggregated stats to partner objects (non-breaking: added field `stats`)
-            partners.forEach(p => {
+            enrichedPartners.forEach(p => {
                 const s = statsMap.get(p.id) || { views: 0, clicks: 0 };
                 p.stats = {
                     views: s.views,
@@ -89,7 +94,7 @@ export function partnersRoutes(fastify: FastifyInstance) {
             userQuests = completed.map(uq => uq.partnerQuestId);
         }
 
-        return reply.send({ partners, userQuests, plinkkGems });
+        return reply.send({ partners: enrichedPartners, userQuests, plinkkGems });
     });
 
     fastify.post("/api/quests/:questId/complete", async (request, reply) => {

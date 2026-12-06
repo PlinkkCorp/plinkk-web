@@ -1,5 +1,6 @@
-import { FastifyInstance } from "fastify";
-import { updateMaintenanceStatus, getMaintenanceStatus, MaintenanceStatus } from "../../../services/maintenance.service";
+import type { FastifyInstance } from "fastify";
+import { updateMaintenanceStatus, getMaintenanceStatus } from "../../../services/maintenance.service";
+import type { MaintenanceStatus } from "../../../services/maintenance.service";
 import { prisma } from "@plinkk/prisma";
 import { UnauthorizedError, ForbiddenError } from "@plinkk/shared";
 import { logAdminAction, logDetailedAdminAction } from "../../../lib/adminLogger";
@@ -61,8 +62,9 @@ export async function apiAdminMaintenanceRoutes(fastify: FastifyInstance) {
             return reply.send(updated);
         } catch (error) {
             console.error("[ERROR] Failed to update maintenance status:", error);
-            // @ts-ignore
-            return reply.status(500).send({ error: "Internal Server Error", message: error.message, stack: error.stack });
+            const message = error instanceof Error ? error.message : String(error);
+            const stack = error instanceof Error ? error.stack : undefined;
+            return reply.status(500).send({ error: "Internal Server Error", message, stack });
         }
     });
 }

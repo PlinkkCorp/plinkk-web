@@ -5,14 +5,16 @@ import {
   getUserWithRoleAndCosmetics as sharedGetUserWithRoleAndCosmetics 
 } from "@plinkk/shared";
 
+const sharedPrisma = prisma as unknown as Parameters<typeof sharedGetPublicPath>[0];
+
 export async function getPublicPath(userId: string): Promise<string> {
-  return sharedGetPublicPath(prisma, userId);
+  return sharedGetPublicPath(sharedPrisma, userId);
 }
 
 export async function getUserWithRole(userId: string) {
-  return sharedGetUserWithRole(prisma, userId);
+  return sharedGetUserWithRole(sharedPrisma, userId);
 }
 
 export async function getUserWithRoleAndCosmetics(userId: string) {
-  return sharedGetUserWithRoleAndCosmetics(prisma, userId);
+  return sharedGetUserWithRoleAndCosmetics(sharedPrisma, userId);
 }

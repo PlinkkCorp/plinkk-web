@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import "../../../types/index";
 import { prisma } from "@plinkk/prisma";
 import { requireAuth, requireAuthWithUser } from "../../../middleware/auth";
@@ -185,7 +185,11 @@ export function apiMeRedirectsRoutes(fastify: FastifyInstance) {
     }
 
     try {
-      const redirect = await updateRedirect(redirectId, data);
+      const redirect = await updateRedirect(redirectId, {
+        ...data,
+        title: data.title ?? undefined,
+        description: data.description ?? undefined,
+      });
 
       await logDetailedAction(userId, "UPDATE_REDIRECT", redirectId, existing, redirect, request.ip, {
         formatted: `Updated redirect '${redirect.slug}'`

@@ -2,8 +2,8 @@
  * EmailQueueService — Gestion de la file d'attente d'emails
  * Permet de différer l'envoi d'emails non-critiques en mode économie
  */
-import { prisma } from "@plinkk/prisma";
-import { EmailService, SendEmailOptions } from "./emailService";
+import { prisma, type EmailQueueStatus } from "@plinkk/prisma";
+import { EmailService, type SendEmailOptions } from "./emailService";
 
 export interface QueuedEmail {
   id: string;
@@ -210,7 +210,7 @@ export const emailQueueService = {
     limit: number = 100
   ): Promise<QueuedEmail[]> {
     return prisma.emailQueue.findMany({
-      where: status ? { status: status } : {},
+      where: status ? { status: status as EmailQueueStatus } : {},
       orderBy: [
         { priority: "desc" },
         { createdAt: "desc" }

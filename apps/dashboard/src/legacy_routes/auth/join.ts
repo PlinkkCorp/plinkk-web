@@ -6,7 +6,7 @@
  * POST /join/verify      → vérification du code OTP
  * GET  /join/magic/:token → connexion instantanée via Magic Link
  */
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import z from "zod";
 import { prisma } from "@plinkk/prisma";
 import { sendOtp, verifyOtpCode, verifyMagicToken } from "../../services/otpService";
@@ -118,7 +118,7 @@ export function joinRoutes(fastify: FastifyInstance) {
     try {
       user = await createOrLoginUser(email, request);
       await createUserSession(user.id, request);
-      await logUserAction(user.id, "JOIN_OTP", null, { email }, request.ip);
+      await logUserAction(user.id, "JOIN_OTP", undefined, { email }, request.ip);
     } catch {
       return reply.redirect(
         `/join/verify?email=${encodeURIComponent(email)}&error=${encodeURIComponent("Connexion impossible pour le moment. Réessaie.")}`
@@ -147,7 +147,7 @@ export function joinRoutes(fastify: FastifyInstance) {
 
     const user = await createOrLoginUser(result.email!, request);
     await createUserSession(user.id, request);
-    await logUserAction(user.id, "JOIN_MAGIC_LINK", null, { email: result.email }, request.ip);
+    await logUserAction(user.id, "JOIN_MAGIC_LINK", undefined, { email: result.email }, request.ip);
 
     const onboardingCompleted = await ensureOnboardingCompletedForLegacyAccount(user);
     return reply.redirect(onboardingCompleted ? "/" : "/onboarding");

@@ -1,4 +1,5 @@
-import { Announcement, AnnouncementRoleTarget, AnnouncementTarget, Role, prisma } from "@plinkk/prisma";
+import { prisma } from "@plinkk/prisma";
+import type { Announcement, AnnouncementRoleTarget, AnnouncementTarget, Role } from "@plinkk/prisma";
 import { logAdminAction } from "../lib/adminLogger";
 
 export async function getActiveAnnouncementsForUser(userId: string | null): Promise<Announcement[]> {
@@ -19,7 +20,7 @@ export async function getActiveAnnouncementsForUser(userId: string | null): Prom
           { OR: [{ endAt: null }, { endAt: { gte: now } }] },
         ],
       },
-      include: { targets: true, roleTargets: true },
+      include: { targets: true, roleTargets: { include: { role: true } } },
       orderBy: { createdAt: "desc" },
     });
 

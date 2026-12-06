@@ -1,5 +1,5 @@
 
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
 import { restorePlinkkVersion, createPlinkkVersion } from "../../../services/historyService";
 

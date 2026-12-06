@@ -1,12 +1,12 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 // Use the global fetch API (bun/node) instead of undici
 import "../types/index";
-import { GithubUser } from "../types/githubUser";
+import type { GithubUser } from "../types/githubUser";
 import { prisma } from "@plinkk/prisma";
 import { slugify } from "@plinkk/shared";
 import { createUserSession } from "../services/sessionService";
-import { createDefaultPlinkk } from "../routes/auth/register";
-import { discordUser } from "../types/discordUser";
+import { createDefaultPlinkk } from "../legacy_routes/auth/register";
+import type { discordUser } from "../types/discordUser";
 
 async function getGitHubUserDetails(token: { access_token: string }) {
   const res = await fetch("https://api.github.com/user", {
@@ -31,7 +31,7 @@ async function getGitHubUserDetails(token: { access_token: string }) {
     (await resEmail.json()) as { email: string; primary: boolean }[]
   ).find((email) => email.primary)?.email;
 
-  if (user.email === null) {
+  if (user.email === null && primaryEmail) {
     user.email = primaryEmail;
   }
 

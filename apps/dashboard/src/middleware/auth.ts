@@ -1,4 +1,4 @@
-import { FastifyRequest, FastifyReply, FastifyInstance } from "fastify";
+import type { FastifyRequest, FastifyReply, FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
 import { verifyRoleIsStaff, verifyRoleAdmin } from "@plinkk/shared";
 import { getPublicPath } from "../services/plinkkService";
@@ -6,9 +6,9 @@ import { UnauthorizedError, ForbiddenError } from "@plinkk/shared";
 import { ensureOnboardingCompletedForLegacyAccount } from "../lib/onboarding";
 
 export function registerAuthDecorators(fastify: FastifyInstance) {
-  fastify.decorateRequest("userId", null);
-  fastify.decorateRequest("currentUser", null);
-  fastify.decorateRequest("publicPath", null);
+  fastify.decorateRequest("userId", undefined);
+  fastify.decorateRequest("currentUser", undefined);
+  fastify.decorateRequest("publicPath", undefined);
 }
 
 export async function requireAuth(request: FastifyRequest, reply: FastifyReply) {

@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { Prisma, prisma } from "@plinkk/prisma";
 import { ensurePermission } from "../../../lib/permissions";
 import { requireAuth } from "../../../middleware/auth";
@@ -56,8 +56,8 @@ export function adminLogsRoutes(fastify: FastifyInstance) {
     if (!ok) return;
 
     const query = request.query;
-    const page = parseInt(query.page) || 1;
-    const limit = parseInt(query.limit) || 50;
+    const page = parseInt(query.page ?? "") || 1;
+    const limit = parseInt(query.limit ?? "") || 50;
     const skip = (page - 1) * limit;
     const sortOrder = query.sort === "asc" ? "asc" : "desc";
 
@@ -137,8 +137,8 @@ export function adminLogsRoutes(fastify: FastifyInstance) {
     if (!ok) return;
 
     const query = request.query;
-    const page = parseInt(query.page) || 1;
-    const limit = parseInt(query.limit) || 50;
+    const page = parseInt(query.page ?? "") || 1;
+    const limit = parseInt(query.limit ?? "") || 50;
     const skip = (page - 1) * limit;
     const sortOrder = query.sort === "asc" ? "asc" : "desc";
 

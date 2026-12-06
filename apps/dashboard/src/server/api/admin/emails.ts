@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
 import { EmailService } from "../../../services/emailService";
 import { UnauthorizedError, ForbiddenError, BadRequestError } from "@plinkk/shared";
@@ -237,7 +237,7 @@ export async function apiAdminEmailsRoutes(fastify: FastifyInstance) {
       // Tous les utilisateurs
       const users = await prisma.user.findMany({
         select: { email: true },
-        where: { email: { not: null } },
+        where: { email: { not: "" } },
       });
       recipients = users.map((u) => u.email!);
     } else if (body.recipientType === "staff") {
@@ -245,7 +245,7 @@ export async function apiAdminEmailsRoutes(fastify: FastifyInstance) {
       const users = await prisma.user.findMany({
         select: { email: true },
         where: {
-          email: { not: null },
+          email: { not: "" },
           role: { isStaff: true },
         },
       });
@@ -255,7 +255,7 @@ export async function apiAdminEmailsRoutes(fastify: FastifyInstance) {
       const users = await prisma.user.findMany({
         select: { email: true },
         where: {
-          email: { not: null },
+          email: { not: "" },
           role: { name: "ADMIN" },
         },
       });
@@ -265,7 +265,7 @@ export async function apiAdminEmailsRoutes(fastify: FastifyInstance) {
       const users = await prisma.user.findMany({
         select: { email: true },
         where: {
-          email: { not: null },
+          email: { not: "" },
           roleId: body.roleId,
         },
       });

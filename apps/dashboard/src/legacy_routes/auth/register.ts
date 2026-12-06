@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
 import { createPlinkkForUser } from "@plinkk/shared";
 import { profileData as profileConfig } from "@plinkk/shared";
@@ -31,7 +31,7 @@ export async function createDefaultPlinkk(
   opts?: { visibility?: "PUBLIC" | "PRIVATE"; isActive?: boolean }
 ) {
   try {
-    const createdPlinkk = await createPlinkkForUser(prisma, userId, {
+    const createdPlinkk = await createPlinkkForUser(prisma as unknown as Parameters<typeof createPlinkkForUser>[0], userId, {
       name: username,
       slugBase: username,
       visibility: opts?.visibility ?? "PUBLIC",

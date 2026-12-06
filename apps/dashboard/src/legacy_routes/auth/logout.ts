@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { deleteUserSession } from "../../services/sessionService";
 import { logUserAction } from "../../lib/userLogger";
 

@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { dashboardAdminReportsRoutes } from "./reports";
 import { dashboardAdminSessionsRoutes } from "./sessions";
 import { adminThemesRoutes } from "./themes";

@@ -1,9 +1,9 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
 import { ensurePermission } from "../../../lib/permissions";
 import { requireAuthRedirect } from "../../../middleware/auth";
 import { logAdminAction } from "../../../lib/adminLogger";
-import { bugReportClients, broadcastToBugReport, ThreadMessage } from "../../../services/bugReportSocketService";
+import { bugReportClients, broadcastToBugReport, type ThreadMessage } from "../../../services/bugReportSocketService";
 
 function extractUserThreadMessages(raw: string, createdAt: Date, reportId: string): ThreadMessage[] {
     const lines = String(raw || "").split("\n");

@@ -1,4 +1,4 @@
-import { FastifyRequest } from "fastify";
+import type { FastifyRequest } from "fastify";
 import { prisma } from "@plinkk/prisma";
 
 const SESSION_DURATION_MS = 24 * 60 * 60 * 1000;

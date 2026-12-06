@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 // use global fetch instead of undici
 import { prisma } from "@plinkk/prisma";
 import { slugify } from "@plinkk/shared";
@@ -148,7 +148,7 @@ export function googleAuthRoutes(fastify: FastifyInstance) {
 						},
 						include: { role: true },
 					});
-					await logUserAction(user.id, "REGISTER", null, { method: "GOOGLE" }, request.ip);
+					await logUserAction(user.id, "REGISTER", undefined, { method: "GOOGLE" }, request.ip);
 
 					try {
 						await prisma.cosmetic.create({ data: { userId: user.id } });
@@ -166,7 +166,7 @@ export function googleAuthRoutes(fastify: FastifyInstance) {
 
 			if (user) {
 				await createUserSession(user.id, request);
-				await logUserAction(user.id, "LOGIN", null, { method: "GOOGLE" }, request.ip);
+				await logUserAction(user.id, "LOGIN", undefined, { method: "GOOGLE" }, request.ip);
 			}
 
 			const onboardingCompleted = user

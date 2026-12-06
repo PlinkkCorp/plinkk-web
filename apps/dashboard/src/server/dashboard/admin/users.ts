@@ -1,6 +1,6 @@
-import { FastifyInstance, FastifyRequest } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import { Prisma, prisma } from "@plinkk/prisma";
-import { ensurePermission, SessionData } from "../../../lib/permissions";
+import { ensurePermission, type SessionData } from "../../../lib/permissions";
 import { logAdminAction, logDetailedAdminAction } from "../../../lib/adminLogger";
 import { requireAuth, requireAuthWithUser } from "../../../middleware/auth";
 
@@ -380,7 +380,7 @@ export function adminUsersRoutes(fastify: FastifyInstance) {
       orderBy: { createdAt: 'desc' }
     });
 
-    return reply.send({ active: !!ban, ban, until: (ban && ban.time > 0) ? new Date(ban.createdAt.getTime() + ban.time * 60000) : null });
+    return reply.send({ active: !!ban, ban, until: (ban && ban.time !== null && ban.time > 0) ? new Date(ban.createdAt.getTime() + ban.time * 60000) : null });
   });
 
   // Impersonate

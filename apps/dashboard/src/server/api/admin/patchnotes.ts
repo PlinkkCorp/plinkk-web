@@ -1,4 +1,4 @@
-import { FastifyInstance, FastifyRequest } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import { prisma } from "@plinkk/prisma";
 import { UnauthorizedError, ForbiddenError, BadRequestError, NotFoundError } from "@plinkk/shared";
 import { logAdminAction, logDetailedAdminAction } from "../../../lib/adminLogger";
@@ -34,7 +34,7 @@ const checkPermission = async (request: FastifyRequest, requiredPermission: stri
   });
 
   const hasPermission = user?.role?.permissions.some((rp) => rp.permissionKey === requiredPermission);
-  if (!hasPermission) {
+  if (!user || !hasPermission) {
     throw new ForbiddenError();
   }
 
@@ -85,7 +85,8 @@ export async function apiAdminPatchNotesRoutes(fastify: FastifyInstance) {
     await checkPermission(request, "CREATE_PATCHNOTES");
     try {
       const body = createPatchNoteSchema.parse(request.body);
-      const currentUser = (request).currentUser;
+      const currentUser = request.currentUser;
+      if (!currentUser) throw new UnauthorizedError();
 
       // Check if version already exists
       const existing = await prisma.patchNote.findUnique({ where: { version: body.version } });
@@ -115,7 +116,13 @@ export async function apiAdminPatchNotesRoutes(fastify: FastifyInstance) {
         });
 
         try {
-          await discordService.publishPatchNote(patchNote);
+          await discordService.publishPatchNote({
+            ...patchNote,
+            createdBy: {
+              name: patchNote.createdBy.name,
+              image: patchNote.createdBy.image ?? undefined,
+            },
+          });
         } catch (error) {
           console.error('[Discord] Erreur lors de la publication sur Discord:', error);
           // On ne bloque pas la création du patch note en cas d'erreur Discord
@@ -147,7 +154,7 @@ export async function apiAdminPatchNotesRoutes(fastify: FastifyInstance) {
     const hasPermission = user?.role?.permissions.some(
       (rp) => rp.permissionKey === "EDIT_PATCHNOTES" || rp.permissionKey === "PUBLISH_PATCHNOTES"
     );
-    if (!hasPermission) {
+    if (!user || !hasPermission) {
       throw new ForbiddenError();
     }
 
@@ -155,7 +162,8 @@ export async function apiAdminPatchNotesRoutes(fastify: FastifyInstance) {
     try {
       const { id } = request.params as { id: string };
       const body = updatePatchNoteSchema.parse(request.body);
-      const currentUser = (request).currentUser;
+      const currentUser = request.currentUser;
+      if (!currentUser) throw new UnauthorizedError();
 
       const patchNote = await prisma.patchNote.findUnique({ where: { id } });
       if (!patchNote) throw new NotFoundError("Patch note not found");
@@ -184,7 +192,13 @@ export async function apiAdminPatchNotesRoutes(fastify: FastifyInstance) {
         });
 
         try {
-          await discordService.publishPatchNote(updated);
+          await discordService.publishPatchNote({
+            ...updated,
+            createdBy: {
+              name: updated.createdBy.name,
+              image: updated.createdBy.image ?? undefined,
+            },
+          });
         } catch (error) {
           console.error('[Discord] Erreur lors de la publication sur Discord:', error);
           // On ne bloque pas la mise à jour du patch note en cas d'erreur Discord
@@ -204,7 +218,8 @@ export async function apiAdminPatchNotesRoutes(fastify: FastifyInstance) {
   fastify.delete("/:id", async (request, reply) => {
     await checkPermission(request, "DELETE_PATCHNOTES");
     const { id } = request.params as { id: string };
-    const currentUser = (request).currentUser;
+    const currentUser = request.currentUser;
+    if (!currentUser) throw new UnauthorizedError();
 
     const patchNote = await prisma.patchNote.findUnique({ where: { id } });
     if (!patchNote) throw new NotFoundError("Patch note not found");

@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { randomBytes } from "crypto";
 import z from "zod";
 import { prisma } from "@plinkk/prisma";
@@ -148,7 +148,7 @@ export function loginRoutes(fastify: FastifyInstance) {
       (request.query as { returnTo: string })?.returnTo;
 
     await createUserSession(user.id, request);
-    await logUserAction(user.id, "LOGIN", null, { method: "PASSWORD" }, request.ip);
+    await logUserAction(user.id, "LOGIN", undefined, { method: "PASSWORD" }, request.ip);
 
     return reply.redirect(returnTo || "/");
   });
@@ -187,6 +187,7 @@ export function loginRoutes(fastify: FastifyInstance) {
   fastify.post("/impersonate-link/:id", async (request, reply) => {
     const sessionData = request.session.get("data");
     const meId = (typeof sessionData === "object" ? sessionData?.id : sessionData) as string | undefined;
+    if (!meId) return reply.code(401).send({ error: "Unauthorized" });
     const me = await prisma.user.findUnique({
       where: { id: String(meId) },
       include: { role: true },

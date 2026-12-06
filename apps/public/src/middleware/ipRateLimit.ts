@@ -1,4 +1,4 @@
-import { FastifyRequest } from "fastify";
+import type { FastifyRequest } from "fastify";
 
 /**
  * Cache en mémoire pour limiter les écritures BDD par IP.

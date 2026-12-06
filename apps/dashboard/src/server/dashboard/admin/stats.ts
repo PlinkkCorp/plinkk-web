@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { Prisma, prisma } from "@plinkk/prisma";
 import { ensurePermission } from "../../../lib/permissions";
 import { verifyRoleIsStaff } from "@plinkk/shared";

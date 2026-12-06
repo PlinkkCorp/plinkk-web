@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
 import { recordPlinkkView } from "@plinkk/shared";
 import { shouldRecordProfileView, shouldRecordLinkClick } from "../middleware/ipRateLimit";

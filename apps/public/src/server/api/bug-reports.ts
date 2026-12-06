@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
 
 function extractUserThreadMessages(raw: string, createdAt: Date, reportId: string) {

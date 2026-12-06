@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 
 const RESERVED_ROOTS = new Set([
   "favicon.ico",

@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { plinkksCrudRoutes } from "./crud";
 import { plinkksConfigRoutes } from "./config";
 import { plinkksSettingsRoutes } from "./settings";

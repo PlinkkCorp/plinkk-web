@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
 import { recordRedirectClick } from "../services/redirectService";
 import { limitQrScans, limitRedirects, limitLinkClicks } from "../middleware/ipRateLimit";

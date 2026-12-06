@@ -25,10 +25,15 @@ export const POST: RequestHandler = async ({ params, request, getClientAddress }
         return json({ ok: true, tracked: false, reason: 'ip_cooldown' });
     }
 
+    const headers: Record<string, string> = {};
+    request.headers.forEach((value, key) => {
+        headers[key] = value;
+    });
+
     await recordPlinkkView(prisma, plinkkId, plinkk.userId, {
         ip: clientIp,
-        headers: Object.fromEntries(request.headers)
-    } as any);
+        headers,
+    } as Parameters<typeof recordPlinkkView>[3]);
 
     return json({ ok: true, tracked: true });
 };

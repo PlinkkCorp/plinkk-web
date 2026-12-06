@@ -4,14 +4,16 @@
  * POST /onboarding/draft   → auto-save du brouillon
  * POST /onboarding/complete → finalisation et création du Plinkk
  */
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { prisma } from "@plinkk/prisma";
 import { requireAuth, requireAuthWithUser } from "../middleware/auth";
 import { createPlinkkForUser, slugify, isReservedSlug } from "@plinkk/shared";
 import { logUserAction } from "../lib/userLogger";
 import { profileData as profileConfig } from "@plinkk/shared";
 
-interface OnboardingData {
+const sharedPrisma = prisma as unknown as Parameters<typeof createPlinkkForUser>[0];
+
+type OnboardingData = {
   step?: number;
   displayName?: string;
   slug?: string;
@@ -74,7 +76,7 @@ export function onboardingRoutes(fastify: FastifyInstance) {
         return reply.send({ available: false, reason: "too_long" });
       }
 
-      const reserved = await isReservedSlug(prisma, normalized);
+      const reserved = await isReservedSlug(sharedPrisma, normalized);
       if (reserved) return reply.send({ available: false, reason: "reserved" });
 
       const conflict = await prisma.plinkk.findFirst({
@@ -118,7 +120,7 @@ export function onboardingRoutes(fastify: FastifyInstance) {
         return reply.code(400).send({ error: "slug_invalid" });
       }
 
-      const reserved = await isReservedSlug(prisma, normalized);
+      const reserved = await isReservedSlug(sharedPrisma, normalized);
       if (reserved) {
         return reply.code(400).send({ error: "slug_reserved" });
       }
@@ -209,7 +211,7 @@ export function onboardingRoutes(fastify: FastifyInstance) {
         });
       } else {
         // Pas encore de plinkk (flux OTP/Magic Link) → on en crée un
-        plinkk = await createPlinkkForUser(prisma, userId, {
+        plinkk = await createPlinkkForUser(sharedPrisma, userId, {
           name: displayName,
           slugBase: normalized,
           visibility: canPublishNow ? "PUBLIC" : "PRIVATE",
@@ -319,7 +321,7 @@ export function onboardingRoutes(fastify: FastifyInstance) {
         });
       } catch { }
 
-      await logUserAction(userId, "ONBOARDING_COMPLETE", null, { slug: plinkk.slug }, request.ip);
+      await logUserAction(userId, "ONBOARDING_COMPLETE", undefined, { slug: plinkk.slug }, request.ip);
 
       return reply.send({
         ok: true,

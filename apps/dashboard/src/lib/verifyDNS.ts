@@ -5,7 +5,7 @@ import { prisma } from "@plinkk/prisma";
 
 export async function verifyDomain(plinkkId: string) {
   const plinkk = await prisma.plinkk.findUnique({ where: { id: plinkkId }, include: { host: true } });
-  if (!plinkk.host) throw new Error("No domain set");
+  if (!plinkk?.host) throw new Error("No domain set");
 
   try {
     const records = await dns.resolveTxt(`_plinkk-verification.${plinkk.host.id}`);

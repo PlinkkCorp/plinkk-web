@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import z from "zod";
 import { prisma } from "@plinkk/prisma";
 import { generateToken } from "../../lib/token";
@@ -47,7 +47,7 @@ export function forgotPasswordRoutes(fastify: FastifyInstance) {
                 });
             });
 
-            await logUserAction(user.id, "PASSWORD_RESET_REQUESTED", null, { email }, request.ip);
+            await logUserAction(user.id, "PASSWORD_RESET_REQUESTED", undefined, { email }, request.ip);
         }
 
         // Always show success to prevent email enumeration
@@ -90,7 +90,7 @@ export function forgotPasswordRoutes(fastify: FastifyInstance) {
             prisma.magicLink.delete({ where: { token } }),
         ]);
 
-        await logUserAction(magic.userId, "PASSWORD_RESET_SUCCESS", null, {}, request.ip);
+        await logUserAction(magic.userId, "PASSWORD_RESET_SUCCESS", undefined, {}, request.ip);
 
         return reply.redirect("/login?message=Votre mot de passe a été réinitialisé.");
     });

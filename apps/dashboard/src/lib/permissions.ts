@@ -1,5 +1,5 @@
 import { prisma } from "@plinkk/prisma";
-import { FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { UnauthorizedError, ForbiddenError } from "@plinkk/shared";
 
 declare module "fastify" {

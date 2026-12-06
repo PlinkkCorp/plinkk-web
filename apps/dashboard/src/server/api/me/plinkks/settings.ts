@@ -1,5 +1,5 @@
-import { FastifyInstance } from "fastify";
-import { Label, Link, NeonColor, PlinkkStatusbar, SocialIcon, prisma } from "@plinkk/prisma";
+import type { FastifyInstance } from "fastify";
+import { type Label, type Link, type NeonColor, type PlinkkStatusbar, type SocialIcon, prisma, Prisma } from "@plinkk/prisma";
 import { pickDefined } from "@plinkk/shared";
 import { logUserAction } from "../../../../lib/userLogger";
 import { calculateArrayDiff, calculateObjectDiff } from "../../../../lib/diffUtils";
@@ -221,8 +221,8 @@ export function plinkksSettingsRoutes(fastify: FastifyInstance) {
           type: l.type || "LINK",
           index: typeof l.index === 'number' ? l.index : 0,
           clickLimit: l.clickLimit ?? null,
-          embedData: l.embedData ?? null,
-          formData: l.formData ?? null,
+          embedData: l.embedData === null || l.embedData === undefined ? Prisma.JsonNull : (l.embedData as Prisma.InputJsonValue),
+          formData: l.formData === null || l.formData === undefined ? Prisma.JsonNull : (l.formData as Prisma.InputJsonValue),
         };
 
         if (l.id && existingIds.has(l.id)) {

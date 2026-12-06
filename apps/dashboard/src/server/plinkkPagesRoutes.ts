@@ -10,6 +10,8 @@ import {
 } from "@plinkk/shared";
 import { logUserAction } from "../lib/userLogger";
 
+const sharedPrisma = prisma as unknown as Parameters<typeof createPlinkkForUser>[0];
+
 // const prisma = new PrismaClient();
 
 export function plinkkPagesRoutes(fastify: FastifyInstance) {
@@ -44,7 +46,7 @@ export function plinkkPagesRoutes(fastify: FastifyInstance) {
         : "PUBLIC";
     const isActive = !!body.isActive;
     const forcePrivate = !!(me.hasPassword && !me.emailVerified);
-    const created = await createPlinkkForUser(prisma, me.id, {
+    const created = await createPlinkkForUser(sharedPrisma, me.id, {
       name: title || "Page",
       slugBase,
       visibility: forcePrivate ? "PRIVATE" : visibility,
@@ -104,11 +106,11 @@ export function plinkkPagesRoutes(fastify: FastifyInstance) {
     if (typeof body.slug === "string" && body.slug.trim()) {
       const s = slugify(body.slug);
       if (s !== page.slug) {
-        if (await isReservedSlug(prisma, s))
+        if (await isReservedSlug(sharedPrisma, s))
           return reply
             .code(400)
             .send({ error: "reserved_slug", message: "Slug réservé" });
-        data.slug = await suggestUniqueSlug(prisma, userId, s);
+        data.slug = await suggestUniqueSlug(sharedPrisma, userId, s);
       }
     }
     if (typeof body.visibility === "string")
@@ -140,7 +142,7 @@ export function plinkkPagesRoutes(fastify: FastifyInstance) {
           data: { isDefault: true, index: 0 },
         }),
       ]);
-      await reindexNonDefault(prisma, userId);
+      await reindexNonDefault(sharedPrisma, userId);
       await logUserAction(userId, "SET_DEFAULT_PLINKK", userId, { plinkkId: id, name: page.name }, request.ip);
     }
     if (Object.keys(data).length) {
@@ -180,7 +182,7 @@ export function plinkkPagesRoutes(fastify: FastifyInstance) {
         });
         await logUserAction(userId, "DEACTIVATE_PLINKK", userId, { plinkkId: id, name: page.name, mode: "soft" }, request.ip);
       }
-      await reindexNonDefault(prisma, userId);
+      await reindexNonDefault(sharedPrisma, userId);
       return reply.redirect("/plinkks");
     }
   );
@@ -215,7 +217,7 @@ export function plinkkPagesRoutes(fastify: FastifyInstance) {
           data: { isDefault: true, index: 0 },
         }),
       ]);
-      await reindexNonDefault(prisma, userId);
+      await reindexNonDefault(sharedPrisma, userId);
       await logUserAction(userId, "SET_DEFAULT_PLINKK", userId, { plinkkId: id, name: page.name }, request.ip);
       return reply.redirect("/plinkks");
     }

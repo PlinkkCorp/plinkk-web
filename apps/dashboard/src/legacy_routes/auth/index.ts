@@ -1,4 +1,4 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { loginRoutes } from "./login";
 import { registerRoutes } from "./register";
 import { totpRoutes } from "./totp";

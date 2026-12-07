@@ -1,6 +1,7 @@
 <script lang="ts">
 	import EmailVerificationBanner from '$lib/components/EmailVerificationBanner.svelte';
 	import OnboardingModal from '$lib/components/OnboardingModal.svelte';
+	import { Button } from '@kotbo/ui';
 
 	export let data;
 
@@ -51,13 +52,13 @@
 				</svg>
 				Voir ma page
 			</a>
-			<button on:click={() => navigator.clipboard.writeText(`${frontendUrl}/p/${plinkk?.slug || user?.id}`)} class="px-4 py-2.5 bg-[#111113] hover:bg-[#27272A] text-[#FFFFFF] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] dark:text-[#09090B] text-sm font-semibold rounded-md transition-colors flex items-center gap-2">
+			<Button variant="primary" size="md" onclick={() => navigator.clipboard.writeText(`${frontendUrl}/p/${plinkk?.slug || user?.id}`)}>
 				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 					<rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
 					<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
 				</svg>
 				Copier le lien
-			</button>
+			</Button>
 		</div>
 	</div>
 

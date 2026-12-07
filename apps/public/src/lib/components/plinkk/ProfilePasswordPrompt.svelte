@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { Button } from "@kotbo/ui";
+
   let {
     username,
     identifier,
@@ -37,7 +39,7 @@
       {#if errorMessage}
         <p class="form-error" role="alert">{errorMessage}</p>
       {/if}
-      <button type="submit">Déverrouiller la page</button>
+      <Button type="submit" fullWidth>Déverrouiller la page</Button>
     </form>
   </section>
 </main>
@@ -99,18 +101,6 @@
     border-radius: 0.65rem;
     background: #080a12;
     color: inherit;
-  }
-
-  button {
-    min-height: 2.8rem;
-    margin-top: 0.4rem;
-    border: 0;
-    border-radius: 0.65rem;
-    background: #8b5cf6;
-    color: white;
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
   }
 
   .form-error {

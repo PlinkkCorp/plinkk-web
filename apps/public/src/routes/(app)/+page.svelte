@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { Button } from '@kotbo/ui';
 	import { env } from '$env/dynamic/public';
 	import Head from '$lib/components/Head.svelte';
 	import type { PageData } from './$types.js';
@@ -118,12 +119,9 @@
 								placeholder="vous@exemple.com"
 								class="flex-1 min-w-0 rounded-md bg-transparent px-3.5 py-2.5 text-sm text-[#111113] dark:text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none"
 							/>
-							<button
-								type="submit"
-								class="shrink-0 rounded-md bg-[#111113] dark:bg-[#FAFAFA] px-5 py-2.5 text-sm font-semibold text-[#FFFFFF] dark:text-[#09090B] transition-colors hover:bg-[#27272A] dark:hover:bg-[#E4E4E7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6] cursor-pointer"
-							>
+							<Button type="submit" class="shrink-0">
 								Créer mon Plinkk
-							</button>
+							</Button>
 						</div>
 					</form>
 

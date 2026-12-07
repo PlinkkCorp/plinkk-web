@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from "svelte";
+	import { Button } from "@kotbo/ui";
 	import { env } from "$env/dynamic/public";
 	import Avatar from '@plinkk/shared/svelte/Avatar.svelte';
 
@@ -112,12 +113,14 @@
 
 			<div class="flex items-center gap-2">
 				<!-- Theme Toggle (Desktop & Mobile) -->
-				<button
+				<Button
 					type="button"
+					variant="secondary"
+					size="sm"
 					onclick={toggleTheme}
 					aria-label={isDark ? "Passer en mode clair" : "Passer en mode sombre"}
 					title={isDark ? "Mode clair" : "Mode sombre"}
-					class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#E2E2E6] dark:border-[#27272D] bg-[#FFFFFF] dark:bg-[#16161A] text-[#52525B] dark:text-[#A1A1AA] transition-colors hover:bg-[#F7F7F8] dark:hover:bg-[#202026] hover:text-[#111113] dark:hover:text-[#FAFAFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6] cursor-pointer"
+					class="!h-9 !w-9 !p-0"
 				>
 					{#if isDark}
 						<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -129,7 +132,7 @@
 							<path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
 						</svg>
 					{/if}
-				</button>
+				</Button>
 
 				<div class="hidden items-center gap-2 lg:flex">
 					{#if isLogged}
@@ -169,9 +172,11 @@
 					{/if}
 				</div>
 
-				<button
+				<Button
 					type="button"
-					class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#E2E2E6] dark:border-[#27272D] bg-[#FFFFFF] dark:bg-[#16161A] text-[#111113] dark:text-[#FAFAFA] transition-colors hover:bg-[#F7F7F8] dark:hover:bg-[#202026] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] lg:hidden cursor-pointer"
+					variant="secondary"
+					size="sm"
+					class="!h-9 !w-9 !p-0 lg:hidden"
 					aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
 					aria-expanded={menuOpen}
 					aria-controls="mobile-navigation"
@@ -184,7 +189,7 @@
 							<path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
 						{/if}
 					</svg>
-				</button>
+				</Button>
 			</div>
 		</div>
 	</div>

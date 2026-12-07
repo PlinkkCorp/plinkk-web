@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
+	import { Modal, Button } from '@kotbo/ui';
 
 	export let user: any;
 	export let plinkkUrl: string = '';
@@ -53,14 +54,9 @@
 	}
 </script>
 
-{#if showModal}
-	<div class="fixed inset-0 z-[100] overflow-y-auto">
-		<button type="button" aria-label="Fermer" class="fixed inset-0 bg-[#111113]/40 dark:bg-black/70 backdrop-blur-sm cursor-default" onclick={close}></button>
-		<div class="relative min-h-dvh flex items-center justify-center p-4">
-			<div class="w-full max-w-md">
-				<div class="bg-[#FFFFFF] dark:bg-[#16161A] rounded-lg border border-[#E4E4E7] dark:border-[#27272D] shadow-2xl shadow-black/15 dark:shadow-black/60 overflow-hidden animate-onboard-fade-up">
-					<!-- Step dots -->
-					<div class="flex items-center justify-center gap-2 pt-7 pb-1">
+<Modal bind:open={showModal} onClose={close} ariaLabel="Bienvenue sur Plinkk" size="md" showCloseButton={false} flush>
+	<!-- Step dots -->
+	<div class="flex items-center justify-center gap-2 pt-7 pb-1">
 						{#each Array(TOTAL_STEPS) as _, i}
 							<div class="onboard-dot h-1.5 rounded-full transition-all duration-300 {i <= step ? 'bg-[#2563EB] dark:bg-[#3B82F6]' : 'bg-[#E4E4E7] dark:bg-[#27272D]'} {i === step ? 'w-5' : 'w-2'}"></div>
 						{/each}
@@ -123,32 +119,28 @@
 							</a>
 						</div>
 						<div class="flex flex-wrap items-center justify-between gap-3">
-							<button onclick={close} class="text-sm text-[#71717A] hover:text-[#111113] dark:hover:text-[#FAFAFA] font-medium transition-colors">
+							<Button variant="ghost" size="sm" onclick={close}>
 								{step === TOTAL_STEPS - 1 ? 'Fermer' : 'Passer'}
-							</button>
+							</Button>
 							<div class="flex items-center gap-2">
 								{#if step > 0}
-									<button onclick={prevStep} class="px-4 py-2 rounded-md bg-[#FFFFFF] dark:bg-[#16161A] hover:bg-[#F7F7F8] dark:hover:bg-[#202026] text-sm font-medium text-[#111113] dark:text-[#FAFAFA] transition-colors border border-[#D4D4D8] dark:border-[#3F3F46]">
+									<Button variant="secondary" size="sm" onclick={prevStep}>
 										← Retour
-									</button>
+									</Button>
 								{/if}
 								{#if step < TOTAL_STEPS - 1}
-									<button onclick={nextStep} class="px-5 py-2 rounded-md bg-[#111113] hover:bg-[#27272A] text-sm font-semibold text-[#FFFFFF] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] dark:text-[#09090B] transition-colors">
+									<Button variant="primary" size="sm" onclick={nextStep}>
 										Suivant →
-									</button>
+									</Button>
 								{:else}
-									<a href="/edit" onclick={close} class="px-5 py-2 rounded-md bg-[#111113] hover:bg-[#27272A] text-sm font-semibold text-[#FFFFFF] dark:bg-[#FAFAFA] dark:hover:bg-[#E4E4E7] dark:text-[#09090B] transition-colors inline-flex items-center gap-1.5">
+									<Button variant="primary" size="sm" href="/edit" onclick={close}>
 										Personnaliser →
-									</a>
+									</Button>
 								{/if}
 							</div>
 						</div>
 					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-{/if}
+</Modal>
 
 <style>
 	@media (prefers-reduced-motion: no-preference) {

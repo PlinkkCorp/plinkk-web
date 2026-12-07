@@ -205,13 +205,14 @@
 									<code class="px-2 py-1 bg-violet-500/10 text-violet-400 rounded-lg text-xs font-mono max-w-full truncate">
 										/r/{r.slug}
 									</code>
-									<button
+									<Button
 										type="button"
+										variant="ghost"
+										size="sm"
 										onclick={() => copyLink(r.slug)}
-										class="text-xs text-slate-400 hover:text-white"
 									>
 										Copier
-									</button>
+									</Button>
 								</div>
 								{#if r.title}
 									<p class="text-sm text-white font-medium mt-1 truncate">{r.title}</p>
@@ -242,16 +243,17 @@
 								<a href="/redirects/{r.id}/stats" class="text-xs text-slate-300 hover:text-white px-2 py-1 rounded bg-slate-800">
 									Stats
 								</a>
-								<button type="button" onclick={() => openEdit(r)} class="text-xs text-violet-400 hover:text-violet-300 px-2 py-1 rounded bg-slate-800">
+								<Button type="button" variant="secondary" size="sm" onclick={() => openEdit(r)}>
 									Éditer
-								</button>
-								<button
+								</Button>
+								<Button
 									type="button"
+									variant="danger"
+									size="sm"
 									onclick={() => (deleteTarget = { id: r.id, slug: r.slug })}
-									class="text-xs text-rose-400 hover:text-rose-300 px-2 py-1 rounded bg-slate-800"
 								>
 									Suppr
-								</button>
+								</Button>
 							</div>
 						</div>
 					</div>

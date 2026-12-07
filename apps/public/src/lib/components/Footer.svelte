@@ -4,8 +4,8 @@
 
 <footer class="border-t border-white/5 bg-[#0B1020]/30 pt-16 pb-8">
 	<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-		<div class="grid grid-cols-2 gap-12 md:grid-cols-5 lg:gap-8">
-			<div class="col-span-2 md:col-span-1">
+		<div class="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10 md:grid-cols-5 lg:gap-8">
+			<div class="col-span-1 sm:col-span-2 md:col-span-1">
 				<a href="/" class="flex items-center gap-2.5">
 					<img src="https://cdn.plinkk.fr/plinkk-image/logo.svg" alt="Plinkk" class="h-7 w-7" />
 					<span class="text-lg font-bold text-white">Plinkk</span>

@@ -42,8 +42,8 @@
 	</div>
 
 	<div class="space-y-6">
-		<div class="flex items-center justify-between p-4 rounded-xl bg-slate-950 border border-slate-800">
-			<div>
+		<div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-slate-950 border border-slate-800">
+			<div class="min-w-0">
 				<span class="block text-sm font-medium text-slate-200">Afficher le status</span>
 				<span class="block text-xs text-slate-500">Rend le message visible sur ton profil.</span>
 			</div>
@@ -88,8 +88,8 @@
 		</div>
 
 		<div class="mt-8 pt-6 border-t border-slate-800">
-			<div class="flex items-center justify-between mb-4">
-				<div>
+			<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+				<div class="min-w-0">
 					<h4 class="font-medium text-white">Labels</h4>
 					<p class="text-xs text-slate-400">Badges affichés sous votre profil.</p>
 				</div>
@@ -104,7 +104,7 @@
 						<div class="flex-1 min-w-0">
 							<div class="text-sm font-medium text-slate-200 truncate">{label.text}</div>
 						</div>
-						<div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+						<div class="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
 							<button 
 								onclick={() => handleEditLabel(label)}
 								class="p-1.5 text-slate-500 hover:text-white transition-colors"

@@ -11,7 +11,7 @@
 	<title>Partenaires — Plinkk</title>
 </svelte:head>
 
-<div class="space-y-8">
+<div class="space-y-8 min-w-0">
 	<PageHeader
 		title="Partenaires"
 		subtitle="Découvrez nos partenaires et complétez des quêtes pour gagner des Gems."
@@ -29,7 +29,7 @@
 		{:else}
 			{#each data.partners as partner (partner.id)}
 				<div
-					class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden hover:border-slate-700 transition-all duration-300 flex flex-col group shadow-xl"
+					class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden hover:border-slate-700 transition-all duration-300 flex flex-col group shadow-xl min-w-0"
 				>
 					<!-- Banner & Logo -->
 					<div class="h-32 bg-slate-800 relative">
@@ -72,7 +72,7 @@
 					</div>
 
 					<!-- Content -->
-					<div class="p-6 pt-10 flex-1 flex flex-col">
+					<div class="p-6 pt-10 flex-1 flex flex-col min-w-0">
 						<div class="flex items-start justify-between gap-2 mb-3">
 							<h3 class="text-xl font-bold text-white tracking-tight group-hover:text-violet-400 transition-colors truncate">
 								{partner.name}

@@ -15,6 +15,7 @@
 
   let { plinkk, user, themes, pages, userLimits, categories } = data;
   let activeTab = "links";
+  let showMobilePreview = false;
   let isSaving = false;
   let saveError = false;
   let lastSavedAt = new Date();
@@ -200,15 +201,16 @@
   });
 </script>
 
-<div class="flex flex-col h-full text-slate-200 overflow-hidden">
+<div class="flex flex-col min-h-full text-slate-200 overflow-x-clip min-w-0">
   <!-- HEADER -->
   <header
-    class="h-16 shrink-0 border-b border-white/5 backdrop-blur-md flex items-center justify-between px-6 z-20"
+    class="min-h-16 shrink-0 border-b border-white/5 backdrop-blur-md flex flex-wrap items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2.5 sm:py-0 z-20"
   >
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
       <a
         href="/"
-        class="p-2 rounded-lg hover:bg-white/5 transition-colors text-slate-400 hover:text-white"
+        class="p-2 rounded-lg hover:bg-white/5 transition-colors text-slate-400 hover:text-white shrink-0"
+        aria-label="Retour au dashboard"
       >
         <svg
           class="w-5 h-5"
@@ -218,19 +220,19 @@
           stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7" /></svg
         >
       </a>
-      <div class="h-6 w-px bg-white/10"></div>
-      <div class="flex flex-col">
-        <h1 class="text-sm font-semibold text-white truncate max-w-50">
+      <div class="h-6 w-px bg-white/10 shrink-0"></div>
+      <div class="flex flex-col min-w-0 flex-1">
+        <h1 class="text-sm font-semibold text-white truncate">
           {plinkk.slug || "Éditeur"}
         </h1>
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 min-w-0">
           <div
-            class="size-1.5 rounded-full {isSaving
+            class="size-1.5 rounded-full shrink-0 {isSaving
               ? 'bg-amber-500 animate-pulse'
               : 'bg-emerald-500'}"
           ></div>
           <span
-            class="text-[10px] text-slate-500 font-medium uppercase tracking-wider"
+            class="text-[10px] text-slate-500 font-medium uppercase tracking-wider truncate"
           >
             {isSaving
               ? "Enregistrement..."
@@ -259,12 +261,21 @@
       </div> -->
     </div>
 
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0 flex-wrap">
+      <Button
+        variant="secondary"
+        size="sm"
+        class="xl:hidden"
+        onclick={() => (showMobilePreview = !showMobilePreview)}
+      >
+        {showMobilePreview ? "Éditeur" : "Aperçu"}
+      </Button>
       <Button
         href="{data.frontendUrl}/p/{plinkk.slug || plinkk.id}"
         target="_blank"
         variant="secondary"
         size="sm"
+        class="hidden sm:inline-flex"
       >
         Voir la page
       </Button>
@@ -275,11 +286,11 @@
   </header>
 
   <main
-    class="col-span-12 lg:col-span-10 grid grid-cols-1 xl:grid-cols-12 gap-8"
+    class="grid grid-cols-1 xl:grid-cols-12 gap-6 lg:gap-8 p-4 sm:p-6 min-w-0"
   >
-    <section class="xl:col-span-7 space-y-6">
+    <section class="xl:col-span-7 space-y-6 min-w-0 {showMobilePreview ? 'hidden xl:block' : 'block'}">
       <nav
-        class="bg-slate-900 border border-slate-800 p-2 rounded-2xl overflow-x-auto scrollbar-hide"
+        class="bg-slate-900 border border-slate-800 p-2 rounded-2xl overflow-x-auto scrollbar-hide min-w-0 max-w-full"
       >
         <Tabs
           {tabs}
@@ -359,17 +370,17 @@
     </section>
 
     <aside
-      class="hidden xl:block xl:col-span-5 relative space-y-6 max-h-screen"
+      class="{showMobilePreview ? 'block' : 'hidden'} xl:block xl:col-span-5 relative space-y-6 min-w-0"
     >
-      <div class="sticky top-8">
+      <div class="xl:sticky xl:top-8">
         <div
           id="previewCard"
-          class="bg-slate-900 border border-slate-800 rounded-[2.5rem] p-4 shadow-2xl relative overflow-hidden"
+          class="bg-slate-900 border border-slate-800 rounded-[2rem] sm:rounded-[2.5rem] p-3 sm:p-4 shadow-2xl relative overflow-hidden"
         >
           <div
             class="absolute top-0 left-0 w-full h-full bg-slate-950 opacity-50 z-0 pointer-events-none"
           ></div>
-          <div class="flex justify-center gap-2 mb-2 z-10 relative">
+          <div class="flex flex-wrap justify-center gap-2 mb-2 z-10 relative">
             <Button id="btnPreview" variant="primary" size="sm">Aperçu</Button>
             <Button id="btnHistory" variant="secondary" size="sm">Historique</Button>
           </div>
@@ -379,7 +390,7 @@
           ></div>
           <div
             id="previewWrapper"
-            class="relative z-10 bg-black rounded-4xl overflow-hidden border-[6px] border-slate-800 shadow-inner aspect-9/19 max-h-[80vh] mx-auto"
+            class="relative z-10 bg-black rounded-4xl overflow-hidden border-[6px] border-slate-800 shadow-inner w-full max-w-[340px] sm:max-w-[360px] aspect-9/19 max-h-[75vh] xl:max-h-[80vh] mx-auto"
           >
             <iframe
               src="{data.frontendUrl}/p/{plinkk.slug || plinkk.id}?preview=1"
@@ -408,7 +419,7 @@
                   />
                   <a
                     id="previewOpen"
-                    href="https://plinkk.fr/p/marvideo"
+                    href="{data.frontendUrl}/p/{plinkk.slug || plinkk.id}"
                     target="_blank"
                     class="control-btn"
                     title="Ouvrir"

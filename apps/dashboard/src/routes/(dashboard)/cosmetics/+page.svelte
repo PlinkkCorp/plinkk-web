@@ -112,7 +112,7 @@
 	<title>Cosmétiques — Plinkk</title>
 </svelte:head>
 
-<div class="space-y-6 sm:space-y-8">
+<div class="space-y-6 sm:space-y-8 min-w-0">
 	<PageHeader
 		title="Apparence du Profil"
 		subtitle="Personnalisez les couleurs et effets de votre carte utilisateur."
@@ -129,7 +129,7 @@
 
 	<div class="grid grid-cols-1 xl:grid-cols-12 gap-6 sm:gap-8">
 		<!-- Preview Column -->
-		<div class="xl:col-span-5 xl:order-2">
+		<div class="xl:col-span-5 xl:order-2 min-w-0">
 			<div class="xl:sticky xl:top-20 space-y-6">
 				<SectionCard title="Aperçu en direct">
 
@@ -237,7 +237,7 @@
 		</div>
 
 		<!-- Controls Column -->
-		<div class="xl:col-span-7 xl:order-1 space-y-6">
+		<div class="xl:col-span-7 xl:order-1 space-y-6 min-w-0">
 			<Tabs
 				tabs={[
 					{ id: 'theme', label: 'Thème & Couleurs' },

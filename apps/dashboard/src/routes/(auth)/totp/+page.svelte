@@ -41,8 +41,8 @@
   <div class="orb w-125 h-125 bg-indigo-600/20 top-1/4 right-0 animate-float-delayed"></div>
 </div>
 
-<main class="relative min-h-screen bg-slate-950 text-white flex items-center justify-center p-4 sm:p-6">
-  <div class="w-full max-w-md">
+<main class="relative min-h-screen bg-slate-950 text-white flex items-center justify-center p-4 sm:p-6 overflow-x-clip">
+  <div class="w-full max-w-md min-w-0">
     <div class="text-center mb-8">
       <div class="inline-flex items-center gap-3">
         <div class="relative">
@@ -63,7 +63,7 @@
       </p>
     </div>
 
-    <div class="bg-slate-900/80 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl p-6 sm:p-8">
+    <div class="bg-slate-900/80 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl p-5 sm:p-8">
       <form
         method="POST"
         class="space-y-5"
@@ -78,7 +78,7 @@
         <input type="hidden" name="returnTo" value={data.returnTo} />
 
         <div class="space-y-2">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-1">
             <label for="totp" class="block text-sm font-medium text-slate-300">
               Code d'authentification
             </label>
@@ -100,7 +100,7 @@
             placeholder="000000"
             class="w-full bg-slate-800/60 border {form?.error
               ? 'border-rose-500 ring-2 ring-rose-500/20'
-              : 'border-white/10 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10'} outline-none px-4 py-4 rounded-xl text-white text-center text-2xl font-mono tracking-[0.4em] placeholder-slate-600 transition-all"
+              : 'border-white/10 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10'} outline-none px-4 py-3.5 sm:py-4 rounded-xl text-white text-center text-xl sm:text-2xl font-mono tracking-[0.25em] sm:tracking-[0.4em] placeholder-slate-600 transition-all"
           />
         </div>
 
@@ -108,7 +108,7 @@
           <Callout variant="danger">{form.error}</Callout>
         {/if}
 
-        <div class="flex gap-3 pt-1">
+        <div class="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 pt-1">
           <Button href="/login" variant="secondary" class="flex-1">
             Annuler
           </Button>

@@ -86,7 +86,7 @@
 	<title>Signalements — Admin Plinkk</title>
 </svelte:head>
 
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
 	<PageHeader
 		title="Signalements"
 		subtitle="Modérez les pages et utilisateurs signalés par la communauté."

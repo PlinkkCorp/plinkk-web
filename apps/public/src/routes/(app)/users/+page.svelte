@@ -54,15 +54,15 @@
 
 <Head title="Utilisateurs" description="Tous les profils hébergés sur Plinkk." />
 
-<main class="max-w-[1600px] mx-auto p-6 pt-24 space-y-8">
+<main class="max-w-[1600px] mx-auto px-4 sm:px-6 pb-12 pt-20 sm:pt-24 space-y-6 sm:space-y-8">
 	<div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-		<div class="space-y-1">
+		<div class="space-y-1 min-w-0">
 			<h1 class="text-2xl font-bold tracking-tight text-white">Tous les profils hébergés</h1>
 			<p class="text-sm text-slate-400">Découvrez les comptes publics Plinkk.</p>
 		</div>
 
-		<div class="w-full md:w-auto flex flex-col sm:flex-row gap-3">
-			<div class="flex-1 min-w-75">
+		<div class="w-full md:w-auto flex flex-col sm:flex-row gap-3 min-w-0">
+			<div class="flex-1 min-w-0 sm:min-w-64">
 				<FormInput
 					bind:value={searchQuery}
 					type="text"
@@ -71,7 +71,7 @@
 					className="w-full"
 				/>
 			</div>
-			<div class="flex gap-3">
+			<div class="flex flex-wrap sm:flex-nowrap gap-3">
 				<FormSelect bind:value={sortBy} ariaLabel="Trier par" className="w-full">
 					<option value="name-asc">Nom (A→Z)</option>
 					<option value="name-desc">Nom (Z→A)</option>
@@ -109,22 +109,22 @@
 				{@const cosmetics = user.cosmetics || {}}
 				{@const data_cosm = cosmetics.data || {}}
 				{@const isBanned = user.email && data.bannedEmails[user.email]}
-				<li class="group relative flex flex-col h-full rounded-3xl overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] bg-slate-950 border border-slate-800/50 hover:border-violet-500/50">
+				<li class="min-w-0 group relative flex flex-col h-full rounded-3xl overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] bg-slate-950 border border-slate-800/50 hover:border-violet-500/50">
 					<div class="absolute inset-x-0 top-0 h-32 bg-cover bg-center opacity-50" style={getBannerStyle(cosmetics, data_cosm)}></div>
-					<div class="relative z-10 p-5 flex flex-col h-full">
+					<div class="relative z-10 p-5 flex flex-col h-full min-w-0">
 						<div class="flex justify-between items-start mb-2">
-							<div class="relative h-16 w-16 rounded-2xl overflow-hidden ring-2 ring-white/10" style={getFrameStyle(cosmetics.frame)}>
+							<div class="relative h-16 w-16 shrink-0 rounded-2xl overflow-hidden ring-2 ring-white/10" style={getFrameStyle(cosmetics.frame)}>
 								<Avatar user={{ ...user, userName: plinkk.name, id: plinkk.slug, profileImage: plinkk.settings?.profileImage }} />
 							</div>
 							{#if isBanned}
 								<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-rose-500/15 border border-rose-500/30 text-rose-400">Banni</span>
 							{/if}
 						</div>
-						<div class="mt-auto pt-2">
+						<div class="mt-auto pt-2 min-w-0">
 							<h3 class="text-lg font-bold text-white truncate">{plinkk.name}</h3>
-							<div class="flex items-center justify-between text-xs text-slate-500">
-								<span>@{user.userName || plinkk.slug}</span>
-								<span>/{plinkk.slug}</span>
+							<div class="flex items-center justify-between gap-2 text-xs text-slate-500">
+								<span class="truncate">@{user.userName || plinkk.slug}</span>
+								<span class="shrink-0">/{plinkk.slug}</span>
 							</div>
 						</div>
 						<div class="mt-4 flex items-center gap-2">

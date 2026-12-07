@@ -142,7 +142,7 @@
 	<title>Rôles & Permissions — Admin Plinkk</title>
 </svelte:head>
 
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
 	<PageHeader title="Rôles & Permissions" subtitle="Configurez les limites et droits d'accès.">
 		{#snippet actions()}
 			<Button variant="primary" size="sm" icon="plus" onclick={() => (createOpen = true)}>
@@ -151,8 +151,8 @@
 		{/snippet}
 	</PageHeader>
 
-	<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-		<div class="lg:col-span-4 h-fit">
+	<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 min-w-0">
+		<div class="lg:col-span-4 h-fit min-w-0">
 			<SectionCard title="Rôles ({data.roles.length})">
 				<div class="space-y-2">
 					{#each data.roles as r (r.id)}
@@ -179,11 +179,11 @@
 			</SectionCard>
 		</div>
 
-		<div class="lg:col-span-8">
+		<div class="lg:col-span-8 min-w-0">
 			{#if selectedRole}
 				<SectionCard title={selectedRole.name} description="{rolePerms.size} permission(s) active(s)">
 					{#snippet actions()}
-						<div class="flex items-center gap-2">
+						<div class="flex flex-wrap items-center gap-2">
 							<Button
 								variant="danger"
 								size="sm"
@@ -198,7 +198,7 @@
 					{/snippet}
 
 					<div class="space-y-6">
-						<div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+						<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
 							<div>
 								<label for="r-prio" class="block text-xs text-slate-400 mb-1">Priorité</label>
 								<FormInput id="r-prio" type="number" bind:value={priority} />
@@ -233,7 +233,7 @@
 									<h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">{category}</h3>
 									<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
 										{#each perms as p (p.key)}
-											<label class="flex items-start gap-2.5 p-2 rounded-xl hover:bg-slate-900 cursor-pointer">
+											<label class="flex items-start gap-2.5 p-2 rounded-xl hover:bg-slate-900 cursor-pointer min-w-0">
 												<ToggleSwitch
 													checked={rolePerms.has(p.key)}
 													onToggle={() => togglePerm(p.key)}
@@ -241,7 +241,7 @@
 													ariaLabel={p.key}
 												/>
 												<div class="min-w-0">
-													<p class="text-xs font-mono text-white">{p.key}</p>
+													<p class="text-xs font-mono text-white break-words">{p.key}</p>
 													{#if p.description}
 														<p class="text-[11px] text-slate-400">{p.description}</p>
 													{/if}

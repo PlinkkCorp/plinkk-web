@@ -169,7 +169,7 @@
 	<title>Inbox — Plinkk</title>
 </svelte:head>
 
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
 	<PageHeader
 		title="Inbox"
 		subtitle="Messages de l'équipe, patch notes et retours sur vos signalements."
@@ -257,7 +257,7 @@
 							</div>
 						</div>
 
-						<div class="flex sm:flex-col items-center sm:items-end gap-2 shrink-0">
+						<div class="flex flex-wrap sm:flex-col items-center sm:items-end gap-2 shrink-0">
 							<Button
 								variant="secondary"
 								size="sm"

@@ -131,7 +131,7 @@
 					{#if isStaff}
 						<a href="{dashboardUrl}/admin" class="rounded-lg px-3 py-2.5 text-sm font-medium text-rose-300 hover:bg-white/5" onclick={() => (menuOpen = false)}>Administration</a>
 					{/if}
-					<div class="mt-2 border-t border-white/10 px-3 pt-3 text-sm text-slate-400">
+					<div class="mt-2 truncate border-t border-white/10 px-3 pt-3 text-sm text-slate-400">
 						{user?.userName || user?.id}
 					</div>
 				{:else}

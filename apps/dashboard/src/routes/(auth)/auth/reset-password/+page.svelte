@@ -29,8 +29,8 @@
   <div class="orb w-125 h-125 bg-teal-600/20 top-1/4 right-0 animate-float-delayed"></div>
 </div>
 
-<main class="relative min-h-screen bg-slate-950 text-white flex items-center justify-center p-4 sm:p-6">
-  <div class="w-full max-w-md">
+<main class="relative min-h-screen bg-slate-950 text-white flex items-center justify-center p-4 sm:p-6 overflow-x-clip">
+  <div class="w-full max-w-md min-w-0">
     <div class="text-center mb-8">
       <div class="inline-flex items-center gap-3">
         <div class="relative">
@@ -49,7 +49,7 @@
       <p class="mt-2 text-slate-400 text-sm">Choisissez un mot de passe robuste.</p>
     </div>
 
-    <div class="bg-slate-900/80 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl p-6 sm:p-8">
+    <div class="bg-slate-900/80 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl p-5 sm:p-8">
       <form
         method="POST"
         class="space-y-5"

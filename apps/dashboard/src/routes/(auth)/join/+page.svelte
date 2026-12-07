@@ -99,8 +99,8 @@
   <div class="blob-delayed absolute -bottom-32 -right-32 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl"></div>
 </div>
 
-<main class="relative min-h-screen bg-slate-950 flex flex-col items-center justify-center px-4 py-10 sm:py-12">
-  <div class="relative w-full max-w-sm fade-up">
+<main class="relative min-h-screen bg-slate-950 flex flex-col items-center justify-center px-4 py-10 sm:py-12 overflow-x-clip">
+  <div class="relative w-full max-w-sm min-w-0 fade-up">
     <div class="flex flex-col items-center mb-8">
       <a href="https://plinkk.fr" class="flex flex-col items-center group">
         <img
@@ -113,7 +113,7 @@
       <p class="text-slate-400 text-sm mt-1">Ton lien unique, partout.</p>
     </div>
 
-    <div class="bg-slate-900/90 backdrop-blur border border-slate-800 rounded-2xl p-6 shadow-xl">
+    <div class="bg-slate-900/90 backdrop-blur border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
       <h1 class="text-lg font-semibold text-white mb-1">Crée ton compte</h1>
       <p class="text-slate-400 text-sm mb-6">Entre ton email, on s'occupe du reste.</p>
 
@@ -166,7 +166,7 @@
       </div>
 
       {#if data.googleClientId}
-        <div bind:this={googleBtnContainer} class="mb-4 w-full min-h-[44px] flex justify-center"></div>
+        <div bind:this={googleBtnContainer} class="mb-4 w-full min-h-[44px] flex justify-center overflow-hidden"></div>
       {/if}
 
       <Button href="/login" variant="secondary" fullWidth>

@@ -54,9 +54,9 @@
 </script>
 
 {#if showModal}
-	<div class="fixed inset-0 z-[100]">
-		<div class="absolute inset-0 bg-black/75" onclick={close}></div>
-		<div class="relative min-h-screen flex items-center justify-center p-4">
+	<div class="fixed inset-0 z-[100] overflow-y-auto">
+		<button type="button" aria-label="Fermer" class="fixed inset-0 bg-black/75 cursor-default" onclick={close}></button>
+		<div class="relative min-h-dvh flex items-center justify-center p-4">
 			<div class="w-full max-w-md">
 				<div class="bg-slate-900 rounded-2xl border border-white/10 shadow-2xl overflow-hidden animate-onboard-fade-up">
 					<!-- Step dots -->
@@ -68,7 +68,7 @@
 
 					<!-- Step 1 : Bienvenue -->
 					{#if step === 0}
-						<div class="onboard-step px-8 py-8 text-center">
+						<div class="onboard-step px-5 sm:px-8 py-6 sm:py-8 text-center">
 							<div class="w-18 h-18 rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-500 flex items-center justify-center mx-auto mb-5 shadow-lg shadow-violet-500/30" style="width:72px;height:72px;">
 								<svg class="w-9 h-9 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
 									<path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z"/>
@@ -91,7 +91,7 @@
 
 					<!-- Step 2 : Partage -->
 					{#if step === 1}
-						<div class="onboard-step px-8 py-8 text-center">
+						<div class="onboard-step px-5 sm:px-8 py-6 sm:py-8 text-center">
 							<div class="w-18 h-18 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center mx-auto mb-5 shadow-lg shadow-emerald-500/30" style="width:72px;height:72px;">
 								<svg class="w-9 h-9 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
 									<path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/>
@@ -110,7 +110,7 @@
 					{/if}
 
 					<!-- Navigation -->
-					<div class="px-8 pb-7">
+					<div class="px-5 sm:px-8 pb-6 sm:pb-7">
 						<div class="flex items-center justify-center mb-5">
 							<a href="/premium" onclick={close} class="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-violet-400 transition-colors group">
 								<svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -122,7 +122,7 @@
 								</svg>
 							</a>
 						</div>
-						<div class="flex items-center justify-between">
+						<div class="flex flex-wrap items-center justify-between gap-3">
 							<button onclick={close} class="text-sm text-slate-500 hover:text-slate-300 font-medium transition-colors">
 								{step === TOTAL_STEPS - 1 ? 'Fermer' : 'Passer'}
 							</button>

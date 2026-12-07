@@ -537,10 +537,10 @@
   <div class="blob-delayed absolute -bottom-60 -right-60 w-150 h-150 bg-indigo-700/10 rounded-full blur-3xl"></div>
 </div>
 
-<div class="relative min-h-screen bg-slate-950 text-white flex flex-col lg:flex-row">
+<div class="relative min-h-screen bg-slate-950 text-white flex flex-col lg:flex-row overflow-x-clip">
   <!-- Left: Form -->
-  <div class="flex-1 flex flex-col items-center justify-center px-4 py-8 sm:py-12 lg:py-16">
-    <div class="w-full max-w-md">
+  <div class="flex-1 min-w-0 w-full flex flex-col items-center justify-center px-4 py-8 sm:py-12 lg:py-16">
+    <div class="w-full max-w-md min-w-0">
       <!-- Header -->
       <div class="flex items-center gap-2.5 mb-7">
         <img
@@ -582,7 +582,7 @@
       </div>
 
       <!-- Card -->
-      <div class="bg-slate-900/80 backdrop-blur border border-slate-800 rounded-2xl shadow-2xl p-6">
+      <div class="bg-slate-900/80 backdrop-blur border border-slate-800 rounded-2xl shadow-2xl p-5 sm:p-6">
         {#if currentStep === 1}
           <div class="space-y-4">
             <div class="mb-4">
@@ -660,7 +660,7 @@
 
             <div id="field-category">
               <p class="block text-sm font-medium text-slate-300 mb-2">Catégorie</p>
-              <div class="grid grid-cols-3 gap-2">
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {#each CATEGORIES as cat}
                   <button
                     type="button"
@@ -717,7 +717,7 @@
                   {/if}
                 </div>
                 <div class="flex-1 min-w-0 flex flex-col gap-2">
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     <Button
                       type="button"
                       variant="secondary"
@@ -774,7 +774,7 @@
 
             <div id="field-color">
               <p class="block text-sm font-medium text-slate-300 mb-2">Thème Plinkk</p>
-              <div class="grid grid-cols-5 gap-1.5">
+              <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
                 {#each PLINKK_THEMES as t, i}
                   <button
                     type="button"
@@ -869,7 +869,7 @@
                       : 'border-slate-700 hover:border-violet-500'}"
                   >
                     <img src={icon.url} alt={icon.name} class="w-5 h-5 library-link-icon" />
-                    <span class="text-[10px] text-slate-400">{icon.name}</span>
+                    <span class="text-[10px] text-slate-400 truncate w-full text-center">{icon.name}</span>
                   </button>
                 {/each}
               </div>
@@ -1022,7 +1022,7 @@
     style="top: {tourRect.top}px; left: {tourRect.left}px; width: {tourRect.width}px; height: {tourRect.height}px;"
   ></div>
   <div
-    class="fixed z-50 w-72 bg-linear-to-br from-slate-800 to-slate-900 border border-violet-500/40 rounded-2xl p-4 shadow-2xl"
+    class="fixed z-50 w-72 max-w-[calc(100vw-24px)] bg-linear-to-br from-slate-800 to-slate-900 border border-violet-500/40 rounded-2xl p-4 shadow-2xl"
     style="top: {tourCardPos.top}px; left: {tourCardPos.left}px;"
   >
     <div class="flex items-start justify-between gap-2 mb-2">

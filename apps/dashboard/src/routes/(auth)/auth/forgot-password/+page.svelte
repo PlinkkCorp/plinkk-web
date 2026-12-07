@@ -32,8 +32,8 @@
   <div class="orb w-125 h-125 bg-indigo-600/20 top-1/4 right-0 animate-float-delayed"></div>
 </div>
 
-<main class="relative min-h-screen bg-slate-950 text-white flex items-center justify-center p-4 sm:p-6">
-  <div class="w-full max-w-md">
+<main class="relative min-h-screen bg-slate-950 text-white flex items-center justify-center p-4 sm:p-6 overflow-x-clip">
+  <div class="w-full max-w-md min-w-0">
     <a
       href="/login"
       class="inline-flex items-center gap-2 text-slate-400 hover:text-white text-sm font-medium mb-6 transition-colors group"
@@ -69,7 +69,7 @@
       </p>
     </div>
 
-    <div class="bg-slate-900/80 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl p-6 sm:p-8">
+    <div class="bg-slate-900/80 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl p-5 sm:p-8">
       {#if isSuccess}
         <div class="text-center space-y-4">
           <div class="w-16 h-16 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto text-emerald-400">

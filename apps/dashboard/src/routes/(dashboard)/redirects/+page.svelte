@@ -141,7 +141,7 @@
 	<title>Mes Redirections — Plinkk</title>
 </svelte:head>
 
-<div class="space-y-8">
+<div class="space-y-8 min-w-0">
 	<PageHeader
 		title="Mes Redirections"
 		subtitle="Créez des liens courts personnalisés vers vos ressources."
@@ -192,8 +192,8 @@
 					<div class="p-4 space-y-3">
 						<div class="flex items-start justify-between gap-2">
 							<div class="min-w-0">
-								<div class="flex items-center gap-2">
-									<code class="px-2 py-1 bg-violet-500/10 text-violet-400 rounded-lg text-xs font-mono">
+								<div class="flex flex-wrap items-center gap-2">
+									<code class="px-2 py-1 bg-violet-500/10 text-violet-400 rounded-lg text-xs font-mono max-w-full truncate">
 										/r/{r.slug}
 									</code>
 									<button
@@ -212,7 +212,7 @@
 							<span class="text-sm font-bold text-white shrink-0">{r.clicks} clics</span>
 						</div>
 
-						<div class="flex items-center justify-between gap-2 pt-1">
+						<div class="flex flex-wrap items-center justify-between gap-2 pt-1">
 							{#if expired}
 								<span class="px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-400 text-xs border border-rose-500/20">
 									Expiré
@@ -229,7 +229,7 @@
 								</div>
 							{/if}
 
-							<div class="flex items-center gap-2">
+							<div class="flex flex-wrap items-center gap-2">
 								<a href="/redirects/{r.id}/stats" class="text-xs text-slate-300 hover:text-white px-2 py-1 rounded bg-slate-800">
 									Stats
 								</a>
@@ -441,7 +441,7 @@
 			</label>
 		</div>
 
-		<div class="flex justify-end gap-3 pt-2">
+		<div class="flex flex-wrap justify-end gap-3 pt-2">
 			<Button variant="ghost" onclick={() => (formModalOpen = false)}>
 				Annuler
 			</Button>

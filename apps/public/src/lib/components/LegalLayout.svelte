@@ -19,25 +19,25 @@
 		</div>
 	</div>
 
-	<div class="mx-auto max-w-4xl px-6 py-24 sm:py-32">
-		<div class="text-center mb-16 animate-in fade-in slide-in-from-bottom-4">
-			<h1 class="text-4xl font-bold tracking-tight text-white sm:text-5xl">{title}</h1>
-			<div class="mt-4 flex items-center justify-center gap-2 text-slate-400">
+	<div class="mx-auto max-w-4xl px-4 sm:px-6 py-16 sm:py-24 md:py-32">
+		<div class="text-center mb-10 sm:mb-16 animate-in fade-in slide-in-from-bottom-4">
+			<h1 class="text-3xl font-bold tracking-tight text-white sm:text-5xl">{title}</h1>
+			<div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm sm:text-base text-slate-400">
 				<span>Dernière mise à jour : <span class="text-slate-200 font-medium">{lastUpdated}</span></span>
 			</div>
 		</div>
 
-		<div class="bg-slate-900/40 backdrop-blur-md rounded-3xl border border-white/5 p-8 sm:p-12 shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-500">
+		<div class="bg-slate-900/40 backdrop-blur-md rounded-2xl sm:rounded-3xl border border-white/5 p-5 sm:p-8 md:p-12 shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-500">
 			<!-- Navigation -->
-			<nav class="flex flex-wrap gap-2 mb-12 border-b border-white/5 pb-8">
-				<a href="/terms" class="px-4 py-2 rounded-lg text-sm font-medium transition-colors {activePage === 'terms' ? 'text-white bg-white/10' : 'text-slate-400 hover:text-white hover:bg-white/5'}">Conditions d'utilisation</a>
-				<a href="/cgv" class="px-4 py-2 rounded-lg text-sm font-medium transition-colors {activePage === 'cgv' ? 'text-white bg-white/10' : 'text-slate-400 hover:text-white hover:bg-white/5'}">Conditions de vente</a>
-				<a href="/privacy" class="px-4 py-2 rounded-lg text-sm font-medium transition-colors {activePage === 'privacy' ? 'text-white bg-white/10' : 'text-slate-400 hover:text-white hover:bg-white/5'}">Confidentialité</a>
-				<a href="/cookies" class="px-4 py-2 rounded-lg text-sm font-medium transition-colors {activePage === 'cookies' ? 'text-white bg-white/10' : 'text-slate-400 hover:text-white hover:bg-white/5'}">Cookies</a>
-				<a href="/legal" class="px-4 py-2 rounded-lg text-sm font-medium transition-colors {activePage === 'legal' ? 'text-white bg-white/10' : 'text-slate-400 hover:text-white hover:bg-white/5'}">Mentions légales</a>
+			<nav class="flex flex-wrap gap-2 mb-8 sm:mb-12 border-b border-white/5 pb-6 sm:pb-8">
+				<a href="/terms" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors {activePage === 'terms' ? 'text-white bg-white/10' : 'text-slate-400 hover:text-white hover:bg-white/5'}">Conditions d'utilisation</a>
+				<a href="/cgv" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors {activePage === 'cgv' ? 'text-white bg-white/10' : 'text-slate-400 hover:text-white hover:bg-white/5'}">Conditions de vente</a>
+				<a href="/privacy" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors {activePage === 'privacy' ? 'text-white bg-white/10' : 'text-slate-400 hover:text-white hover:bg-white/5'}">Confidentialité</a>
+				<a href="/cookies" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors {activePage === 'cookies' ? 'text-white bg-white/10' : 'text-slate-400 hover:text-white hover:bg-white/5'}">Cookies</a>
+				<a href="/legal" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors {activePage === 'legal' ? 'text-white bg-white/10' : 'text-slate-400 hover:text-white hover:bg-white/5'}">Mentions légales</a>
 			</nav>
 
-			<div class="prose prose-invert prose-lg max-w-none prose-headings:text-white prose-a:text-violet-400 prose-a:no-underline hover:prose-a:text-violet-300 prose-strong:text-white prose-li:text-slate-300">
+			<div class="prose prose-invert prose-base sm:prose-lg max-w-none break-words prose-headings:text-white prose-a:text-violet-400 prose-a:no-underline hover:prose-a:text-violet-300 prose-strong:text-white prose-li:text-slate-300">
 				<slot />
 			</div>
 		</div>

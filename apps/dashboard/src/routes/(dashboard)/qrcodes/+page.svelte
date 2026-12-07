@@ -58,7 +58,7 @@
 	<title>Codes QR — Plinkk</title>
 </svelte:head>
 
-<div class="space-y-8">
+<div class="space-y-8 min-w-0">
 	<PageHeader
 		title="Codes QR"
 		subtitle="Créez et personnalisez vos codes QR pour promouvoir votre page Plinkk."
@@ -109,7 +109,7 @@
 
 	<!-- QR Codes List -->
 	<div class="space-y-4">
-		<div class="flex items-center justify-between gap-2">
+		<div class="flex flex-wrap items-center justify-between gap-2">
 			<h2 class="text-lg font-bold text-white">Tous les codes QR</h2>
 			{#if data.totalQrCodes >= data.maxQrCodes * 0.8}
 				<a href="/premium" class="text-xs text-violet-400 hover:text-violet-300">
@@ -127,7 +127,7 @@
 		{:else}
 			<div class="grid gap-4">
 				{#each data.qrCodes as qr (qr.id)}
-					<div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-violet-500/30 transition-all group">
+					<div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-violet-500/30 transition-all group min-w-0">
 						<div class="flex flex-col md:flex-row gap-5 items-start md:items-center">
 							<div class="shrink-0 bg-slate-800 rounded-xl p-3 flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28">
 								<img

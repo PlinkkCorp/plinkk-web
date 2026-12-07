@@ -7,9 +7,9 @@
 	export let data: LayoutData;
 </script>
 
-<div class="min-h-screen bg-linear-to-br from-[#0B1020] via-slate-950 to-[#0b1324] text-slate-100 flex flex-col">
+<div class="min-h-screen overflow-x-clip bg-linear-to-br from-[#0B1020] via-slate-950 to-[#0b1324] text-slate-100 flex flex-col">
 	<Header user={data.user} />
-	<main class="grow">
+	<main class="grow min-w-0">
 		<slot />
 	</main>
 	<Footer />

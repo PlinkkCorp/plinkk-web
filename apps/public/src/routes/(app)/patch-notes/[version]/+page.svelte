@@ -29,17 +29,17 @@
 		</div>
 	</div>
 
-	<div class="mx-auto max-w-4xl px-6 py-24 sm:py-32">
-		<a href="/patch-notes" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition-colors mb-8">
+	<div class="mx-auto max-w-4xl px-4 sm:px-6 py-16 sm:py-24 md:py-32">
+		<a href="/patch-notes" class="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition-colors mb-6 sm:mb-8">
 			<span>←</span> Retour aux patch notes
 		</a>
 
-		<div class="bg-slate-900/40 backdrop-blur-md rounded-3xl border border-white/5 p-8 sm:p-12 shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-500">
-			<div class="mb-8 pb-8 border-b border-white/5">
-				<div class="flex items-center gap-3 mb-6">
+		<div class="bg-slate-900/40 backdrop-blur-md rounded-2xl sm:rounded-3xl border border-white/5 p-5 sm:p-8 md:p-12 shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-500">
+			<div class="mb-6 sm:mb-8 pb-6 sm:pb-8 border-b border-white/5">
+				<div class="flex items-center gap-3 mb-4 sm:mb-6">
 					<span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">v{patchNote.version}</span>
 				</div>
-				<h1 class="break-words text-4xl font-bold tracking-tight text-white mb-6">{patchNote.title}</h1>
+				<h1 class="break-words text-2xl sm:text-4xl font-bold tracking-tight text-white mb-4 sm:mb-6">{patchNote.title}</h1>
 
 				<div class="flex flex-col gap-4 text-sm text-slate-400 sm:flex-row sm:items-center sm:gap-6">
 					<div class="flex min-w-0 items-center gap-2">

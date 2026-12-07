@@ -33,9 +33,9 @@
 		</div>
 	</div>
 
-	<div class="mx-auto max-w-4xl px-6 py-24 sm:py-32">
-		<div class="text-center mb-16 animate-in fade-in slide-in-from-bottom-4">
-			<h1 class="text-4xl font-bold tracking-tight text-white sm:text-5xl">
+	<div class="mx-auto max-w-4xl px-4 sm:px-6 py-16 sm:py-24 md:py-32">
+		<div class="text-center mb-12 sm:mb-16 animate-in fade-in slide-in-from-bottom-4">
+			<h1 class="text-3xl font-bold tracking-tight text-white sm:text-5xl">
 				Patch Notes Plinkk
 			</h1>
 			<p class="mt-4 text-slate-400">Découvrez toutes les mises à jour et améliorations</p>

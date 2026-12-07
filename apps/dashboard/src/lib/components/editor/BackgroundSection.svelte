@@ -112,12 +112,12 @@
 	<div class="space-y-6">
 		<div>
 			<label class="block text-sm font-medium text-slate-300 mb-3">Type d'arrière-plan</label>
-			<div class="grid grid-cols-5 p-1 bg-slate-950 rounded-xl mb-6 border border-slate-800">
+			<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-1 p-1 bg-slate-950 rounded-xl mb-6 border border-slate-800">
 				{#each ['color', 'gradient', 'image', 'video', 'canvas'] as type}
 					<button 
 						type="button" 
 						onclick={() => setBgType(type)}
-						class="py-2 text-xs font-medium rounded-lg transition-all {bgType === type ? 'bg-white shadow text-slate-900' : 'text-slate-400 hover:text-white hover:bg-slate-800'}"
+						class="px-2 py-2 text-xs font-medium rounded-lg transition-all flex items-center justify-center flex-wrap gap-1 {bgType === type ? 'bg-white shadow text-slate-900' : 'text-slate-400 hover:text-white hover:bg-slate-800'}"
 					>
 						{#if type === 'color'}Couleur
 						{:else if type === 'gradient'}Dégradé
@@ -146,7 +146,7 @@
 			{#if bgType === 'gradient'}
 				<div class="bg-options space-y-6">
 					<div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-4">
-						<div class="flex items-center justify-between mb-2">
+						<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
 							<span class="block text-sm font-medium text-slate-300">Couleurs du dégradé</span>
 							<Button variant="ghost" size="sm" icon="plus" onclick={addGradientColor}>
 								Ajouter
@@ -155,14 +155,14 @@
 
 						<div class="space-y-3">
 							{#each gradientColors as colorObj, i}
-								<div class="flex items-center gap-3 p-2 bg-slate-900 rounded-lg border border-slate-800">
+								<div class="flex items-center gap-2 sm:gap-3 p-2 bg-slate-900 rounded-lg border border-slate-800 min-w-0">
 									<input 
 										type="color"
 										value={colorObj.color}
 										oninput={(e) => updateGradientColor(i, e.currentTarget.value)}
-										class="h-8 w-12 rounded bg-transparent cursor-pointer border-none"
+										class="h-8 w-10 sm:w-12 shrink-0 rounded bg-transparent cursor-pointer border-none"
 									>
-									<div class="flex-1 space-y-1">
+									<div class="flex-1 min-w-0 space-y-1">
 										<label for="stop-range-{i}" class="flex justify-between text-[10px] text-slate-500 font-mono">
 											<span>Position</span>
 											<span>{colorObj.stop}%</span>
@@ -180,7 +180,7 @@
 										type="button"
 										onclick={() => removeGradientColor(i)}
 										disabled={gradientColors.length <= 1}
-										class="text-slate-500 hover:text-red-400 transition-colors p-1 disabled:opacity-30 ripple"
+										class="text-slate-500 hover:text-red-400 transition-colors p-1 disabled:opacity-30 ripple shrink-0"
 									>
 										<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 											<path d="M18 6L6 18M6 6l12 12"></path>
@@ -192,7 +192,7 @@
 
 						<div class="pt-4 border-t border-slate-800">
 							<label id="dial-label" class="block text-sm font-medium text-slate-400 mb-4">Angle du dégradé</label>
-							<div class="flex items-center gap-6">
+							<div class="flex flex-wrap items-center gap-4 sm:gap-6">
 								<div 
 									bind:this={dialEl}
 									onmousedown={handleDialMouseDown}
@@ -250,14 +250,14 @@
 										onclick={() => { selectedCanvasIndex = i; handleUpdate('selectedCanvasIndex', i); }}
 										class="group relative flex items-center gap-3 p-3 rounded-xl border {i === selectedCanvasIndex ? 'border-violet-500 bg-violet-900/10' : 'border-slate-800 bg-slate-950'} hover:border-slate-700 transition-all text-left"
 									>
-										<div class="size-10 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-500 group-hover:text-violet-400 transition-colors">
+										<div class="size-10 shrink-0 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-500 group-hover:text-violet-400 transition-colors">
 											<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 												<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
 											</svg>
 										</div>
-										<div>
-											<div class="text-sm font-medium {i === selectedCanvasIndex ? 'text-violet-400' : 'text-slate-200'}">{c.animationName}</div>
-											{#if c.author}<div class="text-[10px] text-slate-500">par {c.author}</div>{/if}
+										<div class="min-w-0 flex-1">
+											<div class="text-sm font-medium truncate {i === selectedCanvasIndex ? 'text-violet-400' : 'text-slate-200'}">{c.animationName}</div>
+											{#if c.author}<div class="text-[10px] text-slate-500 truncate">par {c.author}</div>{/if}
 										</div>
 										{#if i === selectedCanvasIndex}
 											<div class="ml-auto">

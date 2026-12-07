@@ -13,6 +13,12 @@
 	$: hasActivePremium = !!(user && user.isPremium && (!premiumUntil || premiumUntil.getTime() > Date.now()));
 	$: isPremiumUser = !!(user && (isStaff || user.isPartner || hasActivePremium));
 
+	$: isActive = (path: string) => {
+		const currentPath = $page.url.pathname;
+		if (path === '/') return currentPath === '/';
+		return currentPath.startsWith(path);
+	};
+
 	function toggleProfileMenu() {
 		profileMenuOpen = !profileMenuOpen;
 	}
@@ -28,10 +34,10 @@
 </script>
 
 <header class="sticky top-0 z-50 border-b border-white/5 bg-[#0B1020]/80 backdrop-blur-md transition-all duration-300">
-	<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+	<div class="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
 		<div class="flex h-16 items-center justify-between gap-4">
-			<div class="flex items-center gap-8">
-				<a href="/" class="flex items-center gap-2.5 transition-opacity hover:opacity-80">
+			<div class="flex items-center gap-4 lg:gap-8 min-w-0">
+				<a href="/" class="flex items-center gap-2.5 shrink-0 transition-opacity hover:opacity-80">
 					<img src="https://cdn.plinkk.fr/plinkk-image/logo.svg" alt="Plinkk" class="h-8 w-8" />
 					<span class="text-lg font-bold tracking-tight text-white">Plinkk</span>
 				</a>
@@ -72,7 +78,7 @@
 						</button>
 
 						{#if profileMenuOpen}
-							<div class="absolute right-0 top-full mt-2 w-64 origin-top-right rounded-xl border border-white/10 bg-[#161b2e] p-1 shadow-2xl animate-popup-in">
+							<div class="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] origin-top-right rounded-xl border border-white/10 bg-[#161b2e] p-1 shadow-2xl animate-popup-in">
 								<div class="px-3 py-3 flex items-center gap-3">
 									<div class="relative h-9 w-9 shrink-0">
 										<Avatar {user} />
@@ -117,9 +123,19 @@
 					</div>
 				</div>
 
-				<button onclick={toggleMobileMenu} class="md:hidden inline-flex items-center justify-center rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white focus:outline-none">
+				<button
+					type="button"
+					onclick={toggleMobileMenu}
+					aria-label={mobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+					aria-expanded={mobileMenuOpen}
+					class="lg:hidden inline-flex items-center justify-center rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white focus:outline-none"
+				>
 					<svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+						{#if mobileMenuOpen}
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+						{:else}
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+						{/if}
 					</svg>
 				</button>
 			</div>
@@ -127,26 +143,48 @@
 	</div>
 
 	{#if mobileMenuOpen}
-		<div class="border-t border-white/5 bg-[#0B1020]/95 backdrop-blur-xl md:hidden">
-			<div class="space-y-1 px-4 py-4">
-				<a href="/" onclick={closeMenus} class="block rounded-lg px-3 py-2 text-base font-medium text-slate-300 hover:bg-white/5 hover:text-white">Dashboard</a>
-				<a href="/edit" onclick={closeMenus} class="block rounded-lg px-3 py-2 text-base font-medium text-slate-300 hover:bg-white/5 hover:text-white">Éditeur</a>
-				<a href="/stats" onclick={closeMenus} class="block rounded-lg px-3 py-2 text-base font-medium text-slate-300 hover:bg-white/5 hover:text-white">Stats</a>
+		<div class="border-t border-white/5 bg-[#0B1020]/95 backdrop-blur-xl lg:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto">
+			<div class="space-y-4 px-4 py-4">
+				<div class="space-y-1">
+					<p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Général</p>
+					<a href="/" onclick={closeMenus} class="block rounded-lg px-3 py-2 text-sm font-medium transition-colors {isActive('/') ? 'bg-violet-500/10 text-violet-400' : 'text-slate-300 hover:bg-white/5 hover:text-white'}">Accueil</a>
+					<a href="/stats" onclick={closeMenus} class="block rounded-lg px-3 py-2 text-sm font-medium transition-colors {isActive('/stats') ? 'bg-violet-500/10 text-violet-400' : 'text-slate-300 hover:bg-white/5 hover:text-white'}">Statistiques</a>
+					<a href="/partners" onclick={closeMenus} class="block rounded-lg px-3 py-2 text-sm font-medium transition-colors {isActive('/partners') ? 'bg-violet-500/10 text-violet-400' : 'text-slate-300 hover:bg-white/5 hover:text-white'}">Partenaires</a>
+				</div>
+				<div class="space-y-1">
+					<p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Personnalisation</p>
+					<a href="/edit" onclick={closeMenus} class="block rounded-lg px-3 py-2 text-sm font-medium transition-colors {isActive('/edit') ? 'bg-violet-500/10 text-violet-400' : 'text-slate-300 hover:bg-white/5 hover:text-white'}">Éditeur</a>
+					<a href="/cosmetics" onclick={closeMenus} class="block rounded-lg px-3 py-2 text-sm font-medium transition-colors {isActive('/cosmetics') ? 'bg-violet-500/10 text-violet-400' : 'text-slate-300 hover:bg-white/5 hover:text-white'}">Cosmétiques</a>
+					<a href="/themes" onclick={closeMenus} class="block rounded-lg px-3 py-2 text-sm font-medium transition-colors {isActive('/themes') ? 'bg-violet-500/10 text-violet-400' : 'text-slate-300 hover:bg-white/5 hover:text-white'}">Thèmes</a>
+					<a href="/plinkks" onclick={closeMenus} class="block rounded-lg px-3 py-2 text-sm font-medium transition-colors {isActive('/plinkks') ? 'bg-violet-500/10 text-violet-400' : 'text-slate-300 hover:bg-white/5 hover:text-white'}">Mes Plinkks</a>
+				</div>
+				{#if !isPremiumUser || isStaff}
+					<div class="flex flex-wrap gap-2 px-3 pt-1">
+						{#if !isPremiumUser}
+							<a href="/premium" onclick={closeMenus} class="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold text-white bg-gradient-to-r from-violet-600 to-fuchsia-600 shadow-lg shadow-violet-900/30">
+								Passer Premium
+							</a>
+						{/if}
+						{#if isStaff}
+							<a href="/admin" onclick={closeMenus} class="inline-flex items-center justify-center rounded-full bg-rose-500/10 px-4 py-1.5 text-sm font-medium text-rose-400 ring-1 ring-inset ring-rose-500/20">Admin</a>
+						{/if}
+					</div>
+				{/if}
 			</div>
 			<div class="border-t border-white/5 px-4 py-4">
-				<div class="flex items-center gap-3 mb-4">
+				<div class="flex items-center gap-3 mb-4 min-w-0">
 					<div class="relative h-11 w-11 shrink-0">
 						<Avatar {user} />
 					</div>
-					<div>
-						<div class="text-base font-medium text-white">{user?.userName}</div>
-						<div class="text-sm text-slate-500">{user?.email}</div>
+					<div class="min-w-0 flex-1">
+						<div class="truncate text-base font-medium text-white">{user?.userName}</div>
+						<div class="truncate text-sm text-slate-500">{user?.email}</div>
 					</div>
 				</div>
 				<div class="space-y-1">
-					<a href="/account" onclick={closeMenus} class="block rounded-lg px-3 py-2 text-base font-medium text-slate-300 hover:bg-white/5 hover:text-white">Paramètres</a>
+					<a href="/account" onclick={closeMenus} class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white">Paramètres</a>
 					<form action="/logout" method="POST">
-						<button type="submit" class="w-full text-left block rounded-lg px-3 py-2 text-base font-medium text-rose-400 hover:bg-rose-500/10">Se déconnecter</button>
+						<button type="submit" class="w-full text-left block rounded-lg px-3 py-2 text-sm font-medium text-rose-400 hover:bg-rose-500/10">Se déconnecter</button>
 					</form>
 				</div>
 			</div>

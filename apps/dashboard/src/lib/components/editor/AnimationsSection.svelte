@@ -40,8 +40,8 @@
 	<div class="space-y-8">
 		<!-- PROFIL ANIMATION -->
 		<div class="p-4 rounded-xl bg-slate-900/50 border border-slate-800 space-y-6">
-			<div class="flex items-center justify-between">
-				<div>
+			<div class="flex items-center justify-between gap-4">
+				<div class="min-w-0">
 					<h4 class="text-sm font-medium text-white">Animation du Profil</h4>
 					<p class="text-xs text-slate-500">Effet d'apparition du bloc principal.</p>
 				</div>
@@ -65,8 +65,8 @@
 
 		<!-- BUTTONS ANIMATION -->
 		<div class="p-4 rounded-xl bg-slate-900/50 border border-slate-800 space-y-6">
-			<div class="flex items-center justify-between">
-				<div>
+			<div class="flex items-center justify-between gap-4">
+				<div class="min-w-0">
 					<h4 class="text-sm font-medium text-white">Animation des Boutons</h4>
 					<p class="text-xs text-slate-500">Effet cascade sur vos liens.</p>
 				</div>
@@ -104,8 +104,8 @@
 
 		<!-- BACKGROUND ANIMATION (CSS) -->
 		<div class="p-4 rounded-xl bg-slate-900/50 border border-slate-800 space-y-6">
-			<div class="flex items-center justify-between">
-				<div>
+			<div class="flex items-center justify-between gap-4">
+				<div class="min-w-0">
 					<h4 class="text-sm font-medium text-white">Animation du Fond</h4>
 					<p class="text-xs text-slate-500">Mouvement du fond d'écran (CSS).</p>
 				</div>

@@ -7,6 +7,6 @@
 	let { children }: { children?: Snippet } = $props();
 </script>
 
-<div class="content px-3 pb-20">
+<div class="content w-full overflow-x-clip px-3 pb-20">
 	{@render children?.()}
 </div>

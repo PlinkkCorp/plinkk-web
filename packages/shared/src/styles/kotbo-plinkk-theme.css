@@ -93,5 +93,19 @@
     --on-error-color: #ffffff;
     --error-container-color: rgba(244, 63, 94, 0.16);
     --on-error-container-color: #fecdd3;
+    --glass-quiet-edge: rgba(255, 255, 255, 0.08);
+    --glass-quiet-outer: rgba(0, 0, 0, 0.45);
+    --glass-quiet-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 8px 24px -8px rgba(0, 0, 0, 0.45);
+    --series-1: #8b5cf6;
+    --series-2: #06b6d4;
+    --series-3: #10b981;
+    --series-4: #f59e0b;
+    --series-5: #ec4899;
+    --series-6: #6366f1;
+    --series-7: #14b8a6;
+    --series-8: #f43f5e;
+    --series-neutral: #64748b;
   }
 }

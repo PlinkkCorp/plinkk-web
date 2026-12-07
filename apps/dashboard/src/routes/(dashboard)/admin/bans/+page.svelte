@@ -194,7 +194,7 @@
 	<title>Bannissements — Admin Plinkk</title>
 </svelte:head>
 
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
 	<PageHeader
 		title="Bannissements"
 		subtitle="Gérez les emails et slugs bannis de la plateforme."
@@ -211,15 +211,17 @@
 
 	<AdminFilterBar bind:search searchPlaceholder="Rechercher un email, slug ou raison...">
 		{#snippet filters()}
-			<Tabs
-				tabs={[
-					{ id: 'emails', label: 'Emails', badge: emailBans.length },
-					{ id: 'slugs', label: 'Slugs', badge: slugBans.length }
-				]}
-				active={tab}
-				onchange={(id) => (tab = id as 'emails' | 'slugs')}
-				label="Type de bannissement"
-			/>
+			<div class="max-w-full overflow-x-auto no-scrollbar">
+				<Tabs
+					tabs={[
+						{ id: 'emails', label: 'Emails', badge: emailBans.length },
+						{ id: 'slugs', label: 'Slugs', badge: slugBans.length }
+					]}
+					active={tab}
+					onchange={(id) => (tab = id as 'emails' | 'slugs')}
+					label="Type de bannissement"
+				/>
+			</div>
 		{/snippet}
 	</AdminFilterBar>
 

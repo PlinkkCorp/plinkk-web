@@ -279,15 +279,15 @@
 		<div class="space-y-6">
 			<SectionCard>
 				<div class="flex flex-wrap items-end gap-4">
-					<div>
+					<div class="w-full sm:w-auto">
 						<label for="tr-from" class="block text-xs text-slate-400 mb-1">Du</label>
 						<FormInput id="tr-from" type="date" bind:value={trendsFrom} />
 					</div>
-					<div>
+					<div class="w-full sm:w-auto">
 						<label for="tr-to" class="block text-xs text-slate-400 mb-1">Au</label>
 						<FormInput id="tr-to" type="date" bind:value={trendsTo} />
 					</div>
-					<div>
+					<div class="w-full sm:w-auto">
 						<label for="tr-gran" class="block text-xs text-slate-400 mb-1">Granularité</label>
 						<FormSelect id="tr-gran" bind:value={trendsGranularity}>
 							<option value="day">Jour</option>
@@ -413,15 +413,17 @@
 				<StatTile icon="Link" variant="neutral" value={redirects.length} label="Nombre de redirections" />
 			</div>
 
-			<SectionCard title="Clics des 30 derniers jours">
-				<TimeSeriesChart
-					labels={redirectLabels}
-					mode="line"
-					main={{ label: 'Clics redirections', values: redirectValues, color: '#06b6d4' }}
-					height={280}
-					format={(v) => fmt.format(v)}
-				/>
-			</SectionCard>
+			<div class="min-w-0">
+				<SectionCard title="Clics des 30 derniers jours">
+					<TimeSeriesChart
+						labels={redirectLabels}
+						mode="line"
+						main={{ label: 'Clics redirections', values: redirectValues, color: '#06b6d4' }}
+						height={280}
+						format={(v) => fmt.format(v)}
+					/>
+				</SectionCard>
+			</div>
 
 			<SectionCard flush>
 				<div class="overflow-x-auto">
@@ -464,15 +466,17 @@
 				/>
 			</div>
 
-			<SectionCard title="Scans des 30 derniers jours">
-				<TimeSeriesChart
-					labels={qrLabels}
-					mode="line"
-					main={{ label: 'Scans QR', values: qrValues, color: '#ec4899' }}
-					height={280}
-					format={(v) => fmt.format(v)}
-				/>
-			</SectionCard>
+			<div class="min-w-0">
+				<SectionCard title="Scans des 30 derniers jours">
+					<TimeSeriesChart
+						labels={qrLabels}
+						mode="line"
+						main={{ label: 'Scans QR', values: qrValues, color: '#ec4899' }}
+						height={280}
+						format={(v) => fmt.format(v)}
+					/>
+				</SectionCard>
+			</div>
 
 			<SectionCard flush>
 				<div class="overflow-x-auto">

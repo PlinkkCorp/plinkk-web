@@ -39,7 +39,7 @@
 	<title>{theme.name} — Aperçu thème Admin</title>
 </svelte:head>
 
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
 	<PageHeader
 		title={theme.name}
 		subtitle={theme.description || 'Aperçu du thème soumis'}
@@ -70,7 +70,7 @@
 				</span>
 			</div>
 
-			<pre class="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-xs text-slate-300 overflow-x-auto max-h-[500px]">{JSON.stringify(theme.data, null, 2)}</pre>
+			<pre class="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-xs text-slate-300 overflow-x-auto max-w-full max-h-[500px]">{JSON.stringify(theme.data, null, 2)}</pre>
 		</div>
 	</SectionCard>
 </div>

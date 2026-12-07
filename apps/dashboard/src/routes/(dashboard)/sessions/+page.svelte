@@ -26,7 +26,7 @@
 	<title>Mes Sessions — Plinkk</title>
 </svelte:head>
 
-<div class="space-y-8">
+<div class="space-y-8 min-w-0">
 	<PageHeader
 		title="Mes Sessions"
 		subtitle="Gérez les appareils connectés à votre compte."
@@ -60,9 +60,9 @@
 										<line x1="12" y1="17" x2="12" y2="21" />
 									</svg>
 								</div>
-								<div class="min-w-0">
+								<div class="min-w-0 flex-1">
 									<div class="flex items-center gap-2 flex-wrap">
-										<span class="text-sm font-medium text-white truncate max-w-[200px]" title={session.userAgent || 'Inconnu'}>
+										<span class="text-sm font-medium text-white truncate max-w-full" title={session.userAgent || 'Inconnu'}>
 											{session.userAgent || 'Inconnu'}
 										</span>
 										{#if isCurrent}

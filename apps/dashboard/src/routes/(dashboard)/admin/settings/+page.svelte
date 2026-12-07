@@ -63,19 +63,19 @@
 	<title>Paramètres du site — Admin Plinkk</title>
 </svelte:head>
 
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
 	<PageHeader
 		title="Paramètres du site"
 		subtitle="Configurez les webhooks Discord et les options globales."
 	/>
 
-	<div class="space-y-6 max-w-3xl">
+	<div class="space-y-6 max-w-3xl min-w-0">
 		<SectionCard title="Webhooks Discord" icon="webhook">
 			<div class="space-y-4">
 				<div class="space-y-2">
 					<label for="wh-pn" class="block text-xs font-medium text-slate-400">Webhook Patchnotes</label>
 					<div class="flex flex-col sm:flex-row gap-2">
-						<div class="flex-1">
+						<div class="flex-1 min-w-0">
 							<FormInput
 								id="wh-pn"
 								type="url"
@@ -83,29 +83,31 @@
 								placeholder="https://discord.com/api/webhooks/..."
 							/>
 						</div>
-						<Button
-							variant="primary"
-							size="sm"
-							disabled={saving}
-							onclick={() => updateSetting('discord_webhook_patchnotes', webhookPatchnotes)}
-						>
-							Enregistrer
-						</Button>
-						<Button
-							variant="secondary"
-							size="sm"
-							loading={testing === 'patchnotes'}
-							onclick={() => testWebhook(webhookPatchnotes, 'patchnotes')}
-						>
-							{testing === 'patchnotes' ? 'Test...' : 'Tester'}
-						</Button>
+						<div class="flex items-center gap-2 shrink-0">
+							<Button
+								variant="primary"
+								size="sm"
+								disabled={saving}
+								onclick={() => updateSetting('discord_webhook_patchnotes', webhookPatchnotes)}
+							>
+								Enregistrer
+							</Button>
+							<Button
+								variant="secondary"
+								size="sm"
+								loading={testing === 'patchnotes'}
+								onclick={() => testWebhook(webhookPatchnotes, 'patchnotes')}
+							>
+								{testing === 'patchnotes' ? 'Test...' : 'Tester'}
+							</Button>
+						</div>
 					</div>
 				</div>
 
 				<div class="space-y-2">
 					<label for="wh-quota" class="block text-xs font-medium text-slate-400">Webhook Alertes Quota</label>
 					<div class="flex flex-col sm:flex-row gap-2">
-						<div class="flex-1">
+						<div class="flex-1 min-w-0">
 							<FormInput
 								id="wh-quota"
 								type="url"
@@ -113,22 +115,24 @@
 								placeholder="https://discord.com/api/webhooks/..."
 							/>
 						</div>
-						<Button
-							variant="primary"
-							size="sm"
-							disabled={saving}
-							onclick={() => updateSetting('discord_webhook_quota_alerts', webhookQuota)}
-						>
-							Enregistrer
-						</Button>
-						<Button
-							variant="secondary"
-							size="sm"
-							loading={testing === 'quota'}
-							onclick={() => testWebhook(webhookQuota, 'quota')}
-						>
-							{testing === 'quota' ? 'Test...' : 'Tester'}
-						</Button>
+						<div class="flex items-center gap-2 shrink-0">
+							<Button
+								variant="primary"
+								size="sm"
+								disabled={saving}
+								onclick={() => updateSetting('discord_webhook_quota_alerts', webhookQuota)}
+							>
+								Enregistrer
+							</Button>
+							<Button
+								variant="secondary"
+								size="sm"
+								loading={testing === 'quota'}
+								onclick={() => testWebhook(webhookQuota, 'quota')}
+							>
+								{testing === 'quota' ? 'Test...' : 'Tester'}
+							</Button>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -137,7 +141,7 @@
 		<SectionCard title="Options globales" icon="settings">
 			<div class="space-y-4">
 				<label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-950 border border-slate-800 cursor-pointer">
-					<div>
+					<div class="min-w-0">
 						<p class="text-sm font-semibold text-white">Alertes Discord activées</p>
 						<p class="text-xs text-slate-400">Envoie les alertes système et quota sur Discord.</p>
 					</div>
@@ -152,7 +156,7 @@
 				</label>
 
 				<label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-950 border border-slate-800 cursor-pointer">
-					<div>
+					<div class="min-w-0">
 						<p class="text-sm font-semibold text-white">Mode économie d'emails</p>
 						<p class="text-xs text-slate-400">Réduit les envois d'emails non essentiels pour préserver le quota.</p>
 					</div>

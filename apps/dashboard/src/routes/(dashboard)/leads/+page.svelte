@@ -107,7 +107,7 @@
 	<title>Soumissions — Plinkk</title>
 </svelte:head>
 
-<div class="space-y-6 sm:space-y-8">
+<div class="space-y-6 sm:space-y-8 min-w-0">
 	<PageHeader
 		title="Soumissions"
 		subtitle="Consultez les réponses reçues via vos formulaires de contact."
@@ -161,9 +161,9 @@
 				{#each filteredLeads as lead (lead.id)}
 					<div class="p-4 space-y-2.5">
 						<div class="flex items-start justify-between gap-3">
-							<div class="min-w-0">
+							<div class="min-w-0 flex-1">
 								<div class="flex items-center gap-2 flex-wrap">
-									<span class="font-semibold text-white text-sm">{lead.leadName || 'Sans nom'}</span>
+									<span class="font-semibold text-white text-sm break-words">{lead.leadName || 'Sans nom'}</span>
 									{#if lead.linkInfo}
 										<span class="px-2 py-0.5 bg-violet-500/10 text-violet-400 rounded-lg text-[11px] font-bold border border-violet-500/20">
 											{lead.linkInfo.text || 'Formulaire'}

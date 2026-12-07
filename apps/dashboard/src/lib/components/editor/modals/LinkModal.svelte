@@ -182,11 +182,11 @@
 			{#if type !== 'HEADER' && type !== 'FORM'}
 				<div class="space-y-1.5">
 					<label for="url" class="text-xs font-bold text-slate-500 uppercase tracking-widest pl-1">URL</label>
-					<div class="flex gap-2">
-						<Button variant="secondary" size="sm" onclick={toggleScheme}>
+					<div class="flex items-center gap-2 min-w-0">
+						<Button variant="secondary" size="sm" class="shrink-0" onclick={toggleScheme}>
 							{scheme}
 						</Button>
-						<div class="flex-1">
+						<div class="flex-1 min-w-0">
 							<FormInput
 								id="url"
 								type="text"
@@ -264,8 +264,8 @@
 				</div>
 
 				<div class="space-y-6">
-					<div class="flex items-center justify-between p-4 rounded-xl bg-slate-900/30 border border-white/5">
-						<div>
+					<div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-slate-900/30 border border-white/5">
+						<div class="min-w-0">
 							<h5 class="text-sm font-medium text-white">Ouvrir dans un nouvel onglet</h5>
 							<p class="text-[10px] text-slate-500">Recommandé pour la plupart des liens</p>
 						</div>
@@ -317,7 +317,7 @@
 	</div>
 
 	{#snippet footer()}
-		<div class="flex gap-3 w-full">
+		<div class="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 w-full">
 			<Button variant="secondary" fullWidth onclick={close}>
 				Annuler
 			</Button>
@@ -332,7 +332,7 @@
 	bind:show={showIconPicker} 
 	email={userEmail}
 	onselect={handleIconSelect}
-	onclose={close}
+	onclose={() => (showIconPicker = false)}
 />
 
 <style>

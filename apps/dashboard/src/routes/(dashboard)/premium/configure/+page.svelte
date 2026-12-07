@@ -99,7 +99,7 @@
 	<title>Configurer mon offre — Plinkk</title>
 </svelte:head>
 
-<div class="space-y-8">
+<div class="space-y-8 min-w-0">
 	<PageHeader
 		title="Configurer mon offre"
 		subtitle="Choisissez votre formule et ajoutez des extensions à la carte."
@@ -112,7 +112,7 @@
 	</PageHeader>
 
 	<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-		<div class="lg:col-span-8 space-y-6">
+		<div class="lg:col-span-8 space-y-6 min-w-0">
 			<!-- Plan selection -->
 			<SectionCard title="1. Formule de base">
 				<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -139,12 +139,12 @@
 			<!-- Extensions -->
 			<SectionCard title="2. Extensions modulables">
 				<div class="space-y-4">
-					<div class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-950/50 border border-slate-800">
-						<div>
+					<div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 p-4 rounded-2xl bg-slate-950/50 border border-slate-800">
+						<div class="min-w-0">
 							<p class="font-semibold text-white text-sm">Pages Plinkk supplémentaires</p>
 							<p class="text-xs text-slate-400">+1,99 €/mois par unité</p>
 						</div>
-						<div class="flex items-center gap-3">
+						<div class="flex items-center gap-3 shrink-0">
 							<Button
 								variant="secondary"
 								size="sm"
@@ -163,12 +163,12 @@
 						</div>
 					</div>
 
-					<div class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-950/50 border border-slate-800">
-						<div>
+					<div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 p-4 rounded-2xl bg-slate-950/50 border border-slate-800">
+						<div class="min-w-0">
 							<p class="font-semibold text-white text-sm">Packs de redirections (+5)</p>
 							<p class="text-xs text-slate-400">+0,99 €/mois par pack</p>
 						</div>
-						<div class="flex items-center gap-3">
+						<div class="flex items-center gap-3 shrink-0">
 							<Button
 								variant="secondary"
 								size="sm"
@@ -187,12 +187,12 @@
 						</div>
 					</div>
 
-					<div class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-950/50 border border-slate-800">
-						<div>
+					<div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 p-4 rounded-2xl bg-slate-950/50 border border-slate-800">
+						<div class="min-w-0">
 							<p class="font-semibold text-white text-sm">Packs de QR Codes (+10)</p>
 							<p class="text-xs text-slate-400">+0,99 €/mois par pack</p>
 						</div>
-						<div class="flex items-center gap-3">
+						<div class="flex items-center gap-3 shrink-0">
 							<Button
 								variant="secondary"
 								size="sm"
@@ -215,7 +215,7 @@
 		</div>
 
 		<!-- Summary -->
-		<div class="lg:col-span-4 space-y-4">
+		<div class="lg:col-span-4 space-y-4 min-w-0">
 			<SectionCard title="Récapitulatif">
 				<div class="space-y-5">
 					<div class="space-y-2 text-sm">

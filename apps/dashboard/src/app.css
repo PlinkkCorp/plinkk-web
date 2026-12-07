@@ -8,7 +8,12 @@
 @plugin '@tailwindcss/typography';
 @import "@kotbo/ui/styles";
 @import "@plinkk/shared/styles/kotbo-plinkk-theme.css";
+
+html,
 body {
+    margin: 0;
+    padding: 0;
     background-color: #0B1020;
     color: #e2e8f0;
+    overflow-x: clip;
 }

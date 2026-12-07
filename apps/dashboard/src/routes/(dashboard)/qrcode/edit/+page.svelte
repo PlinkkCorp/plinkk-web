@@ -343,7 +343,7 @@
 	<title>Édition QR Code — Plinkk</title>
 </svelte:head>
 
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
 	<PageHeader
 		title="Édition QR Code"
 		subtitle="Plinkk : {data.plinkk.name} ({data.plinkk.slug})"
@@ -357,7 +357,7 @@
 
 	<section class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
 		<!-- Sidebar list -->
-		<div class="xl:col-span-4">
+		<div class="xl:col-span-4 min-w-0">
 			<SectionCard title="Mes QR codes">
 				{#snippet actions()}
 					<Button variant="primary" size="sm" onclick={resetForm}>
@@ -396,7 +396,7 @@
 		</div>
 
 		<!-- Editor Form -->
-		<div class="xl:col-span-5">
+		<div class="xl:col-span-5 min-w-0">
 			<SectionCard>
 				<form onsubmit={handleSubmit} class="space-y-5">
 					<div>
@@ -643,13 +643,13 @@
 		</div>
 
 		<!-- Live Preview -->
-		<div class="xl:col-span-3 xl:sticky xl:top-20 space-y-4">
+		<div class="xl:col-span-3 xl:sticky xl:top-20 space-y-4 min-w-0">
 			<SectionCard title="Prévisualisation en direct">
 				<div class="bg-slate-800 rounded-xl p-4 flex items-center justify-center min-h-[260px]">
 					{#if previewError}
 						<p class="text-sm text-rose-400 text-center">{previewError}</p>
 					{:else if previewSvg}
-						<div class="w-full max-w-[240px] {rounded ? 'rounded-2xl overflow-hidden' : ''}">
+						<div class="w-full max-w-[240px] [&_svg]:w-full [&_svg]:h-auto {rounded ? 'rounded-2xl overflow-hidden' : ''}">
 							{@html previewSvg}
 						</div>
 					{:else}

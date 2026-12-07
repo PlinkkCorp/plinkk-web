@@ -50,7 +50,7 @@
 		<!-- ICON SELECTION -->
 		<div class="space-y-1.5">
 			<span class="text-xs font-bold text-slate-500 uppercase tracking-widest pl-1 block">Icône</span>
-			<div class="flex gap-3">
+			<div class="flex items-center gap-3 min-w-0">
 				<div class="size-16 rounded-2xl bg-slate-950 border border-white/10 flex items-center justify-center shrink-0 overflow-hidden">
 					{#if iconName}
 						<img 
@@ -62,7 +62,7 @@
 						<div class="size-8 rounded-full bg-slate-800"></div>
 					{/if}
 				</div>
-				<div class="flex-1 flex flex-col justify-center gap-2">
+				<div class="flex-1 min-w-0 flex flex-col justify-center gap-2">
 					<Button variant="secondary" size="sm" onclick={() => showIconPicker = true}>
 						{iconName ? 'Changer d\'icône' : 'Choisir une icône'}
 					</Button>
@@ -84,7 +84,7 @@
 	</div>
 
 	{#snippet footer()}
-		<div class="flex gap-3 w-full">
+		<div class="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 w-full">
 			<Button variant="secondary" fullWidth onclick={close}>
 				Annuler
 			</Button>
@@ -99,5 +99,5 @@
 	bind:show={showIconPicker} 
 	email={userEmail}
 	onselect={handleIconSelect}
-	onclose={close}
+	onclose={() => (showIconPicker = false)}
 />

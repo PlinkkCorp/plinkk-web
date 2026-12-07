@@ -15,8 +15,8 @@
 </script>
 
 {#if hasName}
-  <h1 class="profile-name">
-    <span style="text-transform: capitalize;" >{name}</span>
+  <h1 class="profile-name max-w-full flex-wrap justify-center break-words">
+    <span style="text-transform: capitalize; overflow-wrap: anywhere;">{name}</span>
 
     {#if isVerified}
       <span class="verified-badge" title="Vérifié">

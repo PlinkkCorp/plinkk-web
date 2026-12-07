@@ -59,8 +59,8 @@
 
 	<!-- RÉSEAUX SOCIAUX -->
 	<div class="mb-8 p-4 rounded-2xl bg-slate-900/50 border border-slate-800 space-y-4">
-		<div class="flex items-center justify-between">
-			<div class="flex items-center gap-2">
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<div class="flex items-center gap-2 min-w-0">
 				<div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-500">
 					<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 						<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
@@ -87,7 +87,7 @@
 						alt={icon.name || "Social Icon"}
 						class="size-6 object-contain"
 					/>
-					<div class="absolute -top-1 -right-1 opacity-0 group-hover:opacity-100 transition-opacity">
+					<div class="absolute -top-1 -right-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
 						<button 
 							type="button"
 							onclick={(e) => { e.stopPropagation(); handleDeleteSocialIcon(icon.id); }}
@@ -107,10 +107,10 @@
 	<div class="space-y-4">
 		<div class="space-y-3 min-h-[50px]">
 			{#each links as link}
-				<div class="group relative bg-slate-950 border border-slate-800 rounded-xl p-4 transition-all hover:border-slate-700">
-					<div class="flex items-center justify-between gap-4">
-						<div class="flex-1 flex items-center gap-3">
-							<div class="cursor-move text-slate-600 hover:text-slate-400 p-1">
+				<div class="group relative bg-slate-950 border border-slate-800 rounded-xl p-3 sm:p-4 transition-all hover:border-slate-700">
+					<div class="flex items-center justify-between gap-2 sm:gap-4 min-w-0">
+						<div class="flex-1 min-w-0 flex items-center gap-2 sm:gap-3">
+							<div class="cursor-move text-slate-600 hover:text-slate-400 p-1 shrink-0">
 								<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 									<circle cx="9" cy="12" r="1"></circle>
 									<circle cx="9" cy="5" r="1"></circle>
@@ -129,7 +129,7 @@
 								</p>
 							</div>
 						</div>
-						<div class="flex items-center gap-1 opacity-10 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+						<div class="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
 							<button 
 								onclick={() => handleEditLink(link)}
 								class="p-2 text-slate-400 hover:text-white transition-colors"
@@ -170,7 +170,7 @@
 	<!-- CATEGORIES (If Any) -->
 	{#if categories && categories.length > 0}
 		<div class="space-y-4 pt-6 border-t border-slate-800">
-			<div class="flex items-center justify-between">
+			<div class="flex flex-wrap items-center justify-between gap-2">
 				<h4 class="text-sm font-semibold text-white">Catégories</h4>
 				<Button variant="ghost" size="sm" onclick={() => onaddCategory()}>
 					Gérer les catégories

@@ -102,8 +102,8 @@
   <div class="blob-delayed absolute -bottom-32 -right-32 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl"></div>
 </div>
 
-<main class="relative min-h-screen bg-slate-950 flex flex-col items-center justify-center px-4 py-10 sm:py-12">
-  <div class="relative w-full max-w-sm fade-up">
+<main class="relative min-h-screen bg-slate-950 flex flex-col items-center justify-center px-4 py-10 sm:py-12 overflow-x-clip">
+  <div class="relative w-full max-w-sm min-w-0 fade-up">
     <div class="flex flex-col items-center mb-8">
       <img
         src="https://cdn.plinkk.fr/plinkk-image/logo.svg"
@@ -113,7 +113,7 @@
       <span class="text-xl font-bold text-white tracking-tight">Plinkk</span>
     </div>
 
-    <div class="bg-slate-900/90 backdrop-blur border border-slate-800 rounded-2xl p-6 shadow-xl">
+    <div class="bg-slate-900/90 backdrop-blur border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
       <div class="flex flex-col items-center mb-6">
         <div class="w-14 h-14 bg-violet-500/10 rounded-2xl flex items-center justify-center mb-3">
           <svg class="w-7 h-7 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -151,7 +151,7 @@
         <input type="hidden" name="email" value={data.email} />
         <input type="hidden" name="code" value={code} />
 
-        <div class="flex justify-center gap-2 mb-6">
+        <div class="flex justify-center gap-1.5 sm:gap-2 mb-6">
           {#each digits as digit, i}
             <input
               bind:this={inputRefs[i]}
@@ -165,7 +165,7 @@
               oninput={(e) => handleInput(i, e)}
               onkeydown={(e) => handleKeydown(i, e)}
               onpaste={handlePaste}
-              class="otp-digit w-11 h-14 text-center text-xl font-bold text-white bg-slate-800 border rounded-xl outline-none transition-all {shakeError
+              class="otp-digit flex-1 min-w-0 max-w-11 h-12 sm:h-14 text-center text-lg sm:text-xl font-bold text-white bg-slate-800 border rounded-xl outline-none transition-all {shakeError
                 ? 'border-rose-500 ring-1 ring-rose-500 animate-shake'
                 : digit
                   ? 'border-violet-600'
@@ -182,7 +182,7 @@
       <form
         method="POST"
         action="?/resend"
-        class="flex items-center justify-center gap-2 mt-5"
+        class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 mt-5 text-center"
         use:enhance={() => {
           resending = true;
           return async ({ update }) => {

@@ -223,7 +223,7 @@
 			</div>
 		{/if}
 
-		<div class="flex gap-3 pt-2">
+		<div class="flex flex-wrap sm:flex-nowrap gap-3 pt-2">
 			<Button variant="secondary" fullWidth onclick={() => (createModalOpen = false)}>
 				Annuler
 			</Button>

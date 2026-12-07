@@ -340,7 +340,7 @@
 	<title>Mes thèmes — Plinkk</title>
 </svelte:head>
 
-<div class="space-y-6 sm:space-y-8">
+<div class="space-y-6 sm:space-y-8 min-w-0">
 	<PageHeader title="Mes thèmes" subtitle="Créez et gérez vos thèmes personnalisés">
 		{#snippet actions()}
 			<span
@@ -353,7 +353,7 @@
 
 	<!-- Editor + Live Preview -->
 	<section class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-		<div class="xl:col-span-7">
+		<div class="xl:col-span-7 min-w-0">
 			<SectionCard title="Éditeur de thème" description={editId ? 'Modification en cours' : 'Personnalisez les couleurs'}>
 				{#snippet actions()}
 					{#if editId}
@@ -569,7 +569,7 @@
 		</div>
 
 		<!-- Live Phone Previews -->
-		<aside class="xl:col-span-5">
+		<aside class="xl:col-span-5 min-w-0">
 			<SectionCard title="Aperçu en direct" description="Light & Dark côte à côte">
 
 			<div class="flex items-start justify-center gap-4 flex-wrap">
@@ -669,7 +669,7 @@
 							<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
 								{#each group.items as t (t.id)}
 									{@const colors = extractPreviewColors(t.data)}
-									<div class="rounded-2xl border border-slate-700/50 bg-slate-800/30 p-4 flex flex-col justify-between gap-4">
+									<div class="rounded-2xl border border-slate-700/50 bg-slate-800/30 p-4 flex flex-col justify-between gap-4 min-w-0">
 										<div class="flex items-start gap-4">
 											<div
 												class="w-16 h-16 rounded-xl border border-slate-700/50 overflow-hidden shrink-0 flex flex-col items-center justify-center gap-1.5 p-2 shadow-lg"

@@ -104,8 +104,8 @@
   <div class="absolute w-100 h-100 bg-fuchsia-600/20 bottom-0 left-1/4 blur-[80px] rounded-full animate-pulse opacity-50"></div>
 </div>
 
-<main class="relative min-h-screen flex items-center justify-center p-4 sm:p-6 bg-slate-950 text-white font-sans">
-  <div class="w-full max-w-md">
+<main class="relative min-h-screen flex items-center justify-center p-4 sm:p-6 bg-slate-950 text-white font-sans overflow-x-clip">
+  <div class="w-full max-w-md min-w-0">
     <a
       href="https://plinkk.fr"
       class="inline-flex items-center gap-2 text-slate-400 hover:text-white text-sm font-medium mb-6 transition-colors group"
@@ -145,7 +145,7 @@
         </div>
       </div>
 
-      <div class="p-6 sm:p-8 space-y-6">
+      <div class="p-5 sm:p-8 space-y-6">
         {#if data.message}
           <Callout variant="success">{data.message}</Callout>
         {/if}
@@ -153,7 +153,7 @@
         {#if step === "choice" || !email}
           <div class="space-y-6">
             {#if data.googleClientId}
-              <div bind:this={googleBtnContainer} class="w-full min-h-[44px] flex justify-center"></div>
+              <div bind:this={googleBtnContainer} class="w-full min-h-[44px] flex justify-center overflow-hidden"></div>
 
               <div class="relative py-1">
                 <div class="absolute inset-0 flex items-center">
@@ -260,7 +260,7 @@
                 </div>
               </div>
 
-              <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
                   onclick={() => (stepOverride = "choice")}

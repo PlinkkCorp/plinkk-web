@@ -71,7 +71,7 @@
 	<title>Modération des thèmes — Admin Plinkk</title>
 </svelte:head>
 
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
 	<PageHeader
 		title="Modération des thèmes"
 		subtitle="Validez, archivez ou rejetez les thèmes soumis par la communauté."
@@ -79,17 +79,19 @@
 
 	<AdminFilterBar bind:search searchPlaceholder="Rechercher un thème ou auteur...">
 		{#snippet filters()}
-			<Tabs
-				tabs={[
-					{ id: 'submitted', label: 'En attente', badge: data.submitted.length },
-					{ id: 'approved', label: 'Approuvés', badge: data.approved.length },
-					{ id: 'archived', label: 'Archivés', badge: data.archived.length },
-					{ id: 'rejected', label: 'Rejetés', badge: data.rejected.length }
-				]}
-				active={tab}
-				onchange={(id) => (tab = id as 'submitted' | 'approved' | 'archived' | 'rejected')}
-				label="Statut des thèmes"
-			/>
+			<div class="w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar">
+				<Tabs
+					tabs={[
+						{ id: 'submitted', label: 'En attente', badge: data.submitted.length },
+						{ id: 'approved', label: 'Approuvés', badge: data.approved.length },
+						{ id: 'archived', label: 'Archivés', badge: data.archived.length },
+						{ id: 'rejected', label: 'Rejetés', badge: data.rejected.length }
+					]}
+					active={tab}
+					onchange={(id) => (tab = id as 'submitted' | 'approved' | 'archived' | 'rejected')}
+					label="Statut des thèmes"
+				/>
+			</div>
 		{/snippet}
 	</AdminFilterBar>
 

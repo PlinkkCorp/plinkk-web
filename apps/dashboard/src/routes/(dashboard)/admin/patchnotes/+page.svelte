@@ -115,7 +115,7 @@
 	<title>Patchnotes — Admin Plinkk</title>
 </svelte:head>
 
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
 	<PageHeader
 		title="Patchnotes"
 		subtitle="Publiez les nouveautés et mises à jour de la plateforme."

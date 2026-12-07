@@ -186,12 +186,13 @@
 >
   {#if email}
     <div
-      class="email"
+      class="email min-w-0 max-w-full"
       class:vibrate_parent={parentVibrate}
       style="position: relative; padding: 0;"
     >
       <a
         href="mailto:{email}"
+        class="min-w-0 max-w-full break-all"
         style="display: block; padding: 12px; text-align: center;"
       >
         {email}
@@ -278,7 +279,9 @@
     padding: 4px 10px;
     border-radius: 6px;
     font-size: 0.75rem;
-    white-space: nowrap;
+    max-width: calc(100vw - 2rem);
+    white-space: normal;
+    text-align: center;
     z-index: 10;
     pointer-events: none;
     animation: fadeIn 0.2s ease;

@@ -42,10 +42,10 @@
 		<button 
 			type="button"
 			onclick={openThemePicker}
-			class="w-full group p-4 rounded-2xl border border-slate-800 bg-slate-900/50 hover:bg-slate-800 hover:border-violet-500/50 transition-all flex items-center justify-between"
+			class="w-full group p-4 rounded-2xl border border-slate-800 bg-slate-900/50 hover:bg-slate-800 hover:border-violet-500/50 transition-all flex items-center justify-between gap-3"
 		>
-			<div class="flex items-center gap-4">
-				<div class="size-12 rounded-xl border border-slate-700/50 flex items-center justify-center overflow-hidden bg-slate-900 shadow-lg">
+			<div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+				<div class="size-12 shrink-0 rounded-xl border border-slate-700/50 flex items-center justify-center overflow-hidden bg-slate-900 shadow-lg">
 					{#if selectedTheme}
 						<div class="w-full h-full" style="background: {selectedTheme.background || '#1e293b'}">
 							<div class="flex flex-col h-full p-1 gap-1">
@@ -55,12 +55,12 @@
 						</div>
 					{/if}
 				</div>
-				<div class="text-left">
-					<div class="text-sm font-semibold text-white">{selectedTheme?.name || 'Thème par défaut'}</div>
-					<div class="text-xs text-slate-500 hover:text-slate-400">Clique pour changer de thème</div>
+				<div class="text-left min-w-0 flex-1">
+					<div class="text-sm font-semibold text-white truncate">{selectedTheme?.name || 'Thème par défaut'}</div>
+					<div class="text-xs text-slate-500 hover:text-slate-400 truncate">Clique pour changer de thème</div>
 				</div>
 			</div>
-			<div class="size-10 rounded-xl bg-slate-800 flex items-center justify-center text-slate-400 group-hover:text-violet-400 group-hover:bg-slate-700 transition-all">
+			<div class="size-10 shrink-0 rounded-xl bg-slate-800 flex items-center justify-center text-slate-400 group-hover:text-violet-400 group-hover:bg-slate-700 transition-all">
 				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 					<path d="M9 18l6-6-6-6"></path>
 				</svg>
@@ -72,7 +72,7 @@
 		<label class="block text-xs uppercase tracking-wider text-slate-500 mb-2">Badges de profil</label>
 		<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 			<div class="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex items-center justify-between gap-4">
-				<div class="space-y-1">
+				<div class="space-y-1 min-w-0">
 					<div class="text-sm font-medium text-slate-200">Badge Vérifié</div>
 					<p class="text-xs text-slate-500">Affiche le badge de vérification sous ton nom.</p>
 				</div>
@@ -84,7 +84,7 @@
 			</div>
 			
 			<div class="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex items-center justify-between gap-4">
-				<div class="space-y-1">
+				<div class="space-y-1 min-w-0">
 					<div class="text-sm font-medium text-slate-200">Badge Partenaire</div>
 					<p class="text-xs text-slate-500">Affiche le badge partenaire sous ton nom.</p>
 				</div>
@@ -99,7 +99,7 @@
 
 	<div class="space-y-4 pt-4 border-t border-slate-800">
 		<label class="block text-xs uppercase tracking-wider text-slate-500 mb-2">Style des boutons</label>
-		<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+		<div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
 			{#each btnStyles as s}
 				<label class="cursor-pointer">
 					<input 
@@ -119,7 +119,7 @@
 	</div>
 
 	<div class="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex items-center justify-between gap-4">
-		<div class="space-y-1">
+		<div class="space-y-1 min-w-0">
 			<div class="text-sm font-medium text-slate-200">Thèmes de boutons</div>
 			<p class="text-xs text-slate-500">Permettre aux thèmes spécifiques (Amazon, Spotify, etc.) de s'appliquer aux liens.</p>
 		</div>

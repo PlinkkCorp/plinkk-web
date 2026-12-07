@@ -46,10 +46,10 @@
 	}
 </script>
 
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
 	<nav
 		aria-label="Navigation administration"
-		class="bg-slate-900/80 border border-slate-800 rounded-2xl p-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+		class="bg-slate-900/80 border border-slate-800 rounded-2xl p-2 flex items-center gap-1.5 overflow-x-auto lg:flex-wrap lg:overflow-visible no-scrollbar min-w-0 max-w-full"
 	>
 		{#each visibleNav as item (item.href)}
 			<a

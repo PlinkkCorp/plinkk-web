@@ -30,18 +30,18 @@
 		</div>
 	</div>
 
-	<div class="mx-auto max-w-7xl px-6 lg:px-8 py-24 sm:py-32">
+	<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-32">
 		<!-- Hero Section -->
 		<div class="mx-auto max-w-2xl text-center">
-			<h1 class="text-4xl font-bold tracking-tight sm:text-6xl bg-clip-text text-transparent bg-linear-to-r from-white via-slate-200 to-slate-400">
-				L'alternative open-source <br> à Linktree.
+			<h1 class="text-3xl font-bold tracking-tight sm:text-5xl lg:text-6xl bg-clip-text text-transparent bg-linear-to-r from-white via-slate-200 to-slate-400">
+				L'alternative open-source <br class="hidden sm:inline"> à Linktree.
 			</h1>
-			<p class="mt-6 text-lg leading-8 text-slate-300">
+			<p class="mt-6 text-base sm:text-lg leading-7 sm:leading-8 text-slate-300">
 				Une page de liens rapide, personnalisable et respectueuse de vos données.
 			</p>
 			
-			<div class="mt-10 flex flex-col items-center justify-center gap-6">
-				<div class="flex items-center gap-6 flex-wrap justify-center">
+			<div class="mt-8 sm:mt-10 flex flex-col items-center justify-center gap-6">
+				<div class="flex items-center gap-3 sm:gap-6 flex-wrap justify-center">
 					<Button href="https://github.com/PlinkkCorp/plinkk" target="_blank" variant="primary">
 						Star sur GitHub
 					</Button>
@@ -107,8 +107,8 @@
 		</div>
 
 		<!-- Team Section -->
-		<div class="mx-auto mt-32 max-w-7xl px-6 sm:mt-40 lg:px-8">
-			<h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl text-center mb-16">L'équipe</h2>
+		<div class="mx-auto mt-20 sm:mt-32 max-w-7xl lg:mt-40">
+			<h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white lg:text-4xl text-center mb-10 sm:mb-16">L'équipe</h2>
 			<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
 				<div class="group block">
 					<div class="relative aspect-[3/2] w-full rounded-2xl overflow-hidden">

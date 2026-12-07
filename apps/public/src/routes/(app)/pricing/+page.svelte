@@ -10,6 +10,6 @@
 	description="Découvrez les offres Plinkk : un plan gratuit pour démarrer et un plan Premium pour aller plus loin."
 />
 
-<main class="max-w-7xl mx-auto px-4 py-24 sm:px-6 lg:px-8">
+<main class="max-w-7xl mx-auto px-4 py-16 sm:py-24 sm:px-6 lg:px-8">
 	<Pricing {dashboardUrl} />
 </main>

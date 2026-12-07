@@ -19,7 +19,7 @@
 	$: displayEmail = user && (user.publicEmail || user.email);
 </script>
 
-<aside id="dashboardSidebar" class="hidden lg:flex flex-col col-span-2 sticky top-[68px] h-[calc(100vh-80px)]">
+<aside id="dashboardSidebar" class="hidden lg:flex flex-col sticky top-[76px] h-[calc(100dvh-92px)]">
 	<div class="flex-1 flex flex-col bg-slate-900/50 backdrop-blur-xl border border-slate-800/50 rounded-3xl p-4 shadow-xl overflow-y-auto no-scrollbar">
 		<!-- Profile Section -->
 		<div class="flex flex-col items-center text-center mb-6 pb-6 border-b border-slate-800/50">
@@ -27,13 +27,13 @@
 				<div class="relative h-20 w-20">
 					<Avatar {user} />
 				</div>
-				<a href="/settings" class="absolute bottom-0 right-0 z-10 bg-slate-800 text-white p-1.5 rounded-full border border-slate-700 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity">
+				<a href="/settings" aria-label="Modifier le profil" class="absolute bottom-0 right-0 z-10 bg-slate-800 text-white p-1.5 rounded-full border border-slate-700 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity">
 					<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
 					</svg>
 				</a>
 			</div>
-			<h3 class="font-bold text-white text-lg">
+			<h3 class="font-bold text-white text-lg truncate max-w-full">
 				{user?.userName || user?.id || 'Utilisateur'}
 			</h3>
 			{#if isPremiumUser && showPremiumUi}
@@ -52,7 +52,7 @@
 				</a>
 			{/if}
 			{#if displayEmail}
-				<p class="text-xs text-slate-400 mt-1">{displayEmail}</p>
+				<p class="text-xs text-slate-400 mt-1 truncate max-w-full">{displayEmail}</p>
 			{/if}
 		</div>
 

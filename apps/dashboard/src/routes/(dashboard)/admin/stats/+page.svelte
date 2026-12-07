@@ -69,11 +69,15 @@
 
 	<AdminFilterBar>
 		{#snippet filters()}
-			<div class="flex flex-wrap items-center gap-2 text-xs">
-				<span class="text-slate-400">Du</span>
-				<FormInput type="date" bind:value={fromDate} ariaLabel="Date de début" />
-				<span class="text-slate-400">Au</span>
-				<FormInput type="date" bind:value={toDate} ariaLabel="Date de fin" />
+			<div class="flex flex-wrap items-center gap-2 text-xs w-full sm:w-auto">
+				<div class="flex items-center gap-2 min-w-0">
+					<span class="text-slate-400 shrink-0">Du</span>
+					<FormInput type="date" bind:value={fromDate} ariaLabel="Date de début" />
+				</div>
+				<div class="flex items-center gap-2 min-w-0">
+					<span class="text-slate-400 shrink-0">Au</span>
+					<FormInput type="date" bind:value={toDate} ariaLabel="Date de fin" />
+				</div>
 				<Button variant="primary" size="sm" onclick={loadStats}>
 					Actualiser
 				</Button>
@@ -94,7 +98,7 @@
 		{:else if userSeries.length === 0}
 			<div class="py-10 text-center text-slate-400 text-sm">Aucune donnée sur cette période.</div>
 		{:else}
-			<div class="w-full min-w-0">
+			<div class="w-full min-w-0 overflow-hidden">
 				<TrendChart
 					dates={userSeriesDates}
 					values={userSeriesValues}

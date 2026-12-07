@@ -76,7 +76,7 @@
 	<title>Partenaires — Admin Plinkk</title>
 </svelte:head>
 
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
 	<PageHeader
 		title="Partenaires"
 		subtitle="Gérez les partenaires, leurs quêtes et leurs liens affiliés."

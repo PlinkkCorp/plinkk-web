@@ -223,6 +223,7 @@
 
   .bmc-card {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: 12px;
@@ -230,6 +231,7 @@
     background: #FFDD00;
     border-radius: 12px;
     text-decoration: none;
+    text-align: center;
     color: #000;
     font-family: "Cookie", cursive, sans-serif;
     transition: transform 0.2s;

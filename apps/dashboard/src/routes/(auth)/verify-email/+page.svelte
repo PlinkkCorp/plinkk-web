@@ -9,8 +9,8 @@
   <title>Email vérifié — Plinkk</title>
 </svelte:head>
 
-<main class="min-h-screen bg-slate-950 flex items-center justify-center p-4 sm:p-6">
-  <div class="max-w-md w-full text-center space-y-8 animate-pop-in">
+<main class="min-h-screen bg-slate-950 flex items-center justify-center p-4 sm:p-6 overflow-x-clip">
+  <div class="max-w-md w-full min-w-0 text-center space-y-8 animate-pop-in">
     <div class="flex justify-center">
       <div class="w-24 h-24 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 shadow-lg shadow-emerald-500/10">
         <svg
@@ -30,7 +30,7 @@
     </div>
 
     <div class="space-y-3">
-      <h1 class="text-3xl font-bold text-white">Email vérifié !</h1>
+      <h1 class="text-2xl sm:text-3xl font-bold text-white">Email vérifié !</h1>
       <p class="text-slate-400 leading-relaxed">
         Votre adresse email a bien été vérifiée. Vous pouvez maintenant fermer cette page ou continuer vers votre compte.
       </p>

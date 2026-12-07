@@ -267,7 +267,7 @@
 	<title>Administration — Plinkk</title>
 </svelte:head>
 
-<div class="space-y-8">
+<div class="space-y-8 min-w-0">
 	<PageHeader
 		title="Administration"
 		subtitle="Vue d'ensemble de la plateforme et gestion des utilisateurs."
@@ -281,54 +281,62 @@
 	</div>
 
 	{#if data.pendingThemes.length > 0 || data.pendingBugReports.length > 0}
-		<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+		<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 min-w-0">
 			{#if data.pendingThemes.length > 0}
-				<SectionCard title="Thèmes en attente" icon="palette">
-					{#snippet actions()}
-						<Button href="/admin/themes" variant="ghost" size="sm">Tout voir →</Button>
-					{/snippet}
-					<div class="divide-y divide-slate-800">
-						{#each data.pendingThemes.slice(0, 5) as theme (theme.id)}
-							<div class="py-3 flex items-center justify-between gap-3">
-								<div class="min-w-0">
-									<p class="text-sm font-medium text-white truncate">{theme.name}</p>
-									<p class="text-xs text-slate-400 truncate">
-										Mis à jour le {formatDate(theme.updatedAt)}
-									</p>
+				<div class="min-w-0">
+					<SectionCard title="Thèmes en attente" icon="palette">
+						{#snippet actions()}
+							<Button href="/admin/themes" variant="ghost" size="sm">Tout voir →</Button>
+						{/snippet}
+						<div class="divide-y divide-slate-800">
+							{#each data.pendingThemes.slice(0, 5) as theme (theme.id)}
+								<div class="py-3 flex items-center justify-between gap-3">
+									<div class="min-w-0 flex-1">
+										<p class="text-sm font-medium text-white truncate">{theme.name}</p>
+										<p class="text-xs text-slate-400 truncate">
+											Mis à jour le {formatDate(theme.updatedAt)}
+										</p>
+									</div>
+									<div class="shrink-0">
+										<Button href="/admin/themes/{theme.id}" variant="secondary" size="sm">
+											Aperçu
+										</Button>
+									</div>
 								</div>
-								<Button href="/admin/themes/{theme.id}" variant="secondary" size="sm">
-									Aperçu
-								</Button>
-							</div>
-						{/each}
-					</div>
-				</SectionCard>
+							{/each}
+						</div>
+					</SectionCard>
+				</div>
 			{/if}
 
 			{#if data.pendingBugReports.length > 0}
-				<SectionCard title="Bug reports récents" icon="bug">
-					{#snippet actions()}
-						<Button href="/admin/bug-reports" variant="ghost" size="sm">Tout voir →</Button>
-					{/snippet}
-					<div class="divide-y divide-slate-800">
-						{#each data.pendingBugReports as report (report.id)}
-							<div class="py-3 flex items-center justify-between gap-3">
-								<div class="min-w-0">
-									<p class="text-sm font-medium text-white truncate">{report.message}</p>
-									<p class="text-xs text-slate-400 truncate">
-										{report.user?.userName || 'Anonyme'} • {formatDate(report.createdAt)}
-									</p>
+				<div class="min-w-0">
+					<SectionCard title="Bug reports récents" icon="bug">
+						{#snippet actions()}
+							<Button href="/admin/bug-reports" variant="ghost" size="sm">Tout voir →</Button>
+						{/snippet}
+						<div class="divide-y divide-slate-800">
+							{#each data.pendingBugReports as report (report.id)}
+								<div class="py-3 flex items-center justify-between gap-3">
+									<div class="min-w-0 flex-1">
+										<p class="text-sm font-medium text-white truncate">{report.message}</p>
+										<p class="text-xs text-slate-400 truncate">
+											{report.user?.userName || 'Anonyme'} • {formatDate(report.createdAt)}
+										</p>
+									</div>
+									<div class="shrink-0">
+										<AdminStatusBadge status={report.status} />
+									</div>
 								</div>
-								<AdminStatusBadge status={report.status} />
-							</div>
-						{/each}
-					</div>
-				</SectionCard>
+							{/each}
+						</div>
+					</SectionCard>
+				</div>
 			{/if}
 		</div>
 	{/if}
 
-	<div class="space-y-4">
+	<div class="space-y-4 min-w-0">
 		<AdminFilterBar
 			bind:search
 			searchPlaceholder="Rechercher par pseudo, email, slug ou ID..."
@@ -472,8 +480,8 @@
 
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 				<SectionCard title="Rôle">
-					<div class="flex items-center gap-2">
-						<div class="flex-1">
+					<div class="flex flex-col sm:flex-row sm:items-center gap-2">
+						<div class="flex-1 min-w-0">
 							<FormSelect bind:value={editRoleId} ariaLabel="Rôle">
 								{#each userDetail.roles as r (r.id)}
 									<option value={r.id}>{r.name}</option>
@@ -513,19 +521,21 @@
 				<SectionCard title="Plinkks ({userDetail.plinkks.length})">
 					<div class="divide-y divide-slate-800">
 						{#each userDetail.plinkks as p (p.id)}
-							<div class="py-2.5 flex items-center justify-between gap-3 text-xs">
-								<div class="min-w-0">
+							<div class="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 text-xs">
+								<div class="min-w-0 flex-1">
 									<span class="font-medium text-white">{p.name}</span>
 									<span class="text-slate-400 ml-2">/{p.slug}</span>
 									<span class="text-slate-500 ml-2">({p.views} vues)</span>
 								</div>
-								<Button
-									variant={p.isActive ? 'secondary' : 'danger'}
-									size="sm"
-									onclick={() => togglePlinkkActive(p.id, p.isActive)}
-								>
-									{p.isActive ? 'Actif' : 'Désactivé'}
-								</Button>
+								<div class="shrink-0">
+									<Button
+										variant={p.isActive ? 'secondary' : 'danger'}
+										size="sm"
+										onclick={() => togglePlinkkActive(p.id, p.isActive)}
+									>
+										{p.isActive ? 'Actif' : 'Désactivé'}
+									</Button>
+								</div>
 							</div>
 						{/each}
 					</div>
@@ -564,10 +574,10 @@
 								Révoquer le bannissement email
 							</Button>
 						{:else}
-							<div class="flex-1">
+							<div class="flex-1 min-w-0">
 								<FormInput type="text" bind:value={banReason} placeholder="Raison du ban" ariaLabel="Raison du ban" />
 							</div>
-							<div class="w-44">
+							<div class="w-full sm:w-44">
 								<FormInput type="number" bind:value={banMinutes} placeholder="Durée (min, vide = perm)" ariaLabel="Durée en minutes" />
 							</div>
 							<Button variant="danger" size="sm" disabled={savingAction} onclick={banUserEmail}>

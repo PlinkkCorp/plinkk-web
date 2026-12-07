@@ -58,7 +58,7 @@
 			<div 
 				class="flex items-center gap-3 w-full rounded-xl border border-slate-800 bg-slate-900/50 px-3 py-3 select-none hover:border-slate-700 transition-colors {visible ? '' : 'opacity-50'}"
 			>
-				<div class="flex flex-col gap-1">
+				<div class="flex flex-col gap-1 shrink-0">
 					<Button
 						variant="ghost"
 						size="sm"
@@ -77,12 +77,12 @@
 					/>
 				</div>
 
-				<div class="text-sm font-medium text-slate-200">
+				<div class="text-sm font-medium text-slate-200 flex-1 min-w-0 truncate">
 					{LABELS[key] || key}
 				</div>
 
 				{#if !visible}
-					<span class="ml-auto text-xs text-slate-400 italic">(masqué)</span>
+					<span class="ml-auto text-xs text-slate-400 italic shrink-0">(masqué)</span>
 				{/if}
 			</div>
 		{/each}

@@ -103,7 +103,7 @@
 	<title>Bug Reports — Admin Plinkk</title>
 </svelte:head>
 
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
 	<PageHeader
 		title="Bug Reports"
 		subtitle="Suivez les retours utilisateurs et répondez directement dans le fil."
@@ -180,7 +180,7 @@
 >
 	{#if selectedReport}
 		<div class="space-y-5">
-			<div class="flex items-center justify-between gap-3">
+			<div class="flex flex-wrap items-center justify-between gap-3">
 				<AdminStatusBadge status={selectedReport.status} size="md" />
 				<div class="flex items-center gap-2">
 					<Button
@@ -204,10 +204,10 @@
 				{#each selectedReport.thread as msg (msg.id)}
 					<div
 						class="p-3.5 rounded-2xl border text-sm {msg.from === 'admin'
-							? 'bg-violet-600/10 border-violet-500/20 ml-6'
-							: 'bg-slate-950 border-slate-800 mr-6'}"
+							? 'bg-violet-600/10 border-violet-500/20 ml-3 sm:ml-6'
+							: 'bg-slate-950 border-slate-800 mr-3 sm:mr-6'}"
 					>
-						<div class="flex items-center justify-between gap-2 mb-1 text-[11px] text-slate-400">
+						<div class="flex flex-wrap items-center justify-between gap-2 mb-1 text-[11px] text-slate-400">
 							<span class="font-semibold text-slate-200">{msg.userName}</span>
 							<span>{formatDate(msg.createdAt)}</span>
 						</div>
@@ -224,7 +224,7 @@
 						placeholder="Écrire une réponse à l'utilisateur..."
 						ariaLabel="Réponse"
 					/>
-					<div class="flex items-center justify-between gap-3">
+					<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
 						<FormSelect bind:value={replyStatus} ariaLabel="Statut après réponse">
 							<option value="IN_PROGRESS">Marquer En cours</option>
 							<option value="RESOLVED">Marquer Résolu</option>

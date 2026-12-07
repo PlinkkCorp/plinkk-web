@@ -81,20 +81,20 @@
 </script>
 
 <div class="discord-box form-box transition-all duration-500 overflow-visible">
-  <button type="button" class="form-toggle-btn" on:click={toggleForm}>
+  <button type="button" class="form-toggle-btn min-w-0" on:click={toggleForm}>
     <img
       src={link.icon || 'https://cdn.plinkk.fr/plinkk-image/icons/mail.svg'}
       alt=""
-      class="w-6 h-6 object-contain icon-img"
+      class="w-6 h-6 shrink-0 object-contain icon-img"
       style={isLight ? 'filter: brightness(0);' : ''}
       loading="lazy"
     />
-    <span style="color: {isLight ? '#000000' : (profileData.buttonTextColor || '#fff')}">
+    <span class="min-w-0 flex-1 text-left break-words" style="color: {isLight ? '#000000' : (profileData.buttonTextColor || '#fff')}">
       {link.text || 'Contactez-nous'}
     </span>
 
     <div
-      class="action-container"
+      class="action-container shrink-0"
       style="background: {isLight ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)'}"
     >
       <span class="action-text">{isOpen ? 'Fermer' : 'Ouvrir'}</span>
@@ -227,7 +227,9 @@
 
   .form-field-wrapper input,
   .form-field-wrapper textarea {
+    box-sizing: border-box;
     width: 100%;
+    min-width: 0;
     padding: 10px 12px;
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.05);

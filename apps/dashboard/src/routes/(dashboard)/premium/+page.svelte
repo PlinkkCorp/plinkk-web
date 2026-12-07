@@ -86,7 +86,7 @@
 	<title>Premium — Plinkk</title>
 </svelte:head>
 
-<div class="space-y-8">
+<div class="space-y-8 min-w-0">
 	<PageHeader
 		title="Plinkk Premium"
 		subtitle="Passez à la vitesse supérieure : fonctionnalités avancées, thèmes exclusifs et support prioritaire."
@@ -112,7 +112,7 @@
 	<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
 		{#each plans as plan (plan.name)}
 			<div
-				class="rounded-3xl p-6 flex flex-col justify-between border transition-all {plan.highlight
+				class="rounded-3xl p-6 flex flex-col justify-between border transition-all min-w-0 {plan.highlight
 					? 'bg-gradient-to-b from-violet-950/60 to-slate-900 border-violet-500/50 shadow-xl shadow-violet-950/30'
 					: 'bg-slate-900/70 border-slate-800'}"
 			>

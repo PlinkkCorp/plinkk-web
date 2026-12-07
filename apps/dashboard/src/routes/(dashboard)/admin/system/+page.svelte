@@ -80,7 +80,7 @@
 	<title>Système — Admin Plinkk</title>
 </svelte:head>
 
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
 	<PageHeader title="Santé du système" subtitle="Métriques serveur et tâches de maintenance.">
 		{#snippet actions()}
 			<RefreshButton {loading} onClick={fetchStats} ariaLabel="Actualiser" />
@@ -116,15 +116,15 @@
 				</div>
 
 				{#if scriptOutput}
-					<div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
+					<div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2 min-w-0">
 						<p class="text-xs font-mono text-slate-400">
 							Résultat : <strong class="text-white">{scriptOutput.script}</strong>
 						</p>
 						{#if scriptOutput.stdout}
-							<pre class="text-xs text-emerald-300 overflow-x-auto">{scriptOutput.stdout}</pre>
+							<pre class="text-xs text-emerald-300 overflow-x-auto max-w-full">{scriptOutput.stdout}</pre>
 						{/if}
 						{#if scriptOutput.stderr || scriptOutput.error}
-							<pre class="text-xs text-rose-400 overflow-x-auto">{scriptOutput.stderr || scriptOutput.error}</pre>
+							<pre class="text-xs text-rose-400 overflow-x-auto max-w-full">{scriptOutput.stderr || scriptOutput.error}</pre>
 						{/if}
 					</div>
 				{/if}

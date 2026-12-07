@@ -580,7 +580,7 @@
 	<title>Mon Compte — Plinkk</title>
 </svelte:head>
 
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
 	<PageHeader title="Mon Compte" subtitle="Gérez votre profil, sécurité, préférences et intégrations." />
 
 	<!-- Tabs Navigation -->
@@ -593,7 +593,7 @@
 
 	<!-- Tab: Profile -->
 	{#if activeTab === 'profile'}
-		<div class="space-y-6">
+		<div class="space-y-6 min-w-0">
 			<SectionCard>
 				<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
 					<div class="flex items-center gap-5 min-w-0">
@@ -664,7 +664,7 @@
 
 	<!-- Tab: Security -->
 	{:else if activeTab === 'security'}
-		<div class="space-y-6">
+		<div class="space-y-6 min-w-0">
 			<SettingsGroup title="Confidentialité par page" description="Contrôlez la visibilité de vos Plinkks.">
 				{#snippet actions()}
 					{#if pages.length > 0}
@@ -815,7 +815,7 @@
 
 	<!-- Tab: Developer -->
 	{:else if activeTab === 'developer'}
-		<div class="space-y-6">
+		<div class="space-y-6 min-w-0">
 			<SectionCard title="Clé API">
 				<div class="space-y-4">
 					<div class="flex flex-col sm:flex-row gap-3">
@@ -825,7 +825,7 @@
 							value={apiKey || 'Aucune clé générée'}
 							className="flex-1 min-w-0 font-mono"
 						/>
-						<div class="flex gap-2 shrink-0">
+						<div class="flex flex-wrap gap-2 shrink-0">
 							<Button variant="secondary" onclick={() => copyText(apiKey, 'Clé API copiée')}>
 								Copier
 							</Button>
@@ -879,14 +879,14 @@
 						<div class="md:col-span-2 space-y-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800">
 							<div>
 								<label for="dom-txt" class="block text-xs text-slate-400 mb-1">Enregistrement TXT (vérification)</label>
-								<div class="flex gap-2">
+								<div class="flex flex-wrap sm:flex-nowrap gap-2">
 									<FormInput id="dom-txt" readonly value={domainTxt} className="flex-1 min-w-0 font-mono" />
 									<Button variant="secondary" size="sm" onclick={() => copyText(domainTxt, 'TXT copié')}>Copier</Button>
 								</div>
 							</div>
 							<div>
 								<label for="dom-cname" class="block text-xs text-slate-400 mb-1">Enregistrement CNAME</label>
-								<div class="flex gap-2">
+								<div class="flex flex-wrap sm:flex-nowrap gap-2">
 									<FormInput id="dom-cname" readonly value={domainCname} className="flex-1 min-w-0 font-mono" />
 									<Button variant="secondary" size="sm" onclick={() => copyText(domainCname, 'CNAME copié')}>Copier</Button>
 								</div>
@@ -937,7 +937,7 @@
 			{:else}
 				<div class="divide-y divide-slate-800 rounded-2xl border border-slate-800 overflow-hidden">
 					{#each connections as conn (conn.provider)}
-						<div class="p-4 bg-slate-950/60 flex items-center justify-between gap-4">
+						<div class="p-4 bg-slate-950/60 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
 							<div class="min-w-0">
 								<p class="text-sm font-semibold text-white capitalize">{conn.provider}</p>
 								<p class="text-xs text-slate-400 truncate">{conn.email || conn.name || 'Connecté'}</p>
@@ -966,7 +966,7 @@
 			<label for="edit-uname" class="block text-sm font-medium text-slate-300 mb-1.5">Nom d'utilisateur</label>
 			<FormInput id="edit-uname" type="text" bind:value={editUsername} required />
 		</div>
-		<div class="flex justify-end gap-3 pt-2">
+		<div class="flex flex-wrap justify-end gap-3 pt-2">
 			<Button variant="secondary" onclick={() => (editProfileOpen = false)}>Annuler</Button>
 			<Button type="submit" variant="primary" loading={savingProfile} disabled={savingProfile}>
 				{savingProfile ? 'Enregistrement...' : 'Enregistrer'}
@@ -1010,7 +1010,7 @@
 				className="text-center tracking-widest font-mono"
 			/>
 		</div>
-		<div class="flex justify-end gap-3 pt-2">
+		<div class="flex flex-wrap justify-end gap-3 pt-2">
 			<Button variant="secondary" onclick={() => (enable2faOpen = false)}>Annuler</Button>
 			<Button type="submit" variant="primary" loading={twoFactorBusy} disabled={twoFactorBusy}>
 				{twoFactorBusy ? 'Vérification...' : 'Confirmer'}
@@ -1032,7 +1032,7 @@
 			placeholder="000000"
 			className="text-center tracking-widest font-mono"
 		/>
-		<div class="flex justify-end gap-3 pt-2">
+		<div class="flex flex-wrap justify-end gap-3 pt-2">
 			<Button variant="secondary" onclick={() => (disable2faOpen = false)}>Annuler</Button>
 			<Button type="submit" variant="danger" loading={twoFactorBusy} disabled={twoFactorBusy}>
 				{twoFactorBusy ? 'Désactivation...' : 'Désactiver'}
@@ -1070,7 +1070,7 @@
 			<label for="del-otp" class="block text-sm text-slate-300 mb-1.5">Code OTP</label>
 			<FormInput id="del-otp" type="text" bind:value={deleteOtp} required />
 		</div>
-		<div class="flex justify-end gap-3 pt-2">
+		<div class="flex flex-wrap justify-end gap-3 pt-2">
 			<Button variant="secondary" onclick={() => (deleteModalOpen = false)}>Annuler</Button>
 			<Button type="submit" variant="danger" loading={deletingAccount} disabled={deletingAccount}>
 				{deletingAccount ? 'Suppression...' : 'Supprimer définitivement'}

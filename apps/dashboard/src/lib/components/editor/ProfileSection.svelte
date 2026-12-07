@@ -43,7 +43,7 @@
 	</div>
 	
 	<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-		<label class="block space-y-2">
+		<label class="block space-y-2 min-w-0">
 			<span class="text-sm font-medium text-slate-300 flex items-center gap-2">
 				Lien du profil 
 				<span class="info-i" title="Lien externe vers ton profil principal">i</span>
@@ -56,7 +56,7 @@
 			/>
 		</label>
 
-		<label class="block space-y-2">
+		<label class="block space-y-2 min-w-0">
 			<span class="text-sm font-medium text-slate-300 flex items-center gap-2">
 				Texte du site 
 				<span class="info-i" title="Texte court affiché à côté du lien">i</span>
@@ -66,7 +66,7 @@
 					type={maskedFields.profileSiteText ? 'password' : 'text'}
 					value={plinkk.profileSiteText || ''}
 					oninput={(e) => handleInput('profileSiteText', e.currentTarget.value)}
-					class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition-all outline-none text-slate-200" 
+					class="w-full pl-4 pr-10 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition-all outline-none text-slate-200" 
 				/>
 				<button 
 					type="button" 
@@ -86,7 +86,7 @@
 			</div>
 		</label>
 
-		<label class="block space-y-2">
+		<label class="block space-y-2 min-w-0">
 			<span class="text-sm font-medium text-slate-300 flex items-center gap-2">
 				Nom affiché 
 				<span class="info-i" title="Nom public visible sur ta page">i</span>
@@ -98,7 +98,7 @@
 			/>
 		</label>
 
-		<label class="block space-y-2">
+		<label class="block space-y-2 min-w-0">
 			<span class="text-sm font-medium text-slate-300 flex items-center gap-2">
 				Email 
 				<span class="info-i" title="Adresse e‑mail de contact">i</span>
@@ -108,7 +108,7 @@
 					type={maskedFields.email ? 'password' : 'email'}
 					value={plinkk.email || user.email || ''}
 					oninput={(e) => handleInput('email', e.currentTarget.value)}
-					class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition-all outline-none text-slate-200" 
+					class="w-full pl-4 pr-10 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition-all outline-none text-slate-200" 
 				/>
 				<button 
 					type="button" 
@@ -128,13 +128,13 @@
 			</div>
 		</label>
 
-		<label class="block space-y-2">
+		<label class="block space-y-2 min-w-0">
 			<span class="text-sm font-medium text-slate-300 flex items-center gap-2">
 				Image de profil (URL) 
 				<span class="info-i" title="URL d’une image carrée">i</span>
 			</span>
-			<div class="flex items-center gap-2">
-				<div class="flex-1">
+			<div class="flex items-center gap-2 min-w-0">
+				<div class="flex-1 min-w-0">
 					<FormInput
 						type="url"
 						value={plinkk.profileImage || ''}
@@ -153,18 +153,18 @@
 			</div>
 		</label>
 
-		<label class="block space-y-2">
+		<label class="block space-y-2 min-w-0">
 			<span class="text-sm font-medium text-slate-300 flex items-center gap-2">
 				Icône de profil (URL) 
 				<span class="info-i" title="Petite icône affichée près de ton nom">i</span>
 			</span>
-			<div class="flex items-center gap-2">
-				<div class="relative flex-1">
+			<div class="flex items-center gap-2 min-w-0">
+				<div class="relative flex-1 min-w-0">
 					<input 
 						type={maskedFields.profileIcon ? 'password' : 'url'}
 						value={plinkk.profileIcon || ''}
 						oninput={(e) => handleInput('profileIcon', e.currentTarget.value)}
-						class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition-all outline-none text-slate-200" 
+						class="w-full pl-4 pr-10 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition-all outline-none text-slate-200" 
 					/>
 					<button 
 						type="button" 

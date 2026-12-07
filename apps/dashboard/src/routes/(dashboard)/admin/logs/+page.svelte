@@ -72,7 +72,7 @@
 	<title>Logs — Admin Plinkk</title>
 </svelte:head>
 
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
 	<PageHeader
 		title="Journaux d'audit"
 		subtitle="Historique des actions administrateurs et utilisateurs."
@@ -87,21 +87,23 @@
 		}}
 	>
 		{#snippet filters()}
-			<Tabs
-				tabs={[
-					{ id: 'admin', label: 'Admin' },
-					{ id: 'user', label: 'Utilisateurs' }
-				]}
-				active={tab}
-				onchange={(id) => {
-					tab = id as 'admin' | 'user';
-					page = 1;
-					fetchLogs();
-				}}
-				label="Source des logs"
-			/>
+			<div class="max-w-full overflow-x-auto no-scrollbar">
+				<Tabs
+					tabs={[
+						{ id: 'admin', label: 'Admin' },
+						{ id: 'user', label: 'Utilisateurs' }
+					]}
+					active={tab}
+					onchange={(id) => {
+						tab = id as 'admin' | 'user';
+						page = 1;
+						fetchLogs();
+					}}
+					label="Source des logs"
+				/>
+			</div>
 
-			<div class="w-36">
+			<div class="w-full sm:w-36">
 				<FormInput type="text" bind:value={targetIdFilter} placeholder="Target ID..." ariaLabel="Target ID" />
 			</div>
 
@@ -206,6 +208,6 @@
 	onClose={() => (selectedLog = null)}
 >
 	{#if selectedLog}
-		<pre class="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-xs text-slate-300 overflow-x-auto max-h-96">{JSON.stringify(selectedLog, null, 2)}</pre>
+		<pre class="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-xs text-slate-300 overflow-x-auto max-w-full max-h-96">{JSON.stringify(selectedLog, null, 2)}</pre>
 	{/if}
 </Modal>

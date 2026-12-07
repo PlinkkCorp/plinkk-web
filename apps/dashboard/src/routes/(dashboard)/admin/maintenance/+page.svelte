@@ -59,7 +59,7 @@
 	<title>Maintenance — Admin Plinkk</title>
 </svelte:head>
 
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
 	<PageHeader
 		title="Mode Maintenance"
 		subtitle="Activez une page de maintenance et gérez les accès autorisés."
@@ -73,11 +73,11 @@
 		{/snippet}
 	</PageHeader>
 
-	<div class="max-w-3xl">
+	<div class="max-w-3xl min-w-0">
 		<SectionCard title="Configuration" icon="wrench">
 			<form onsubmit={saveMaintenance} class="space-y-6">
 				<label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-950 border border-slate-800 cursor-pointer">
-					<div>
+					<div class="min-w-0">
 						<p class="font-semibold text-white text-sm">Activer le mode maintenance</p>
 						<p class="text-xs text-slate-400">Bloque l'accès public sauf pour les rôles et IPs whitelistés.</p>
 					</div>

@@ -11,7 +11,7 @@
 
 <OnboardingModal {user} plinkkUrl="{frontendUrl}/p/{plinkk?.slug || user?.id}" />
 
-<div class="space-y-8">
+<div class="space-y-8 min-w-0">
 	<EmailVerificationBanner {user} />
 
 	{#if !user.isPremium}
@@ -38,13 +38,13 @@
 		</div>
 	{/if}
 
-	<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-linear-to-r from-slate-900 to-slate-800 p-8 rounded-3xl border border-slate-800 relative overflow-hidden">
+	<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-linear-to-r from-slate-900 to-slate-800 p-5 sm:p-8 rounded-3xl border border-slate-800 relative overflow-hidden">
 		<div class="absolute top-0 right-0 w-64 h-64 bg-violet-600/20 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
-		<div class="relative z-10">
-			<h1 class="text-3xl md:text-4xl font-bold text-white mb-2">Bonjour, <span class="text-transparent bg-clip-text bg-linear-to-r from-violet-400 to-fuchsia-400">{user?.userName || 'Créateur'}</span> 👋</h1>
-			<p class="text-slate-400 text-lg">Prêt à développer votre audience aujourd'hui ?</p>
+		<div class="relative z-10 min-w-0">
+			<h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2 break-words">Bonjour, <span class="text-transparent bg-clip-text bg-linear-to-r from-violet-400 to-fuchsia-400">{user?.userName || 'Créateur'}</span> 👋</h1>
+			<p class="text-slate-400 text-base sm:text-lg">Prêt à développer votre audience aujourd'hui ?</p>
 		</div>
-		<div class="flex gap-3 relative z-10">
+		<div class="flex flex-wrap gap-3 relative z-10">
 			<a href="/p/{plinkk?.slug || user?.id}" target="_blank" class="px-5 py-3 bg-slate-700/50 hover:bg-slate-700 text-white rounded-xl border border-slate-600 transition-all flex items-center gap-2">
 				<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 					<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
@@ -64,7 +64,7 @@
 	</div>
 
 	<div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
-		<div class="space-y-8">
+		<div class="space-y-8 min-w-0">
 			<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 				<div class="bg-slate-900/50 border border-slate-800 p-6 rounded-2xl hover:border-slate-700 transition-colors">
 					<div class="flex items-center justify-between mb-4">
@@ -146,7 +146,7 @@
 			</div>
 
 			<div class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden">
-				<div class="p-6 border-b border-slate-800 flex justify-between items-center">
+				<div class="p-4 sm:p-6 border-b border-slate-800 flex flex-wrap justify-between items-center gap-3">
 					<h3 class="font-semibold text-white text-lg">Vos liens performants</h3>
 					<a href="/edit" class="text-sm text-violet-400 hover:text-violet-300 font-medium">Voir tout →</a>
 				</div>
@@ -192,9 +192,9 @@
 			</div>
 		</div>
 
-		<div>
+		<div class="min-w-0">
 			<div class="sticky top-8">
-				<div class="bg-slate-900 border border-slate-800 rounded-[2.5rem] p-6 shadow-2xl shadow-black/50 relative overflow-hidden">
+				<div class="bg-slate-900 border border-slate-800 rounded-[2.5rem] p-4 sm:p-6 shadow-2xl shadow-black/50 relative overflow-hidden">
 					<div class="absolute top-0 left-0 w-full h-32 bg-linear-to-b from-violet-900/20 to-transparent pointer-events-none"></div>
 
 					<div class="flex items-center justify-between mb-6 relative z-10">
@@ -208,7 +208,7 @@
 						</a>
 					</div>
 
-					<div class="relative mx-auto border-slate-950 bg-slate-950 border-10 rounded-[3rem] h-150 w-75 shadow-xl ring-1 ring-slate-800">
+					<div class="relative mx-auto border-slate-950 bg-slate-950 border-10 rounded-[3rem] h-135 sm:h-150 w-full max-w-75 shadow-xl ring-1 ring-slate-800">
 						<div class="absolute top-0 left-1/2 transform -translate-x-1/2 w-1/3 h-6 bg-slate-950 rounded-b-2xl z-20"></div>
 
 						<div class="w-full h-full rounded-[2.3rem] overflow-hidden bg-white relative z-10">

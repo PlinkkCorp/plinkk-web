@@ -116,7 +116,7 @@
 					<span class="text-slate-500 font-medium md:col-span-3 lg:col-span-2 uppercase tracking-widest text-[10px]">
 						Expiration
 					</span>
-					<div class="md:col-span-9 lg:col-span-10 flex items-center gap-3">
+					<div class="md:col-span-9 lg:col-span-10 flex flex-wrap items-center gap-3">
 						<span class="px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm {isExpired ? 'text-rose-400' : 'text-slate-300'}">
 							{new Date(data.redirect.expiresAt).toLocaleDateString('fr-FR', {
 								day: 'numeric',

@@ -33,30 +33,30 @@
 		</div>
 	</div>
 
-	<div class="mx-auto max-w-7xl px-6 lg:px-8 py-24 sm:py-32">
+	<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-32">
 		<!-- Hero -->
 		<div class="mx-auto max-w-3xl text-center feat-reveal">
 			<span class="section-badge bg-violet-500/10 text-violet-400 ring-1 ring-inset ring-violet-500/20 mb-6">
 				Toutes les fonctionnalités
 			</span>
-			<h1 class="text-4xl font-bold tracking-tight text-white sm:text-6xl bg-clip-text bg-linear-to-r from-white via-slate-200 to-slate-400">
-				Tout ce qu'il faut pour<br>votre page de liens.
+			<h1 class="text-3xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl bg-clip-text bg-linear-to-r from-white via-slate-200 to-slate-400">
+				Tout ce qu'il faut pour<br class="hidden sm:inline"> votre page de liens.
 			</h1>
-			<p class="mt-6 text-lg leading-8 text-slate-400 max-w-2xl mx-auto">
+			<p class="mt-6 text-base sm:text-lg leading-7 sm:leading-8 text-slate-400 max-w-2xl mx-auto">
 				Personnalisez votre thème, suivez vos clics en direct et gérez vos redirections depuis un seul tableau de bord.
 			</p>
-			<div class="mt-8 flex items-center justify-center gap-4">
-				<a href="{dashboardUrl}/login#signup" class="rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/25 hover:bg-violet-500 transition-all hover:scale-105 hover:shadow-violet-500/40">
+			<div class="mt-8 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 sm:gap-4">
+				<a href="{dashboardUrl}/login#signup" class="rounded-xl bg-violet-600 px-6 py-3 text-center text-sm font-semibold text-white shadow-lg shadow-violet-500/25 hover:bg-violet-500 transition-all hover:scale-105 hover:shadow-violet-500/40">
 					Commencer gratuitement
 				</a>
-				<a href="/pricing" class="rounded-xl bg-white/5 px-6 py-3 text-sm font-semibold text-slate-300 ring-1 ring-inset ring-white/10 hover:bg-white/10 hover:text-white transition-all">
+				<a href="/pricing" class="rounded-xl bg-white/5 px-6 py-3 text-center text-sm font-semibold text-slate-300 ring-1 ring-inset ring-white/10 hover:bg-white/10 hover:text-white transition-all">
 					Voir les tarifs
 				</a>
 			</div>
 		</div>
 
 		<!-- Profils & Pages Section -->
-		<section class="mt-32 feat-reveal">
+		<section class="mt-16 sm:mt-24 lg:mt-32 feat-reveal">
 			<div class="flex flex-col items-center text-center mb-12">
 				<h2 class="text-3xl font-bold text-white sm:text-4xl">Votre page, votre identité</h2>
 				<p class="mt-3 text-slate-400 max-w-xl">Adaptez la mise en page, les couleurs et les polices à votre projet.</p>

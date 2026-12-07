@@ -85,9 +85,9 @@
 
 <main class="relative overflow-hidden">
 	<!-- Hero Section -->
-	<section class="hero-shell relative min-h-screen flex items-center px-6 py-24 lg:py-14 overflow-hidden">
+	<section class="hero-shell relative min-h-screen flex items-center px-4 sm:px-6 py-20 sm:py-24 lg:py-14 overflow-hidden">
 		<div class="hero-grid absolute inset-0 pointer-events-none" aria-hidden="true"></div>
-		<div class="hero-layout relative z-10 w-full text-center">
+		<div class="hero-layout relative z-10 w-full min-w-0 text-center">
 			<h1 class="reveal hero-title">
 				Tous vos liens sur une page.
 				<span class="hero-title-accent">Rapide, claire, à votre image.</span>
@@ -95,10 +95,10 @@
 			<p class="reveal reveal-delay-2 hero-subtitle">
 				Rassemblez vos réseaux, vos projets et vos offres sur une page rapide à charger et simple à personnaliser.
 			</p>
-			<div class="reveal hero-input-stack mx-auto max-w-2xl px-4">
+			<div class="reveal hero-input-stack mx-auto max-w-2xl px-0 sm:px-4">
 				<form on:submit|preventDefault={() => {}}>
 					<div class="hero-input-wrap flex flex-col sm:flex-row items-stretch gap-2">
-						<div class="flex-1">
+						<div class="flex-1 min-w-0">
 							<FormInput
 								type="email"
 								required
@@ -112,7 +112,7 @@
 						</Button>
 					</div>
 				</form>
-				<div class="hero-strip mt-4 flex justify-center gap-4 flex-wrap text-xs text-slate-400">
+				<div class="hero-strip mt-4 flex justify-center gap-2 sm:gap-4 flex-wrap text-xs text-slate-400">
 					<span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/10 bg-white/5">
 						<svg class="w-3.5 h-3.5 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
 						Gratuit pour commencer
@@ -131,7 +131,7 @@
 	</section>
 
 	<!-- Stats Section -->
-	<section class="py-32 px-6 lg:px-12 border-y border-white/5">
+	<section class="py-16 sm:py-24 lg:py-32 px-4 sm:px-6 lg:px-12 border-y border-white/5">
 		<div class="max-w-7xl mx-auto">
 			<div class="grid grid-cols-1 md:grid-cols-3 gap-12 lg:gap-24">
 				<div class="reveal text-center md:text-left">
@@ -177,6 +177,7 @@
 	.hero-title-accent {
 		background: linear-gradient(92deg, #8af9ef 0%, #63d8ff 42%, #ffd3a7 100%);
 		-webkit-background-clip: text;
+		background-clip: text;
 		-webkit-text-fill-color: transparent;
 	}
 	.hero-subtitle {

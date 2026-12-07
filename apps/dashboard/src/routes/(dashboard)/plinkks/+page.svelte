@@ -151,7 +151,7 @@
 
 <svelte:window onclick={() => (openMenuId = null)} />
 
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
 	<PageHeader title="Mes Plinkks" subtitle="Gérez vos pages et créez-en de nouvelles.">
 		{#snippet actions()}
 			{#if limitReached}
@@ -295,7 +295,7 @@
 						</div>
 					</div>
 
-					<div class="flex items-center justify-between gap-2 pt-4 border-t border-slate-800">
+					<div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-800">
 						<div class="flex items-center gap-2 text-xs text-slate-400 min-w-0">
 							<span class="flex items-center gap-1 shrink-0">
 								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -354,7 +354,7 @@
 					bind:value={newSlug}
 					required
 					pattern="[a-zA-Z0-9-_]+"
-					class="w-full pr-4 py-3 bg-transparent text-slate-200 outline-none text-sm"
+					class="w-full min-w-0 pr-4 py-3 bg-transparent text-slate-200 outline-none text-sm"
 					placeholder="mon-super-plinkk"
 				/>
 			</div>

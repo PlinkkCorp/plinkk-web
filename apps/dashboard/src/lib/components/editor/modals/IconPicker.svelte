@@ -85,8 +85,8 @@
 </script>
 
 <Modal bind:open={show} title="Sélectionner une image" size="xl" flush onClose={close}>
-	<div class="flex flex-col h-[70vh]">
-		<div class="px-4 py-2 border-b border-white/5">
+	<div class="flex flex-col h-[75dvh] sm:h-[70vh] min-h-0">
+		<div class="px-3 sm:px-4 py-2 border-b border-white/5 overflow-x-auto scrollbar-hide">
 			<Tabs
 				{tabs}
 				active={activeTab}
@@ -108,13 +108,13 @@
 				</div>
 				<div class="flex-1 overflow-y-auto p-4 custom-scrollbar">
 					{#if isLoadingIcons}
-						<div class="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-3">
+						<div class="grid grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-2.5 sm:gap-3">
 							{#each Array(12) as _}
 								<div class="aspect-square rounded-xl bg-white/5 animate-pulse"></div>
 							{/each}
 						</div>
 					{:else}
-						<div class="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-3">
+						<div class="grid grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-2.5 sm:gap-3">
 							{#each filteredIcons as icon}
 								<button 
 									onclick={() => handleSelect(icon.url || `https://cdn.plinkk.fr/plinkk-image/icons/${icon.slug}.svg`)}
@@ -145,7 +145,7 @@
 				</div>
 				<div class="flex-1 overflow-y-auto p-4 custom-scrollbar">
 					{#if isLoadingUploads}
-						<div class="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-4">
+						<div class="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3 sm:gap-4">
 							{#each Array(8) as _}
 								<div class="aspect-square rounded-xl bg-white/5 animate-pulse"></div>
 							{/each}
@@ -155,13 +155,13 @@
 							<EmptyState icon="image" title="Aucune image importée." reason="accumulating" />
 						</div>
 					{:else}
-						<div class="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-4">
+						<div class="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3 sm:gap-4">
 							{#each filteredUploads as upload}
 								<button 
 									onclick={() => handleSelect(upload.url)}
-									class="group aspect-square p-3 flex flex-col items-center justify-center gap-3 rounded-2xl bg-slate-950 border border-white/5 hover:border-violet-500/50 hover:bg-white/5 transition-all"
+									class="group aspect-square p-3 flex flex-col items-center justify-center gap-2 sm:gap-3 rounded-2xl bg-slate-950 border border-white/5 hover:border-violet-500/50 hover:bg-white/5 transition-all"
 								>
-									<div class="w-20 h-20 rounded-xl overflow-hidden bg-white/5 p-2">
+									<div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-white/5 p-2">
 										<img 
 											src={upload.url} 
 											alt={upload.name} 
@@ -177,7 +177,7 @@
 					{/if}
 				</div>
 			{:else if activeTab === 'gravatar'}
-				<div class="flex-1 flex flex-col items-center justify-center p-8 text-center">
+				<div class="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 text-center overflow-y-auto">
 					<div class="relative group mb-6">
 						<div class="absolute -inset-1 bg-gradient-to-tr from-violet-600 to-amber-500 rounded-full blur opacity-25 group-hover:opacity-50 transition-opacity"></div>
 						<div class="relative w-32 h-32 rounded-full border-4 border-slate-800 bg-slate-900 overflow-hidden shadow-2xl">
@@ -193,7 +193,7 @@
 					<h4 class="text-xl font-bold text-white mb-2">Votre image Gravatar</h4>
 					<p class="text-sm text-slate-400 max-w-sm mb-8 leading-relaxed">
 						Cette image est récupérée automatiquement via votre email <br/>
-						<span class="text-violet-400 font-medium">{email}</span>
+						<span class="text-violet-400 font-medium break-all">{email}</span>
 					</p>
 					<Button variant="primary" disabled={!gravatarUrl} onclick={() => handleSelect(gravatarUrl)}>
 						Utiliser cette image

@@ -81,20 +81,6 @@ export async function findUserById(userId: string) {
   return user;
 }
 
-export async function findUserWithRole(userId: string) {
-  return prisma.user.findUnique({
-    where: { id: userId },
-    include: { role: true },
-  });
-}
-
-export async function findUserWithRoleAndCosmetics(userId: string) {
-  return prisma.user.findUnique({
-    where: { id: userId },
-    include: { role: true, cosmetics: true },
-  });
-}
-
 export async function findAllUsersForAdmin(): Promise<UserWithPlinkks[]> {
   const users = await prisma.user.findMany({
     select: USER_WITH_PLINKKS_SELECT,

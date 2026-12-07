@@ -7,15 +7,16 @@ export const load: PageServerLoad = async ({ locals }) => {
 		throw redirect(302, '/login?returnTo=/partners');
 	}
 
-	const partners = await prisma.partner.findMany({
-		include: { quests: true, _count: { select: { quests: true } } },
-		orderBy: { order: 'asc' }
-	});
-
-	const completed = await prisma.userQuest.findMany({
-		where: { userId: locals.user.id },
-		select: { partnerQuestId: true }
-	});
+	const [partners, completed] = await Promise.all([
+		prisma.partner.findMany({
+			include: { quests: true, _count: { select: { quests: true } } },
+			orderBy: { order: 'asc' }
+		}),
+		prisma.userQuest.findMany({
+			where: { userId: locals.user.id },
+			select: { partnerQuestId: true }
+		})
+	]);
 
 	return {
 		partners: partners.map((p) => ({

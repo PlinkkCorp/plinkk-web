@@ -37,7 +37,7 @@ function getTotpSigningSecret(): Buffer {
 export function sanitizeReturnTo(value: string | null | undefined): string {
 	if (!value) return '/';
 	const trimmed = value.trim();
-	if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.includes('\\')) {
+	if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.includes('\\') || /[\x00-\x1f]/.test(trimmed)) {
 		return '/';
 	}
 	return trimmed;
@@ -178,7 +178,40 @@ export async function validateSession(event: RequestEvent) {
 		where: { id: sessionId },
 		include: {
 			user: {
-				include: { role: true }
+				select: {
+					id: true,
+					userName: true,
+					email: true,
+					publicEmail: true,
+					mustChangePassword: true,
+					twoFactorEnabled: true,
+					name: true,
+					emailVerified: true,
+					image: true,
+					lastLogin: true,
+					createdAt: true,
+					updatedAt: true,
+					roleId: true,
+					rankScore: true,
+					isPublic: true,
+					views: true,
+					isVerified: true,
+					isPartner: true,
+					selectedCustomThemeId: true,
+					slags: true,
+					hasPassword: true,
+					isPremium: true,
+					premiumUntil: true,
+					extraPlinkks: true,
+					extraRedirects: true,
+					extraQrCodes: true,
+					showPremiumUi: true,
+					premiumSource: true,
+					plinkkGems: true,
+					gravatarEmailSource: true,
+					onboardingCompleted: true,
+					role: true
+				}
 			}
 		}
 	});

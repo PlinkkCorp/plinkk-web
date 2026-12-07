@@ -58,6 +58,18 @@
 
 	let shareUrl = $state('');
 	let previewSvg = $state('');
+	let previewSvgSrc = $derived(
+		previewSvg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(previewSvg)}` : ''
+	);
+
+	function safeHref(raw: string): string {
+		try {
+			const parsed = new URL(raw);
+			return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? raw : '#';
+		} catch {
+			return raw.startsWith('/') ? raw : '#';
+		}
+	}
 	let previewError = $state('');
 	let previewTargetUrl = $state('');
 	let saveStatus = $state('Autosave activé pour les modifications.');
@@ -648,9 +660,9 @@
 				<div class="bg-slate-800 rounded-xl p-4 flex items-center justify-center min-h-[260px]">
 					{#if previewError}
 						<p class="text-sm text-rose-400 text-center">{previewError}</p>
-					{:else if previewSvg}
-						<div class="w-full max-w-[240px] [&_svg]:w-full [&_svg]:h-auto {rounded ? 'rounded-2xl overflow-hidden' : ''}">
-							{@html previewSvg}
+					{:else if previewSvgSrc}
+						<div class="w-full max-w-[240px] {rounded ? 'rounded-2xl overflow-hidden' : ''}">
+							<img src={previewSvgSrc} alt="Prévisualisation du QR code" class="w-full h-auto block" />
 						</div>
 					{:else}
 						<p class="text-sm text-slate-400">Chargement...</p>
@@ -660,7 +672,7 @@
 				<div class="mt-4 pt-4 border-t border-slate-800">
 					<p class="text-xs text-slate-400 mb-1">Lien du QR code</p>
 					<a
-						href={displayPreviewLink}
+						href={safeHref(displayPreviewLink)}
 						target="_blank"
 						rel="noopener noreferrer"
 						class="text-xs text-violet-400 hover:text-violet-300 break-all"

@@ -20,7 +20,18 @@ export async function getPlinkkWithDetails(id: string, userId: string) {
   return prisma.plinkk.findFirst({
     where: { id, userId },
     include: {
-      user: true,
+      user: {
+        select: {
+          id: true,
+          userName: true,
+          email: true,
+          publicEmail: true,
+          image: true,
+          isVerified: true,
+          isPartner: true,
+          isPremium: true,
+        },
+      },
       settings: true,
       links: true,
       background: true,
@@ -31,33 +42,6 @@ export async function getPlinkkWithDetails(id: string, userId: string) {
       categories: true,
     },
   });
-}
-
-export async function getPlinkkConfig(plinkkId: string, userId: string) {
-  const [settings, user, background, neonColors, labels, socialIcon, statusbar, links, categories] =
-    await Promise.all([
-      prisma.plinkkSettings.findUnique({ where: { plinkkId } }),
-      prisma.user.findUnique({ where: { id: userId } }),
-      prisma.backgroundColor.findMany({ where: { userId, plinkkId } }),
-      prisma.neonColor.findMany({ where: { userId, plinkkId } }),
-      prisma.label.findMany({ where: { userId, plinkkId } }),
-      prisma.socialIcon.findMany({ where: { userId, plinkkId } }),
-      prisma.plinkkStatusbar.findUnique({ where: { plinkkId } }),
-      prisma.link.findMany({ where: { userId, plinkkId } }),
-      prisma.category.findMany({ where: { plinkkId }, orderBy: { order: "asc" } }),
-    ]);
-
-  return {
-    settings,
-    user,
-    background: background.map((c) => ({ color: c.color, stop: c.stop })),
-    neonColors,
-    labels,
-    socialIcon,
-    statusbar,
-    links,
-    categories,
-  };
 }
 
 export function getSelectedPlinkk(pages: Plinkk[], plinkkId?: string) {
@@ -71,8 +55,10 @@ export function getSelectedPlinkk(pages: Plinkk[], plinkkId?: string) {
 export function formatPlinkkForView(plinkk: any) {
   if (!plinkk) return null;
   const s = plinkk.settings || {};
+  const { passwordHash, ...safePlinkk } = plinkk;
   return {
-    ...plinkk,
+    ...safePlinkk,
+    hasPassword: Boolean(passwordHash),
     affichageEmail: s.affichageEmail ?? null,
     backgroundType: s.backgroundType ?? 'color',
     backgroundImage: s.backgroundImage ?? '',

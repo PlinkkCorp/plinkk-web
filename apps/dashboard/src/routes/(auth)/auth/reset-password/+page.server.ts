@@ -51,9 +51,10 @@ export const actions: Actions = {
 		await prisma.$transaction([
 			prisma.user.update({
 				where: { id: magic.userId },
-				data: { password: hashedPassword, hasPassword: true, updatedAt: new Date() }
+				data: { password: hashedPassword, hasPassword: true, mustChangePassword: false, updatedAt: new Date() }
 			}),
-			prisma.magicLink.delete({ where: { token } })
+			prisma.magicLink.delete({ where: { token } }),
+			prisma.session.deleteMany({ where: { userId: magic.userId } })
 		]);
 
 		await logUserAction(magic.userId, 'PASSWORD_RESET_SUCCESS', undefined, {}, getClientAddress());

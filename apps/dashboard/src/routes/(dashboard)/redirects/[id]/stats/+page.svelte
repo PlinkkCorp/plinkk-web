@@ -6,6 +6,15 @@
 
 	let { data } = $props();
 
+	function safeHref(raw: string): string {
+		try {
+			const parsed = new URL(raw);
+			return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? raw : '#';
+		} catch {
+			return raw.startsWith('/') ? raw : '#';
+		}
+	}
+
 	const avgClicksPerDay = $derived(
 		Math.round(data.chartData.reduce((a, b) => a + b.count, 0) / 30)
 	);
@@ -101,7 +110,7 @@
 				</span>
 				<div class="md:col-span-9 lg:col-span-10 min-w-0">
 					<a
-						href={data.redirect.targetUrl}
+						href={safeHref(data.redirect.targetUrl)}
 						target="_blank"
 						rel="noopener noreferrer"
 						class="block bg-slate-950 border border-slate-800 px-4 py-3 rounded-xl text-sm text-slate-300 hover:text-white hover:border-violet-500/50 break-all transition-colors"

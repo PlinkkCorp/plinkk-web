@@ -18,11 +18,23 @@ export const POST: RequestHandler = async ({ locals, request, getClientAddress }
 		const name = body.name?.trim();
 		if (!name) return json({ error: 'Nom requis' }, { status: 400 });
 
+		const rawUrl = (body.websiteUrl || body.url || '').trim();
+		if (rawUrl) {
+			try {
+				const parsed = new URL(rawUrl);
+				if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+					return json({ error: 'URL invalide (http/https requis)' }, { status: 400 });
+				}
+			} catch {
+				return json({ error: 'URL invalide' }, { status: 400 });
+			}
+		}
+
 		const partner = await prisma.partner.create({
 			data: {
 				name,
 				description: body.description?.trim() || '',
-				url: (body.websiteUrl || body.url || '').trim() || null
+				url: rawUrl || null
 			}
 		});
 		await logAdminAction(

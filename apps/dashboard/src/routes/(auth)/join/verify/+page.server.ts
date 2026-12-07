@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
 import { prisma } from '@plinkk/prisma';
+import z from 'zod';
 import { createUserSession } from '$lib/server/auth';
 import { sendOtp, verifyOtpCode } from '../../../../services/otpService';
 import { logUserAction } from '../../../../lib/userLogger';
@@ -128,6 +129,21 @@ export const actions: Actions = {
 
 		let user;
 		try {
+			const ban = await prisma.bannedEmail.findFirst({
+				where: { email, revoquedAt: null }
+			});
+			if (
+				ban &&
+				(ban.time == null ||
+					ban.time < 0 ||
+					new Date(ban.createdAt).getTime() + ban.time * 60000 > Date.now())
+			) {
+				return fail(403, {
+					error: `Ce compte a été banni${ban.reason ? ` : ${ban.reason}` : ''}.`,
+					email
+				});
+			}
+
 			user = await createOrLoginUser(email, event);
 			await createUserSession(user.id, event);
 			await logUserAction(user.id, 'JOIN_OTP', undefined, { email }, event.getClientAddress());
@@ -142,8 +158,10 @@ export const actions: Actions = {
 	resend: async ({ request }) => {
 		const data = await request.formData();
 		const email = String(data.get('email') || '').trim().toLowerCase();
-		if (!email) {
-			return fail(400, { error: 'Email manquant' });
+		try {
+			z.string().email().parse(email);
+		} catch {
+			return fail(400, { error: 'Adresse email invalide', email });
 		}
 
 		const result = await sendOtp(email);

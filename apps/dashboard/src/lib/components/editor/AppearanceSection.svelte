@@ -37,7 +37,7 @@
 	</div>
 
 	<div class="space-y-4 mb-8">
-		<label class="block text-xs uppercase tracking-wider text-slate-500 mb-2">Thème de la page</label>
+		<span class="block text-xs uppercase tracking-wider text-slate-500 mb-2">Thème de la page</span>
 		
 		<button 
 			type="button"
@@ -69,7 +69,7 @@
 	</div>
 
 	<div class="space-y-4 pt-4 border-t border-slate-800">
-		<label class="block text-xs uppercase tracking-wider text-slate-500 mb-2">Badges de profil</label>
+		<span class="block text-xs uppercase tracking-wider text-slate-500 mb-2">Badges de profil</span>
 		<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 			<div class="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex items-center justify-between gap-4">
 				<div class="space-y-1 min-w-0">
@@ -98,7 +98,7 @@
 	</div>
 
 	<div class="space-y-4 pt-4 border-t border-slate-800">
-		<label class="block text-xs uppercase tracking-wider text-slate-500 mb-2">Style des boutons</label>
+		<span class="block text-xs uppercase tracking-wider text-slate-500 mb-2">Style des boutons</span>
 		<div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
 			{#each btnStyles as s}
 				<label class="cursor-pointer">

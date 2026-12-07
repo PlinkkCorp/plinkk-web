@@ -89,7 +89,7 @@
         >
           {#if link.icon}
             <img
-              src={link.icon.startsWith("https://") ? link.icon : `https://cdn.plinkk.fr/plinkk-image/icons/${link.icon}.svg`}
+              src={/^https?:\/\//i.test(link.icon) ? link.icon : `https://cdn.plinkk.fr/plinkk-image/icons/${encodeURIComponent(link.icon)}.svg`}
               alt=""
               class="w-6 h-6 shrink-0 object-contain icon"
               style={isLight ? 'filter: brightness(0);' : ''}
@@ -117,21 +117,5 @@
     width: 100%;
     font-size: 1.2rem;
     overflow-wrap: anywhere;
-  }
-
-  .standard-link {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 16px;
-    border-radius: 12px;
-    text-decoration: none;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.05);
-    transition: transform 0.2s ease;
-  }
-
-  .standard-link:hover {
-    transform: translateY(-2px);
   }
 </style>

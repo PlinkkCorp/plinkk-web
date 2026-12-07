@@ -54,7 +54,10 @@ export const actions: Actions = {
 			return fail(400, { error: 'Veuillez saisir un code à 6 chiffres.' });
 		}
 
-		const user = await prisma.user.findUnique({ where: { id: totpUserId } });
+		const user = await prisma.user.findUnique({
+			where: { id: totpUserId },
+			select: { id: true, twoFactorSecret: true }
+		});
 		if (!user || !user.twoFactorSecret) {
 			cookies.delete('plinkk-totp', { path: '/' });
 			throw redirect(302, '/login');

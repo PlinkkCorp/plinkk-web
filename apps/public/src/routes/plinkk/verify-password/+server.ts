@@ -1,12 +1,14 @@
 import { redirect } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types.js";
 import { resolvePublicProfile, getPublicProfileIdentifier } from "$lib/server/resolvePublicProfile";
+import { checkPasswordAttemptLimit } from "$lib/server/ipRateLimit";
+import { createUnlockToken } from "$lib/server/unlockCookie";
 
 function formString(value: FormDataEntryValue | null): string | undefined {
   return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
-export const POST: RequestHandler = async ({ request, cookies, url }) => {
+export const POST: RequestHandler = async ({ request, cookies, url, getClientAddress }) => {
   const formData = await request.formData();
   const username = formString(formData.get("username"));
   const identifier = formString(formData.get("identifier"));
@@ -33,6 +35,10 @@ export const POST: RequestHandler = async ({ request, cookies, url }) => {
     redirect(303, target);
   }
 
+  if (!checkPasswordAttemptLimit(getClientAddress(), resolved.page.id)) {
+    redirect(303, `${target}${target.includes("?") ? "&" : "?"}passwordError=rate_limited`);
+  }
+
   if (!password) {
     redirect(303, `${target}${target.includes("?") ? "&" : "?"}passwordError=required`);
   }
@@ -42,7 +48,7 @@ export const POST: RequestHandler = async ({ request, cookies, url }) => {
     redirect(303, `${target}${target.includes("?") ? "&" : "?"}passwordError=incorrect`);
   }
 
-  cookies.set(`plinkk_unlocked_${resolved.page.id}`, "1", {
+  cookies.set(`plinkk_unlocked_${resolved.page.id}`, createUnlockToken(resolved.page.id), {
     path: "/",
     httpOnly: true,
     sameSite: "lax",

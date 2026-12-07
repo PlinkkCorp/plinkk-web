@@ -7,6 +7,15 @@
 
 	let { data } = $props();
 
+	function safeHref(raw: string): string {
+		try {
+			const parsed = new URL(raw);
+			return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? raw : '#';
+		} catch {
+			return raw.startsWith('/') ? raw : '#';
+		}
+	}
+
 	type FilterType = 'all' | 'admin' | 'patch-note' | 'bug-response';
 	let activeFilter = $state<FilterType>('all');
 	let hiddenIds = $state<string[]>([]);
@@ -250,7 +259,7 @@
 									</button>
 								{/if}
 								{#if item.link}
-									<a href={item.link} class="inline-flex text-xs text-violet-300 hover:text-violet-200">
+									<a href={safeHref(item.link)} class="inline-flex text-xs text-violet-300 hover:text-violet-200">
 										Voir le détail →
 									</a>
 								{/if}

@@ -21,7 +21,11 @@
 	let resolvedImageUrl = $derived.by(() => {
 		if (user?.image) {
 			const raw = String(user.image);
-			if (/^https?:\/\//i.test(raw) || raw.startsWith("/") || /^data:/i.test(raw)) {
+			if (
+				/^https?:\/\//i.test(raw) ||
+				/^\/(?!\/)/.test(raw) ||
+				/^data:image\/(png|jpe?g|gif|webp|avif);base64,/i.test(raw)
+			) {
 				return raw;
 			}
 			return `${imageBasePath}${raw}`;

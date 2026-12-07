@@ -13,7 +13,7 @@ const STATUS_BY_ACTION: Record<string, 'APPROVED' | 'REJECTED' | 'ARCHIVED' | 'S
 };
 
 export const POST: RequestHandler = async ({ locals, params, getClientAddress }) => {
-	const auth = await requireAdminApi(locals, ['VIEW_ADMIN', 'MANAGE_THEMES']);
+	const auth = await requireAdminApi(locals, 'MANAGE_THEMES');
 	if (!auth.ok) return auth.response;
 
 	const { id, action } = params;

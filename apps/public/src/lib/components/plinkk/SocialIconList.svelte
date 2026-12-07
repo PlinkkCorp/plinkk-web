@@ -17,7 +17,7 @@
     const iconVal = String(iconValRaw || '').trim();
     if (!iconVal) return '';
 
-    if (/^(https?:\/\/|\/|data:)/i.test(iconVal)) {
+    if (/^(https?:\/\/|\/(?!\/)|data:image\/(png|jpe?g|gif|webp|avif);base64,)/i.test(iconVal)) {
       return iconVal;
     }
     return `https://cdn.plinkk.fr/plinkk-image/icons/${iconVal.toLowerCase().replace(/ /g, '-')}.svg`;
@@ -101,6 +101,3 @@
     {/each}
   </div>
 {/if}
-
-<style>
-</style>

@@ -41,12 +41,27 @@
 		});
 	}
 
+	function isSafeColor(color: unknown): color is string {
+		if (typeof color !== 'string') return false;
+		const trimmed = color.trim();
+		return /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(trimmed) || /^(rgb|hsl)a?\(\s*[\d.%\s,/+-]+\s*\)$/i.test(trimmed);
+	}
+
+	function isSafeBannerUrl(url: unknown): url is string {
+		if (typeof url !== 'string') return false;
+		const trimmed = url.trim();
+		if (/["'()<>\\;\r\n]/.test(trimmed)) return false;
+		return /^https?:\/\//i.test(trimmed) || /^\/(?!\/)/.test(trimmed);
+	}
+
 	function getBannerStyle(cosmetics: any, data: any) {
-		if (cosmetics.bannerUrl) return `background-image: url('${cosmetics.bannerUrl}')`;
+		if (isSafeBannerUrl(cosmetics.bannerUrl)) return `background-image: url('${cosmetics.bannerUrl.trim()}')`;
 		if (cosmetics.banner === 'gradient-emerald') return 'background: linear-gradient(135deg, #064e3b, #10b981)';
 		if (cosmetics.banner === 'gradient-fuchsia') return 'background: linear-gradient(135deg, #701a75, #d946ef)';
 		if (cosmetics.banner === 'cosmos') return 'background: linear-gradient(to right, #0f172a, #312e81)';
-		return `background: linear-gradient(to right, ${data.primaryColor || '#f1f1f4'}, ${data.accentColor || '#e4e4e7'})`;
+		const primary = isSafeColor(data.primaryColor) ? data.primaryColor : '#f1f1f4';
+		const accent = isSafeColor(data.accentColor) ? data.accentColor : '#e4e4e7';
+		return `background: linear-gradient(to right, ${primary}, ${accent})`;
 	}
 
 	function getFrameStyle(frame: string) {
@@ -113,11 +128,11 @@
 		/>
 	{:else}
 		<ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-			{#each sortedPlinkks as plinkk}
+			{#each sortedPlinkks as plinkk (plinkk.slug || plinkk.id)}
 				{@const user = plinkk.user || {}}
 				{@const cosmetics = user.cosmetics || {}}
 				{@const data_cosm = cosmetics.data || {}}
-				{@const isBanned = user.email && data.bannedEmails[user.email]}
+				{@const isBanned = Boolean(user.email && (data.bannedEmails as Record<string, unknown>)?.[user.email])}
 				<li class="user-card min-w-0 group relative flex flex-col h-full rounded-lg overflow-hidden bg-[#FFFFFF] dark:bg-[#16161A] border border-[#E4E4E7] dark:border-[#27272D] shadow-[0_1px_2px_rgba(17,17,19,0.04)] hover:border-[#D4D4D8] dark:hover:border-[#3F3F46]">
 					<div class="absolute inset-x-0 top-0 h-28 bg-cover bg-center opacity-70" style={getBannerStyle(cosmetics, data_cosm)}></div>
 					<div class="absolute inset-x-0 top-0 h-28 bg-gradient-to-t from-[#FFFFFF] via-[#FFFFFF]/40 dark:from-[#16161A] dark:via-[#16161A]/45 to-transparent"></div>

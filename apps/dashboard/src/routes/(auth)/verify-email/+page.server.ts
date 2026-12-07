@@ -43,7 +43,7 @@ export const load: PageServerLoad = async ({ url, getClientAddress }) => {
 		data: { emailVerified: true }
 	});
 
-	await logUserAction(magicLink.userId, 'email_verified', undefined, { token }, getClientAddress());
+	await logUserAction(magicLink.userId, 'email_verified', undefined, {}, getClientAddress());
 	await prisma.magicLink.delete({ where: { token } }).catch(() => {});
 
 	return {

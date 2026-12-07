@@ -3,6 +3,7 @@ import type { RequestHandler } from './$types';
 import { prisma } from '@plinkk/prisma';
 import { requireAdminApi } from '$lib/server/adminApi';
 import { logDetailedAdminAction } from '$lib/adminLogger';
+import z from 'zod';
 
 export const POST: RequestHandler = async ({ locals, params, request, getClientAddress }) => {
 	const auth = await requireAdminApi(locals, 'MANAGE_USERS');
@@ -27,10 +28,21 @@ export const POST: RequestHandler = async ({ locals, params, request, getClientA
 			data.userName = body.userName.trim();
 		}
 		if (typeof body.email === 'string' && body.email.trim()) {
-			data.email = body.email.trim();
+			const email = body.email.trim().toLowerCase();
+			if (!z.string().email().safeParse(email).success) {
+				return json({ error: 'Email invalide' }, { status: 400 });
+			}
+			data.email = email;
 		}
 		if (body.publicEmail !== undefined) {
-			data.publicEmail = body.publicEmail ? String(body.publicEmail).trim() : null;
+			const publicEmail = body.publicEmail ? String(body.publicEmail).trim() : null;
+			if (publicEmail && !z.string().email().safeParse(publicEmail).success) {
+				return json({ error: 'Email public invalide' }, { status: 400 });
+			}
+			data.publicEmail = publicEmail;
+		}
+		if (Object.keys(data).length === 0) {
+			return json({ error: 'Aucune donnée à mettre à jour' }, { status: 400 });
 		}
 
 		await prisma.user.update({ where: { id }, data });

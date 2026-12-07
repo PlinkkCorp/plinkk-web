@@ -3,6 +3,7 @@ import type { RequestHandler } from './$types';
 import { prisma } from '@plinkk/prisma';
 import { requireAdminApi } from '$lib/server/adminApi';
 import { logAdminAction } from '$lib/adminLogger';
+import z from 'zod';
 
 export const GET: RequestHandler = async ({ locals }) => {
 	const auth = await requireAdminApi(locals, 'MANAGE_BANNED_EMAILS');
@@ -36,7 +37,9 @@ export const POST: RequestHandler = async ({ locals, request, getClientAddress }
 			time?: number;
 		};
 		const email = body.email?.trim().toLowerCase();
-		if (!email) return json({ error: 'Email requis' }, { status: 400 });
+		if (!email || !z.string().email().safeParse(email).success) {
+			return json({ error: 'Email invalide' }, { status: 400 });
+		}
 
 		const ban = await prisma.bannedEmail.create({
 			data: {

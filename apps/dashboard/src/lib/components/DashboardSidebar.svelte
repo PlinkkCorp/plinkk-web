@@ -3,7 +3,6 @@
 	import Avatar from '@plinkk/shared/svelte/Avatar.svelte';
 
 	export let user: any;
-	export let plinkk: any = null;
 	export let plinkkCount: number = 0;
 
 	$: roleName = user && user.role ? (user.role.id || user.role.name) : null;

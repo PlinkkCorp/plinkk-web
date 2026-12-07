@@ -20,14 +20,27 @@ const updateHandler: RequestHandler = async ({ locals, params, request, getClien
 			userId?: string | null;
 		};
 
+		const rawUrl =
+			body.url !== undefined || body.websiteUrl !== undefined
+				? (body.url ?? body.websiteUrl ?? '').trim()
+				: undefined;
+		if (rawUrl) {
+			try {
+				const parsed = new URL(rawUrl);
+				if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+					return json({ error: 'URL invalide (http/https requis)' }, { status: 400 });
+				}
+			} catch {
+				return json({ error: 'URL invalide' }, { status: 400 });
+			}
+		}
+
 		const partner = await prisma.partner.update({
 			where: { id },
 			data: {
 				...(body.name !== undefined ? { name: body.name.trim() } : {}),
 				...(body.description !== undefined ? { description: body.description.trim() } : {}),
-				...(body.url !== undefined || body.websiteUrl !== undefined
-					? { url: (body.url ?? body.websiteUrl ?? '').trim() || null }
-					: {}),
+				...(rawUrl !== undefined ? { url: rawUrl || null } : {}),
 				...(body.order !== undefined ? { order: Number(body.order) || 0 } : {}),
 				...(body.isActive !== undefined ? { isActive: Boolean(body.isActive) } : {}),
 				...(body.userId !== undefined ? { userId: body.userId || null } : {})

@@ -23,7 +23,7 @@ export const POST: RequestHandler = async ({ locals, params, request, getClientA
 
 		const oldUser = await prisma.user.findUnique({
 			where: { id },
-			include: { role: true }
+			select: { id: true, role: { select: { name: true } } }
 		});
 		if (!oldUser) return json({ error: 'Utilisateur introuvable' }, { status: 404 });
 

@@ -56,24 +56,27 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
 			})
 		]);
 
-		const bannedEmailsMap = new Map<string, { reason: string; until: string | null }>();
+		const bannedEmailSet = new Set<string>();
 		for (const ban of bannedEmailRows) {
 			const isActive =
 				ban.time == null ||
 				ban.time < 0 ||
 				new Date(ban.createdAt).getTime() + ban.time * 60000 > Date.now();
 			if (isActive) {
-				const until =
-					typeof ban.time === 'number' && ban.time > 0
-						? new Date(new Date(ban.createdAt).getTime() + ban.time * 60000).toISOString()
-						: null;
-				bannedEmailsMap.set(ban.email, { reason: ban.reason, until });
+				bannedEmailSet.add(ban.email);
 			}
 		}
 
+		const safePlinkks = plinkks
+			.filter((p) => !p.user?.email || !bannedEmailSet.has(p.user.email))
+			.map((p) => ({
+				...p,
+				user: p.user ? (({ email: _email, ...rest }) => rest)(p.user) : null
+			}));
+
 		const payload = {
-			plinkks: JSON.parse(JSON.stringify(plinkks)),
-			bannedEmails: Object.fromEntries(bannedEmailsMap)
+			plinkks: JSON.parse(JSON.stringify(safePlinkks)),
+			bannedEmails: {}
 		};
 		usersDirectoryCache = { value: payload, expiresAt: nowMs + USERS_CACHE_TTL_MS };
 		return payload;

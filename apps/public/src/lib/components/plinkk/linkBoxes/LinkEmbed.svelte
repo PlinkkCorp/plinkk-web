@@ -4,25 +4,41 @@
    */
    export let link;
 
-  let embedType = 'generic';
-  let embedUrl = link?.embedData?.url || '';
+  let embedType = 'invalid';
+  let embedUrl = '';
 
-  $: if (embedUrl) {
-    parseEmbed(embedUrl);
+  $: parseEmbed(link?.embedData?.url || '');
+
+  /**
+   * @param {string} host
+   * @param {string} domain
+   */
+  function hasHost(host, domain) {
+    return host === domain || host.endsWith(`.${domain}`);
   }
 
   /**
    * @param {string | URL} url
    */
   function parseEmbed(url) {
+    embedType = 'invalid';
+    embedUrl = '';
+    if (!url) return;
+
     try {
       const urlObj = new URL(url);
-      const host = urlObj.hostname.toLowerCase();
+      if (urlObj.protocol !== 'https:' && urlObj.protocol !== 'http:') {
+        return;
+      }
 
-      if (host.includes('youtube.com') || host.includes('youtu.be')) {
+      const host = urlObj.hostname.toLowerCase();
+      embedType = 'generic';
+      embedUrl = urlObj.toString();
+
+      if (hasHost(host, 'youtube.com') || hasHost(host, 'youtu.be')) {
         embedType = 'youtube';
         let videoId = null;
-        if (host.includes('youtu.be')) videoId = urlObj.pathname.slice(1);
+        if (hasHost(host, 'youtu.be')) videoId = urlObj.pathname.slice(1);
         else if (urlObj.pathname.includes('/watch')) videoId = urlObj.searchParams.get('v');
         else if (urlObj.pathname.includes('/embed/')) videoId = urlObj.pathname.split('/embed/')[1];
         else if (urlObj.pathname.includes('/shorts/')) videoId = urlObj.pathname.split('/shorts/')[1];
@@ -31,23 +47,23 @@
           videoId = videoId.split(/[?&#]/)[0];
           embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1`;
         }
-      } else if (host.includes('spotify.com')) {
+      } else if (hasHost(host, 'spotify.com')) {
         embedType = 'spotify';
         if (!urlObj.pathname.includes('/embed')) {
           let cleanPath = urlObj.pathname.replace(/^\/intl-[^/]+/, '');
           embedUrl = `https://open.spotify.com/embed${cleanPath}`;
         }
-      } else if (host.includes('soundcloud.com')) {
+      } else if (hasHost(host, 'soundcloud.com')) {
         embedType = 'soundcloud';
-        if (!host.includes('w.soundcloud.com')) {
+        if (!hasHost(host, 'w.soundcloud.com')) {
           embedUrl = `https://w.soundcloud.com/player/?url=${encodeURIComponent(embedUrl)}&color=%23ff5500&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=true`;
         }
-      } else if (host.includes('music.apple.com')) {
+      } else if (hasHost(host, 'music.apple.com')) {
         embedType = 'apple-music';
         if (!urlObj.pathname.includes('/embed')) {
           embedUrl = embedUrl.replace('music.apple.com', 'embed.music.apple.com');
         }
-      } else if (host.includes('deezer.com') || host.includes('deezer.page.link') || host.includes('link.deezer.com')) {
+      } else if (hasHost(host, 'deezer.com') || hasHost(host, 'deezer.page.link') || hasHost(host, 'link.deezer.com')) {
         const deezerMatch = urlObj.pathname.match(/\/(track|album|playlist|artist)\/(\d+)/);
         if (deezerMatch) {
           embedType = 'deezer';
@@ -55,7 +71,7 @@
         } else {
           embedType = 'deezer-card';
         }
-      } else if (host.includes('twitch.tv')) {
+      } else if (hasHost(host, 'twitch.tv')) {
         embedType = 'twitch';
         const parentHost = typeof window !== 'undefined' ? window.location.hostname || 'plinkk.fr' : 'plinkk.fr';
         const channelMatch = urlObj.pathname.match(/^\/([a-zA-Z0-9_]+)\/?$/);
@@ -65,76 +81,77 @@
         } else if (channelMatch && !['directory', 'videos', 'settings', 'subscriptions', 'inventory', 'wallet'].includes(channelMatch[1])) {
           embedUrl = `https://player.twitch.tv/?channel=${channelMatch[1]}&parent=${parentHost}`;
         }
-      } else if (host.includes('tiktok.com')) {
+      } else if (hasHost(host, 'tiktok.com')) {
         embedType = 'tiktok';
         const tiktokMatch = urlObj.pathname.match(/\/video\/(\d+)/);
         if (tiktokMatch) embedUrl = `https://www.tiktok.com/embed/v2/${tiktokMatch[1]}`;
-      } else if (host.includes('discord.gg') || host.includes('discord.com')) {
+      } else if (hasHost(host, 'discord.gg') || hasHost(host, 'discord.com')) {
         const serverIdParam = urlObj.searchParams.get('id');
         if (serverIdParam || urlObj.pathname.includes('/widget')) {
           embedType = 'discord';
-          if (serverIdParam) embedUrl = `https://discord.com/widget?id=${serverIdParam}&theme=dark`;
+          if (serverIdParam) embedUrl = `https://discord.com/widget?id=${encodeURIComponent(serverIdParam)}&theme=dark`;
         } else {
           embedType = 'discord-invite';
         }
-      } else if (host.includes('calendly.com')) {
+      } else if (hasHost(host, 'calendly.com')) {
         embedType = 'calendly';
         if (!embedUrl.includes('embed_type=')) {
           embedUrl += (embedUrl.includes('?') ? '&' : '?') + 'embed_type=Inline&embed_domain=1';
         }
-      } else if (host.includes('typeform.com')) {
+      } else if (hasHost(host, 'typeform.com')) {
         embedType = 'typeform';
         const typeformMatch = urlObj.pathname.match(/\/to\/([a-zA-Z0-9]+)/);
         if (typeformMatch) embedUrl = `https://form.typeform.com/to/${typeformMatch[1]}?typeform-embed=embed-widget`;
-      } else if (host.includes('tally.so')) {
+      } else if (hasHost(host, 'tally.so')) {
         embedType = 'tally';
         const tallyMatch = urlObj.pathname.match(/\/(r|forms?)\/([a-zA-Z0-9]+)/);
         if (tallyMatch) embedUrl = `https://tally.so/embed/${tallyMatch[2]}?alignLeft=1&hideTitle=1&dynamicHeight=1`;
-      } else if ((host.includes('google.com') && urlObj.pathname.includes('/maps')) || host.includes('maps.google.com') || host.includes('goo.gl')) {
+      } else if ((hasHost(host, 'google.com') && urlObj.pathname.includes('/maps')) || hasHost(host, 'maps.google.com') || hasHost(host, 'goo.gl')) {
         embedType = 'google-maps';
         if (!embedUrl.includes('/embed')) {
           const q = urlObj.searchParams.get('q') || urlObj.pathname.replace('/maps/place/', '').replace('/maps/', '');
           if (q && q !== '/') embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(q)}&output=embed`;
-          else embedUrl = link.embedData.url.replace('/maps/', '/maps/embed?');
+          else embedUrl = urlObj.toString().replace('/maps/', '/maps/embed?');
         }
-      } else if (host.includes('buymeacoffee.com')) {
+      } else if (hasHost(host, 'buymeacoffee.com')) {
         embedType = 'buymeacoffee-card';
-      } else if (host.includes('ko-fi.com')) {
+      } else if (hasHost(host, 'ko-fi.com')) {
         embedType = 'kofi';
         const kofiUser = urlObj.pathname.replace(/^\//, '').split('/')[0];
-        if (kofiUser) embedUrl = `https://ko-fi.com/${kofiUser}/?hidefeed=true&widget=true&embed=true`;
-      } else if (host.includes('gumroad.com')) {
+        if (kofiUser) embedUrl = `https://ko-fi.com/${encodeURIComponent(kofiUser)}/?hidefeed=true&widget=true&embed=true`;
+      } else if (hasHost(host, 'gumroad.com')) {
         embedType = 'gumroad';
         if (!embedUrl.includes('wanted=true')) {
           embedUrl += (embedUrl.includes('?') ? '&' : '?') + 'wanted=true';
         }
-      } else if (host.includes('substack.com')) {
+      } else if (hasHost(host, 'substack.com')) {
         embedType = 'substack';
         if (!urlObj.pathname.includes('/embed')) embedUrl = `https://${host}/embed`;
-      } else if (host.includes('pinterest.com') || host.includes('pin.it')) {
+      } else if (hasHost(host, 'pinterest.com') || hasHost(host, 'pin.it')) {
         embedType = 'pinterest';
         const pinMatch = urlObj.pathname.match(/\/pin\/(\d+)/);
         if (pinMatch) embedUrl = `https://assets.pinterest.com/ext/embed.html?id=${pinMatch[1]}`;
-      } else if (host.includes('dailymotion.com') || host.includes('dai.ly')) {
+      } else if (hasHost(host, 'dailymotion.com') || hasHost(host, 'dai.ly')) {
         embedType = 'dailymotion';
-        let dmVideoId = host.includes('dai.ly') ? urlObj.pathname.slice(1) : (urlObj.pathname.match(/\/video\/([a-zA-Z0-9]+)/) || [])[1];
+        let dmVideoId = hasHost(host, 'dai.ly') ? urlObj.pathname.slice(1) : (urlObj.pathname.match(/\/video\/([a-zA-Z0-9]+)/) || [])[1];
         if (dmVideoId) embedUrl = `https://www.dailymotion.com/embed/video/${dmVideoId}`;
-      } else if (host.includes('vimeo.com')) {
+      } else if (hasHost(host, 'vimeo.com')) {
         embedType = 'vimeo';
         const vimeoMatch = urlObj.pathname.match(/\/(\d+)/);
         if (vimeoMatch) embedUrl = `https://player.vimeo.com/video/${vimeoMatch[1]}`;
-      } else if (host.includes('figma.com')) {
+      } else if (hasHost(host, 'figma.com')) {
         embedType = 'figma';
         embedUrl = `https://www.figma.com/embed?embed_host=plinkk&url=${encodeURIComponent(embedUrl)}`;
       }
-    } catch (e) {
-      console.warn("Invalid embed URL:", embedUrl);
+    } catch {
+      embedType = 'invalid';
+      embedUrl = '';
     }
   }
 </script>
 
 <div class="discord-box embed-box" class:border-none={embedType.includes('card') || embedType === 'discord-invite'}>
-  {#if !link?.embedData?.url}
+  {#if !link?.embedData?.url || embedType === 'invalid' || !embedUrl}
     <div class="invalid-embed">Contenu intégré invalide</div>
 
   {:else if embedType === 'discord-invite'}
@@ -173,6 +190,7 @@
       src={embedUrl}
       title={link.text || 'Embedded Content'}
       loading="lazy"
+      referrerpolicy="no-referrer"
       class="embed-iframe {embedType}"
       allow={embedType === 'youtube' || embedType === 'twitch' || embedType === 'dailymotion' || embedType === 'vimeo'
         ? "autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"
@@ -182,7 +200,11 @@
         ? "autoplay; encrypted-media; fullscreen"
         : "autoplay"}
       allowfullscreen={['youtube', 'twitch', 'dailymotion', 'vimeo', 'figma'].includes(embedType)}
-      sandbox={embedType === 'apple-music' ? "allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation-by-user-activation" : undefined}
+      sandbox={embedType === 'apple-music'
+        ? "allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation-by-user-activation"
+        : embedType === 'generic'
+        ? "allow-scripts allow-same-origin allow-presentation"
+        : undefined}
     ></iframe>
   {/if}
 </div>

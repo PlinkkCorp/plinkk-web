@@ -78,12 +78,18 @@
     if (text.includes('MESSAGE') || text.includes('SUJET')) return 'message';
     return null;
   }
+  function getSafeIconSrc(icon?: string | null): string {
+    const raw = icon?.trim();
+    if (!raw) return 'https://cdn.plinkk.fr/plinkk-image/icons/mail.svg';
+    if (/^https?:\/\//i.test(raw)) return raw;
+    return `https://cdn.plinkk.fr/plinkk-image/icons/${encodeURIComponent(raw)}.svg`;
+  }
 </script>
 
 <div class="discord-box form-box transition-all duration-500 overflow-visible">
-  <button type="button" class="form-toggle-btn min-w-0" on:click={toggleForm}>
+  <button type="button" class="form-toggle-btn min-w-0" aria-expanded={isOpen} on:click={toggleForm}>
     <img
-      src={link.icon || 'https://cdn.plinkk.fr/plinkk-image/icons/mail.svg'}
+      src={getSafeIconSrc(link.icon)}
       alt=""
       class="w-6 h-6 shrink-0 object-contain icon-img"
       style={isLight ? 'filter: brightness(0);' : ''}
@@ -98,8 +104,8 @@
       style="background: {isLight ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.08)'}"
     >
       <span class="action-text">{isOpen ? 'Fermer' : 'Ouvrir'}</span>
-      <div class="chevron" class:open={isOpen}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <div class="chevron" class:open={isOpen} aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M6 9l6 6 6-6"/>
         </svg>
       </div>

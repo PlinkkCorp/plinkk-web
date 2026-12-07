@@ -149,6 +149,16 @@
   }
 
   /**
+   * @param {string | null | undefined} rawUrl
+   */
+  function isSafeMediaUrl(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== "string") return false;
+    const trimmed = rawUrl.trim();
+    if (/["'()<>\\\r\n]/.test(trimmed)) return false;
+    return /^https?:\/\//i.test(trimmed) || /^\/(?!\/)/.test(trimmed);
+  }
+
+  /**
    * @param {CanvasProfileData} pData
    */
   function setBackgroundStyles(pData) {
@@ -188,7 +198,7 @@
 
       if (bgType === "video" && (settings.backgroundVideo || _p.backgroundVideo)) {
         const videoSrc = settings.backgroundVideo || _p.backgroundVideo;
-        if (!videoSrc) return;
+        if (!videoSrc || !isSafeMediaUrl(videoSrc)) return;
         const video = document.createElement("video");
         video.id = "background-video";
         video.src = videoSrc;
@@ -212,18 +222,19 @@
         if (bgContainer === document.body) {
           document.body.prepend(video);
         } else {
-          bgContainer.innerHTML = "";
-          bgContainer.appendChild(video);
+          bgContainer.replaceChildren(video);
         }
 
         document.body.style.backgroundColor = "black";
 
       } else if (bgType === "image" && (settings.backgroundImage || _p.backgroundImage)) {
         const imageSrc = settings.backgroundImage || _p.backgroundImage;
-        document.body.style.backgroundImage = `url("${imageSrc}")`;
-        document.body.style.backgroundSize = "cover";
-        document.body.style.backgroundAttachment = "fixed";
-        document.body.style.backgroundPosition = "center";
+        if (isSafeMediaUrl(imageSrc)) {
+          document.body.style.backgroundImage = `url("${imageSrc}")`;
+          document.body.style.backgroundSize = "cover";
+          document.body.style.backgroundAttachment = "fixed";
+          document.body.style.backgroundPosition = "center";
+        }
 
       } else if (bgType === "gradient" || bgType === "color") {
         const rawBg = _p.bgColor;
@@ -257,11 +268,7 @@
           }
         } else if (typeof rawBg === "string" && rawBg.trim() !== "") {
           const bgVal = rawBg.trim();
-          if (
-            bgVal.startsWith("http://") ||
-            bgVal.startsWith("https://") ||
-            bgVal.startsWith("/")
-          ) {
+          if (isSafeMediaUrl(bgVal)) {
             document.body.style.backgroundImage = `url("${bgVal}")`;
             document.body.style.backgroundSize = "cover";
             document.body.style.backgroundAttachment = "fixed";
@@ -318,7 +325,7 @@
   });
 </script>
 
-<div class="canvas-container">
+<div class="canvas-container" aria-hidden="true">
   <canvas bind:this={canvas}></canvas>
 </div>
 

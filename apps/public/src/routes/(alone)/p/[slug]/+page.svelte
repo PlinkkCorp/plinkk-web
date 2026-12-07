@@ -22,9 +22,7 @@
   const isPreview = $derived(page.url.searchParams.get("preview") === "1");
 
   const pageTitle = $derived(
-    profileConfig?.page?.name || profileConfig?.user?.name
-      ? `${profileConfig?.page?.name || profileConfig?.user?.name} - Plinkk`
-      : "Plinkk By PlinkkCorp",
+    profileConfig?.page?.name || profileConfig?.user?.name || "Plinkk By PlinkkCorp",
   );
 
   const DEFAULT_LAYOUT = [
@@ -57,7 +55,13 @@
 
   onMount(() => {
     const handleMessage = (event: MessageEvent) => {
-      if (event.data && event.data.type === "plinkk:sync-config") {
+      if (
+        isPreview &&
+        event.data &&
+        event.data.type === "plinkk:sync-config" &&
+        event.data.config &&
+        typeof event.data.config === "object"
+      ) {
         syncedOverrides = { ...syncedOverrides, ...event.data.config };
       }
     };
@@ -148,7 +152,7 @@
     {:else if key === "email"}
       <EmailAndDescription
         profileData={{
-          email: profileConfig.user?.email,
+          email: profileConfig.user?.email ?? undefined,
           description: profileConfig.settings?.description ?? undefined,
         }}
       />

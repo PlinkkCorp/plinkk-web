@@ -19,12 +19,24 @@ export const POST: RequestHandler = async ({ locals, params, request, getClientA
 		const title = body.title?.trim();
 		if (!title) return json({ error: 'Titre requis' }, { status: 400 });
 
+		const actionUrl = body.actionUrl?.trim() || '';
+		if (actionUrl) {
+			try {
+				const parsed = new URL(actionUrl);
+				if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+					return json({ error: "URL d'action invalide (http/https requis)" }, { status: 400 });
+				}
+			} catch {
+				return json({ error: "URL d'action invalide" }, { status: 400 });
+			}
+		}
+
 		const quest = await prisma.partnerQuest.create({
 			data: {
 				partnerId: id,
 				title,
 				description: body.description?.trim() || '',
-				actionUrl: body.actionUrl?.trim() || '',
+				actionUrl,
 				isActive: body.isActive !== false
 			}
 		});

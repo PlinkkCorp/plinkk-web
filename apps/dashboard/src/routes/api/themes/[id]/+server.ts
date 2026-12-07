@@ -5,7 +5,7 @@ import { requireAdminApi } from '$lib/server/adminApi';
 import { logAdminAction } from '$lib/adminLogger';
 
 export const DELETE: RequestHandler = async ({ locals, params, getClientAddress }) => {
-	const auth = await requireAdminApi(locals, ['VIEW_ADMIN', 'MANAGE_THEMES']);
+	const auth = await requireAdminApi(locals, 'MANAGE_THEMES');
 	if (!auth.ok) return auth.response;
 
 	const { id } = params;

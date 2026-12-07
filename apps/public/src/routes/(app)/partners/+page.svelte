@@ -20,7 +20,10 @@
 				if (!result.alreadyCompleted) {
 					plinkkGems += result.rewardGems;
 				}
-				window.open(result.actionUrl || actionUrl, '_blank');
+				const targetUrl = String(result.actionUrl || actionUrl || '').trim();
+				if (/^https?:\/\//i.test(targetUrl)) {
+					window.open(targetUrl, '_blank', 'noopener,noreferrer');
+				}
 			} else {
 				alert(result.message || 'Erreur lors de la quête.');
 			}
@@ -63,7 +66,7 @@
 			/>
 		{:else}
 			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-				{#each data.partners as partner}
+				{#each data.partners as partner (partner.id || partner.name)}
 					<div class="min-w-0 bg-[#FFFFFF] dark:bg-[#16161A] rounded-lg border border-[#E4E4E7] dark:border-[#27272D] shadow-[0_1px_2px_rgba(17,17,19,0.04)] overflow-hidden flex flex-col group transition-colors hover:border-[#D4D4D8] dark:hover:border-[#3F3F46]">
 						<!-- Banner & Logo -->
 						<div class="h-36 relative bg-[#F7F7F8] dark:bg-[#111114]">
@@ -103,7 +106,7 @@
 
 							<div class="border-t border-[#ECECEF] dark:border-[#1F1F24] pt-4">
 								<div class="space-y-2.5">
-									{#each partner.quests as quest}
+									{#each partner.quests as quest (quest.id)}
 										{@const completed = data.userQuests.includes(quest.id)}
 										<div class="p-3 rounded-md bg-[#F7F7F8] dark:bg-[#111114] border border-[#ECECEF] dark:border-[#27272D] flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3">
 											<div class="flex-1 min-w-0 text-left">

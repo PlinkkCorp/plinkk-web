@@ -11,6 +11,20 @@ import { getUserLimits, generateTheme } from "@plinkk/shared";
 import crypto from "crypto";
 import type { PageServerLoad, Actions } from "./$types";
 
+function isSafeLinkUrl(raw: unknown): boolean {
+  if (raw === undefined || raw === null || raw === "") return true;
+  if (typeof raw !== "string") return false;
+  const trimmed = raw.trim();
+  if (!trimmed) return true;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return ["http:", "https:", "mailto:", "tel:"].includes(parsed.protocol);
+  } catch {
+    return false;
+  }
+}
+
 export const load: PageServerLoad = async ({ locals, url }) => {
   const user = locals.user;
   if (!user) throw redirect(302, "/login");
@@ -152,11 +166,11 @@ export const actions: Actions = {
               }),
             });
           } else if (bgColor.length === background.length) {
-            const updatePromises = background.map((bg) =>
+            const updatePromises = background.map((bg, idx) =>
               prisma.backgroundColor.update({
                 data: {
-                  color: bg.color,
-                  stop: bg.stop,
+                  color: bgColor[idx].color,
+                  stop: bgColor[idx].stop,
                 },
                 where: { id: bg.id },
               }),
@@ -211,6 +225,18 @@ export const actions: Actions = {
     const selected = getSelectedPlinkk(pages, plinkkId || undefined);
 
     if (!selected) return { success: false, error: "Plinkk not found" };
+
+    if (!isSafeLinkUrl(data.url) || !isSafeLinkUrl(data.iosUrl) || !isSafeLinkUrl(data.androidUrl)) {
+      return { success: false, error: "Invalid URL scheme" };
+    }
+
+    if (data.categoryId) {
+      const cat = await prisma.category.findFirst({
+        where: { id: String(data.categoryId), plinkkId: selected.id },
+        select: { id: true },
+      });
+      if (!cat) return { success: false, error: "Category not found" };
+    }
 
     try {
       if (data.id) {
@@ -297,6 +323,10 @@ export const actions: Actions = {
     const selected = getSelectedPlinkk(pages, plinkkId || undefined);
 
     if (!selected) return { success: false, error: "Plinkk not found" };
+
+    if (!isSafeLinkUrl(data.url)) {
+      return { success: false, error: "Invalid URL scheme" };
+    }
 
     try {
       if (data.id) {

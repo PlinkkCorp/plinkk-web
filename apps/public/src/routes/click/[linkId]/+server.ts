@@ -17,12 +17,16 @@ function isSafeRedirectUrl(rawUrl: string): boolean {
 
 export const GET: RequestHandler = async ({ params, getClientAddress }) => {
   const { linkId } = params;
+  if (!linkId || linkId.length > 64 || !/^[a-zA-Z0-9_-]+$/.test(linkId)) {
+    error(400, "Identifiant de lien invalide");
+  }
+
   const link = await prisma.link.findUnique({
     where: { id: linkId },
-    select: { id: true, url: true, plinkkId: true, userId: true },
+    select: { id: true, url: true, plinkkId: true, userId: true, plinkk: { select: { isActive: true } } },
   });
 
-  if (!link) {
+  if (!link || (link.plinkk && !link.plinkk.isActive)) {
     error(404, "Lien introuvable");
   }
 
@@ -32,33 +36,35 @@ export const GET: RequestHandler = async ({ params, getClientAddress }) => {
 
   const clientIp = getClientAddress();
   if (shouldRecordLinkClick(clientIp, linkId)) {
-    await prisma.link.update({
-      where: { id: linkId },
-      data: { clicks: { increment: 1 } },
-    });
-
     const now = new Date();
-    const date = now.toISOString().slice(0, 10);
-    try {
-      await prisma.$executeRawUnsafe(
-        'INSERT INTO "LinkClickDaily" ("linkId","date","count") VALUES (?,?,1) ON CONFLICT("linkId","date") DO UPDATE SET "count" = "count" + 1',
-        linkId,
-        date,
-      );
-    } catch (cause) {
-      console.warn("LinkClickDaily failed", cause);
-    }
+    const dateObj = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+
+    const tasks: Promise<unknown>[] = [
+      prisma.link.update({
+        where: { id: linkId },
+        data: { clicks: { increment: 1 } },
+      }),
+      prisma.linkClickDaily.upsert({
+        where: { linkId_date: { linkId, date: dateObj } },
+        create: { linkId, date: dateObj, count: 1 },
+        update: { count: { increment: 1 } },
+      }),
+    ];
 
     if (link.plinkkId) {
-      await prisma.pageStat.create({
-        data: {
-          plinkkId: link.plinkkId,
-          eventType: "click",
-          ip: clientIp,
-          meta: { linkId, userId: link.userId },
-        },
-      });
+      tasks.push(
+        prisma.pageStat.create({
+          data: {
+            plinkkId: link.plinkkId,
+            eventType: "click",
+            ip: clientIp,
+            meta: { linkId, userId: link.userId },
+          },
+        }),
+      );
     }
+
+    await Promise.allSettled(tasks);
   }
 
   redirect(302, link.url);

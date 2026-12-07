@@ -99,7 +99,7 @@
   function isValidUrl(url: string): boolean {
     if (!url) return false;
     const trimmed = url.toLowerCase();
-    return trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('/');
+    return trimmed.startsWith('http://') || trimmed.startsWith('https://') || (trimmed.startsWith('/') && !trimmed.startsWith('//'));
   }
 </script>
 
@@ -182,6 +182,3 @@
     <StatusBar profileData={{ statusbar: profileData.statusbar }} />
   </div>
 {/if}
-
-<style>
-</style>

@@ -35,7 +35,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	}
 
 	return {
-		returnTo: url.searchParams.get('returnTo') || '',
+		returnTo: sanitizeReturnTo(url.searchParams.get('returnTo')),
 		email: url.searchParams.get('email') || '',
 		step: url.searchParams.get('step') || 'choice',
 		error: url.searchParams.get('error') || null,
@@ -58,7 +58,7 @@ export const actions: Actions = {
 
 		const user = await prisma.user.findFirst({
 			where: { email },
-			include: { role: true }
+			select: { id: true, email: true, hasPassword: true }
 		});
 
 		if (!user) {
@@ -109,7 +109,7 @@ export const actions: Actions = {
 
 		const user = await prisma.user.findFirst({
 			where: { email },
-			include: { role: true }
+			select: { id: true, email: true, password: true, hasPassword: true, twoFactorEnabled: true }
 		});
 
 		if (!user) {

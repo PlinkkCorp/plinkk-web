@@ -111,7 +111,7 @@
 
 	<div class="space-y-6">
 		<div>
-			<label class="block text-sm font-medium text-slate-300 mb-3">Type d'arrière-plan</label>
+			<span class="block text-sm font-medium text-slate-300 mb-3">Type d'arrière-plan</span>
 			<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-1 p-1 bg-slate-950 rounded-xl mb-6 border border-slate-800">
 				{#each ['color', 'gradient', 'image', 'video', 'canvas'] as type}
 					<button 
@@ -158,6 +158,7 @@
 								<div class="flex items-center gap-2 sm:gap-3 p-2 bg-slate-900 rounded-lg border border-slate-800 min-w-0">
 									<input 
 										type="color"
+										aria-label="Couleur du dégradé"
 										value={colorObj.color}
 										oninput={(e) => updateGradientColor(i, e.currentTarget.value)}
 										class="h-8 w-10 sm:w-12 shrink-0 rounded bg-transparent cursor-pointer border-none"
@@ -178,6 +179,7 @@
 									</div>
 									<button 
 										type="button"
+										aria-label="Supprimer cette couleur"
 										onclick={() => removeGradientColor(i)}
 										disabled={gradientColors.length <= 1}
 										class="text-slate-500 hover:text-red-400 transition-colors p-1 disabled:opacity-30 ripple shrink-0"
@@ -191,7 +193,7 @@
 						</div>
 
 						<div class="pt-4 border-t border-slate-800">
-							<label id="dial-label" class="block text-sm font-medium text-slate-400 mb-4">Angle du dégradé</label>
+							<span id="dial-label" class="block text-sm font-medium text-slate-400 mb-4">Angle du dégradé</span>
 							<div class="flex flex-wrap items-center gap-4 sm:gap-6">
 								<div 
 									bind:this={dialEl}
@@ -279,9 +281,9 @@
 						<!-- <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-[2px] z-10 flex items-center justify-center">
 							<span class="px-3 py-1 bg-violet-600 text-white text-xs font-bold rounded-full shadow-lg">Bientôt disponible</span>
 						</div> -->
-						<label class="block text-sm font-medium text-slate-400 mb-3">
+						<span class="block text-sm font-medium text-slate-400 mb-3">
 							{bgType === 'video' ? "Vidéo d'arrière-plan (.mp4)" : "Image d'arrière-plan"}
-						</label>
+						</span>
 						<div class="flex flex-col gap-3">
 							<FormInput
 								type="url"

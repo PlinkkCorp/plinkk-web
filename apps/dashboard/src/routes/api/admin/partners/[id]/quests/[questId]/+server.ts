@@ -8,9 +8,14 @@ export const DELETE: RequestHandler = async ({ locals, params, getClientAddress 
 	const auth = await requireAdminApi(locals, 'VIEW_ADMIN');
 	if (!auth.ok) return auth.response;
 
-	const { questId } = params;
+	const { id, questId } = params;
 	try {
-		await prisma.partnerQuest.delete({ where: { id: questId } });
+		const deleted = await prisma.partnerQuest.deleteMany({
+			where: { id: questId, partnerId: id }
+		});
+		if (deleted.count === 0) {
+			return json({ error: 'Quête introuvable' }, { status: 404 });
+		}
 		await logAdminAction(
 			auth.user.id,
 			'DELETE_PARTNER_QUEST',

@@ -43,7 +43,7 @@
 			<p class="text-[#52525B] dark:text-[#A1A1AA] text-sm sm:text-base">Consultez vos statistiques et gérez vos liens.</p>
 		</div>
 		<div class="flex flex-wrap gap-2.5">
-			<a href="/p/{plinkk?.slug || user?.id}" target="_blank" class="px-4 py-2.5 bg-[#FFFFFF] dark:bg-[#16161A] hover:bg-[#F7F7F8] dark:hover:bg-[#202026] text-[#111113] dark:text-[#FAFAFA] text-sm font-medium rounded-md border border-[#D4D4D8] dark:border-[#3F3F46] transition-colors flex items-center gap-2">
+			<a href="/p/{plinkk?.slug || user?.id}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 bg-[#FFFFFF] dark:bg-[#16161A] hover:bg-[#F7F7F8] dark:hover:bg-[#202026] text-[#111113] dark:text-[#FAFAFA] text-sm font-medium rounded-md border border-[#D4D4D8] dark:border-[#3F3F46] transition-colors flex items-center gap-2">
 				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 					<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
 					<polyline points="15 3 21 3 21 9"></polyline>
@@ -195,7 +195,7 @@
 				<div class="bg-[#FFFFFF] dark:bg-[#16161A] border border-[#E4E4E7] dark:border-[#27272D] rounded-lg p-5 sm:p-6 shadow-[0_1px_2px_rgba(17,17,19,0.04)]">
 					<div class="flex items-center justify-between mb-6">
 						<h3 class="font-['Plus_Jakarta_Sans','Inter',sans-serif] text-base font-semibold text-[#111113] dark:text-[#FAFAFA]">Aperçu mobile</h3>
-						<a href="/p/{plinkk?.slug || user?.id}" target="_blank" class="p-2 bg-[#F7F7F8] dark:bg-[#111114] hover:bg-[#F1F1F4] dark:hover:bg-[#202026] border border-[#E4E4E7] dark:border-[#27272D] rounded-md text-[#52525B] dark:text-[#A1A1AA] hover:text-[#111113] dark:hover:text-[#FAFAFA] transition-colors" aria-label="Aller sur la page" aria-labelledby="h3">
+						<a href="/p/{plinkk?.slug || user?.id}" target="_blank" rel="noopener noreferrer" class="p-2 bg-[#F7F7F8] dark:bg-[#111114] hover:bg-[#F1F1F4] dark:hover:bg-[#202026] border border-[#E4E4E7] dark:border-[#27272D] rounded-md text-[#52525B] dark:text-[#A1A1AA] hover:text-[#111113] dark:hover:text-[#FAFAFA] transition-colors" aria-label="Aller sur la page">
 							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 								<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
 								<polyline points="15 3 21 3 21 9"></polyline>

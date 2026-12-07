@@ -6,9 +6,9 @@
 </script>
 
 <svelte:head>
-	<title>{title ? title + ' — ' : ''}Plinkk</title>
+	<title>{title ? `${title} — Plinkk` : 'Plinkk'}</title>
 	<meta name="description" content={description} />
-	<meta property="og:title" content={title ? title + ' — ' : '' + 'Plinkk'} />
+	<meta property="og:title" content={title ? `${title} — Plinkk` : 'Plinkk'} />
 	<meta property="og:description" content={description} />
 	<meta property="og:image" content={image} />
 	{#if canonical}

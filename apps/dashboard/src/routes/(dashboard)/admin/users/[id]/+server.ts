@@ -19,7 +19,33 @@ export const GET: RequestHandler = async ({ locals, params, url, request }) => {
 	try {
 		const user = await prisma.user.findUnique({
 			where: { id },
-			include: {
+			select: {
+				id: true,
+				userName: true,
+				email: true,
+				publicEmail: true,
+				name: true,
+				emailVerified: true,
+				image: true,
+				lastLogin: true,
+				createdAt: true,
+				updatedAt: true,
+				roleId: true,
+				isPublic: true,
+				views: true,
+				isVerified: true,
+				isPartner: true,
+				isPremium: true,
+				premiumUntil: true,
+				premiumSource: true,
+				twoFactorEnabled: true,
+				mustChangePassword: true,
+				hasPassword: true,
+				extraPlinkks: true,
+				extraRedirects: true,
+				extraQrCodes: true,
+				plinkkGems: true,
+				onboardingCompleted: true,
 				role: true,
 				cosmetics: true,
 				_count: {
@@ -70,7 +96,10 @@ export const GET: RequestHandler = async ({ locals, params, url, request }) => {
 				ctr,
 				plinkkCount: user._count.plinkks
 			},
-			plinkks,
+			plinkks: plinkks.map(({ passwordHash, ...p }) => ({
+				...p,
+				hasPassword: Boolean(passwordHash)
+			})),
 			links,
 			redirects,
 			banInfo: banInfo

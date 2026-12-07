@@ -6,6 +6,7 @@ import {
   getPublicProfileIdentifier,
   resolvePublicProfile,
 } from "$lib/server/resolvePublicProfile";
+import { verifyUnlockToken } from "$lib/server/unlockCookie";
 
 const PROFILE_CACHE_TTL_MS = 30_000;
 const profileCache = new Map<string, { value: any; expiresAt: number }>();
@@ -49,10 +50,11 @@ export const load: PageServerLoad = async ({ params, url, cookies, locals, setHe
     error(resolved.status, "Page introuvable ou inaccessible.");
   }
 
+  const { passwordHash: _passwordHash, ...safePage } = resolved.page;
   const formIdentifier = getPublicProfileIdentifier(resolved.page);
   const commonData = {
-    page: resolved.page,
-    user: resolved.user,
+    page: safePage,
+    user: { ...resolved.user, email: null as string | null },
     links: [],
     labels: [],
     bgColor: [],
@@ -74,8 +76,10 @@ export const load: PageServerLoad = async ({ params, url, cookies, locals, setHe
     formIdentifier,
   };
 
-  const unlocked =
-    cookies.get(`plinkk_unlocked_${resolved.page.id}`) === "1";
+  const unlocked = verifyUnlockToken(
+    resolved.page.id,
+    cookies.get(`plinkk_unlocked_${resolved.page.id}`),
+  );
   const needsPassword =
     resolved.isPasswordProtected && !resolved.isOwner && !unlocked;
 
@@ -143,7 +147,9 @@ export const load: PageServerLoad = async ({ params, url, cookies, locals, setHe
         ? "Mot de passe requis"
         : passwordErrorCode === "incorrect"
           ? "Mot de passe incorrect"
-          : null;
+          : passwordErrorCode === "rate_limited"
+            ? "Trop de tentatives. Réessayez plus tard."
+            : null;
 
     return {
       ...commonData,
@@ -174,6 +180,10 @@ export const load: PageServerLoad = async ({ params, url, cookies, locals, setHe
 
   const payload = {
     ...commonData,
+    user: {
+      ...resolved.user,
+      email: settings?.affichageEmail || resolved.user.publicEmail || null,
+    },
     links,
     labels,
     bgColor,

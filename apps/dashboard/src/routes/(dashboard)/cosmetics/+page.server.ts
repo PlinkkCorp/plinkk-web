@@ -10,7 +10,15 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 	const userInfo = await prisma.user.findUnique({
 		where: { id: locals.user.id },
-		include: { cosmetics: true, role: true }
+		select: {
+			id: true,
+			isPremium: true,
+			extraPlinkks: true,
+			extraRedirects: true,
+			extraQrCodes: true,
+			cosmetics: true,
+			role: true
+		}
 	});
 
 	if (!userInfo) {

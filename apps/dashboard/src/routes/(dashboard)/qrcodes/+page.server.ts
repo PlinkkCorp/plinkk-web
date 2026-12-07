@@ -8,19 +8,20 @@ export const load: PageServerLoad = async ({ locals }) => {
 		throw redirect(302, '/login?returnTo=/qrcodes');
 	}
 
-	const plinkks = await prisma.plinkk.findMany({
-		where: { userId: locals.user.id },
-		select: { id: true, name: true, slug: true },
-		orderBy: [{ isDefault: 'desc' }, { index: 'asc' }]
-	});
-
-	const qrCodes = await prisma.qrCode.findMany({
-		where: { userId: locals.user.id },
-		include: {
-			plinkk: { select: { id: true, name: true, slug: true } }
-		},
-		orderBy: { createdAt: 'desc' }
-	});
+	const [plinkks, qrCodes] = await Promise.all([
+		prisma.plinkk.findMany({
+			where: { userId: locals.user.id },
+			select: { id: true, name: true, slug: true },
+			orderBy: [{ isDefault: 'desc' }, { index: 'asc' }]
+		}),
+		prisma.qrCode.findMany({
+			where: { userId: locals.user.id },
+			include: {
+				plinkk: { select: { id: true, name: true, slug: true } }
+			},
+			orderBy: { createdAt: 'desc' }
+		})
+	]);
 
 	const totalQrCodes = qrCodes.length;
 	const totalScans = qrCodes.reduce((sum, qr) => sum + (qr.scansCount || 0), 0);

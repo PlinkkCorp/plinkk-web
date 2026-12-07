@@ -1,15 +1,18 @@
+const MAX_CACHE_ENTRIES = 50_000;
 const ipCache = new Map<string, number>();
+const passwordAttempts = new Map<string, { count: number; resetAt: number }>();
 
 function cleanupExpiredEntries(maxAgeMs: number) {
 	const now = Date.now();
-	const expiredKeys: string[] = [];
 	for (const [key, timestamp] of ipCache.entries()) {
 		if (now - timestamp > maxAgeMs) {
-			expiredKeys.push(key);
+			ipCache.delete(key);
 		}
 	}
-	for (const key of expiredKeys) {
-		ipCache.delete(key);
+	for (const [key, entry] of passwordAttempts.entries()) {
+		if (now > entry.resetAt) {
+			passwordAttempts.delete(key);
+		}
 	}
 }
 
@@ -18,7 +21,7 @@ setInterval(() => cleanupExpiredEntries(60 * 60 * 1000), 10 * 60 * 1000);
 
 export function shouldTrackByIp(
 	clientIp: string,
-	type: 'view' | 'click',
+	type: 'view' | 'click' | 'partner_view' | 'affiliate_click',
 	scope: string,
 	cooldownMs: number = 60 * 60 * 1000
 ) {
@@ -32,7 +35,41 @@ export function shouldTrackByIp(
 		return false;
 	}
 
+	if (ipCache.size >= MAX_CACHE_ENTRIES) {
+		const firstKey = ipCache.keys().next().value;
+		if (firstKey) ipCache.delete(firstKey);
+	}
+
 	ipCache.set(cacheKey, now);
+	return true;
+}
+
+export function checkPasswordAttemptLimit(
+	clientIp: string,
+	pageId: string,
+	maxAttempts: number = 10,
+	windowMs: number = 15 * 60 * 1000
+): boolean {
+	if (!clientIp) return true;
+
+	const key = `${pageId}:${clientIp}`;
+	const now = Date.now();
+	const entry = passwordAttempts.get(key);
+
+	if (!entry || now > entry.resetAt) {
+		if (passwordAttempts.size >= MAX_CACHE_ENTRIES) {
+			const firstKey = passwordAttempts.keys().next().value;
+			if (firstKey) passwordAttempts.delete(firstKey);
+		}
+		passwordAttempts.set(key, { count: 1, resetAt: now + windowMs });
+		return true;
+	}
+
+	if (entry.count >= maxAttempts) {
+		return false;
+	}
+
+	entry.count += 1;
 	return true;
 }
 

@@ -39,58 +39,44 @@ export async function getPublicPath(prisma: PrismaClient, userId: string): Promi
 }
 
 export async function recordPlinkkView(prisma: any, plinkkId: string, userId: string, request: any) {
-  try {
-    await prisma.pageStat.create({
+  const now = new Date();
+  const dateObj = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+
+  const results = await Promise.allSettled([
+    prisma.pageStat.create({
       data: {
         plinkkId,
         eventType: "view",
-        ip: String(request.ip || request.headers?.["x-forwarded-for"] || ""),
+        ip: String(request?.ip || request?.headers?.["x-forwarded-for"] || ""),
         meta: { userId },
       },
-    });
-  } catch (e) {
-    request.log?.warn({ err: e }, "recordPlinkkView.pageStat failed");
-  }
-
-  const now = new Date();
-  const y = now.getUTCFullYear();
-  const m = now.getUTCMonth();
-  const d = now.getUTCDate();
-  const dateObj = new Date(Date.UTC(y, m, d));
-
-  try {
-    await prisma.plinkkViewDaily.upsert({
+    }),
+    prisma.plinkkViewDaily.upsert({
       where: { plinkkId_date: { plinkkId, date: dateObj } },
       create: { plinkkId, date: dateObj, count: 1 },
       update: { count: { increment: 1 } },
-    });
-  } catch (e) {
-    request.log?.warn({ err: e }, "recordPlinkkView.daily failed");
-  }
-
-  try {
-    await prisma.userViewDaily.upsert({
+    }),
+    prisma.userViewDaily.upsert({
       where: { userId_date: { userId, date: dateObj } },
       create: { userId, date: dateObj, count: 1 },
       update: { count: { increment: 1 } },
-    });
-  } catch (e) {
-    // Silent fail or log
-  }
-
-  try {
-    await prisma.plinkk.update({
+    }),
+    prisma.plinkk.update({
       where: { id: plinkkId },
-      data: { views: { increment: 1 } }
-    });
-  } catch(e) {}
-
-  try {
-    await prisma.user.update({
+      data: { views: { increment: 1 } },
+    }),
+    prisma.user.update({
       where: { id: userId },
-      data: { views: { increment: 1 } }
-    });
-  } catch(e) {}
+      data: { views: { increment: 1 } },
+    }),
+  ]);
+
+  if (results[0].status === "rejected") {
+    request?.log?.warn({ err: results[0].reason }, "recordPlinkkView.pageStat failed");
+  }
+  if (results[1].status === "rejected") {
+    request?.log?.warn({ err: results[1].reason }, "recordPlinkkView.daily failed");
+  }
 }
 
 export async function isReservedSlug(

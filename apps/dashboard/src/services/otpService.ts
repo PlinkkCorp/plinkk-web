@@ -3,7 +3,7 @@
  * pour le flux d'inscription email-only.
  */
 import { prisma } from "@plinkk/prisma";
-import { randomBytes } from "crypto";
+import { randomBytes, randomInt } from "crypto";
 import { EmailService } from "./emailService";
 import { emailQuotaService } from "./emailQuotaService";
 
@@ -31,7 +31,7 @@ export interface OtpVerifyResult {
  * Génère un code OTP à 6 chiffres (string pour conserver les zéros de tête)
  */
 function generateCode(): string {
-  const num = Math.floor(Math.random() * 1_000_000);
+  const num = randomInt(0, 1_000_000);
   return String(num).padStart(6, "0");
 }
 

@@ -5,6 +5,15 @@
 	let { data } = $props();
 
 	const completedSet = $derived(new Set(data.userQuests));
+
+	function safeHref(raw: string): string {
+		try {
+			const parsed = new URL(raw);
+			return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? raw : '#';
+		} catch {
+			return raw.startsWith('/') ? raw : '#';
+		}
+	}
 </script>
 
 <svelte:head>
@@ -56,11 +65,12 @@
 
 						{#if partner.url}
 							<a
-								href={partner.url}
+								href={safeHref(partner.url)}
 								target="_blank"
 								rel="noopener noreferrer"
 								class="absolute top-4 right-4 p-2.5 rounded-xl bg-slate-950/50 backdrop-blur-md border border-white/10 text-white/70 hover:text-white transition-all"
 								title="Visiter le site"
+								aria-label="Visiter le site"
 							>
 								<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
 									<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
@@ -133,6 +143,7 @@
 													rel="noopener noreferrer"
 													class="w-9 h-9 flex items-center justify-center bg-violet-600 hover:bg-violet-500 text-white rounded-xl transition-all shrink-0"
 													title="Démarrer la quête"
+													aria-label="Démarrer la quête"
 												>
 													<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
 														<polyline points="9 18 15 12 9 6" />

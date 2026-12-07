@@ -18,7 +18,7 @@
     const trimmed = color.trim();
     if (!trimmed || trimmed === '#') return false;
     // Vérification basique format hex (#fff / #ffffff) ou rgb/rgba/hsl
-    return /^#([0-9A-F]{3}){1,2}$/i.test(trimmed) || /^(rgb|hsl)a?\(.*/i.test(trimmed);
+    return /^#([0-9A-F]{3}){1,2}$/i.test(trimmed) || /^(rgb|hsl)a?\(\s*[\d.%\s,/+-]+\s*\)$/i.test(trimmed);
   }
 
   // Filtrage des labels valides et limitation à 7
@@ -75,6 +75,3 @@
     {/each}
   </div>
 {/if}
-
-<style>
-</style>

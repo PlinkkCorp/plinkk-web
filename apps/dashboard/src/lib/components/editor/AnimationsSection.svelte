@@ -89,10 +89,11 @@
 
 			<div class="pt-4 border-t border-slate-800">
 				<div class="flex items-center justify-between mb-2">
-					<label class="text-xs font-medium text-slate-400">Délai de cascade</label>
+					<label for="delayAnimationButton" class="text-xs font-medium text-slate-400">Délai de cascade</label>
 					<span class="text-xs font-mono text-violet-400">{plinkk.delayAnimationButton || 0.1}s</span>
 				</div>
 				<input 
+					id="delayAnimationButton"
 					type="range" 
 					min="0" max="1.0" step="0.05"
 					value={plinkk.delayAnimationButton || 0.1}
@@ -130,10 +131,11 @@
 		<!-- GLOBAL DURATION -->
 		<div class="p-4 rounded-xl bg-slate-900/50 border border-slate-800">
 			<div class="flex items-center justify-between mb-4">
-				<label class="text-sm font-medium text-white">Vitesse globale</label>
+				<label for="animationDuration" class="text-sm font-medium text-white">Vitesse globale</label>
 				<span class="text-xs font-mono text-violet-400">{plinkk.animationDuration || 0.5}s</span>
 			</div>
 			<input 
+				id="animationDuration"
 				type="range" 
 				min="0.1" max="2.0" step="0.1"
 				value={plinkk.animationDuration || 0.5}

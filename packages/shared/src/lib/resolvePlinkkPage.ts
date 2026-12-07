@@ -33,12 +33,9 @@ export type ResolvePlinkkPageResult =
 export async function resolvePlinkkPage(username: string, identifier: string | undefined, request?: PlinkkPageRequestContext): Promise<ResolvePlinkkPageResult> {
   let user = await prisma.user.findUnique({ where: { id: username } });
   if (!user) {
-    user = await prisma.user.findFirst({ 
-      where: { 
-        OR: [
-          { id: username },
-          { userName: { equals: username, mode: 'insensitive' } }
-        ]
+    user = await prisma.user.findFirst({
+      where: {
+        userName: { equals: username, mode: 'insensitive' },
       },
     });
   }

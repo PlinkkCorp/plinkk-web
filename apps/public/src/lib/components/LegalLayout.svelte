@@ -17,7 +17,7 @@
 
 <Head {title} {description} />
 
-<main class="min-h-screen bg-[#FFFFFF] dark:bg-[#09090B] text-[#111113] dark:text-[#FAFAFA]">
+<div class="min-h-screen bg-[#FFFFFF] dark:bg-[#09090B] text-[#111113] dark:text-[#FAFAFA]">
 	<div class="mx-auto max-w-4xl px-4 sm:px-6 py-16 sm:py-24">
 		<header class="mb-10 sm:mb-12 border-b border-[#ECECEF] dark:border-[#1F1F24] pb-8">
 			<p class="text-sm font-medium text-[#1D4ED8] dark:text-[#60A5FA] mb-2">Documentation légale</p>
@@ -47,4 +47,4 @@
 			</div>
 		</div>
 	</div>
-</main>
+</div>

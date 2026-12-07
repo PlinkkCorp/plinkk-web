@@ -3,8 +3,25 @@ import { PrismaClient } from "./generated/prisma/client.js";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool, PoolConfig } from "pg";
 import { parse } from "pg-connection-string";
+import {
+  normalizeSqlKey,
+  recordMetric,
+  getBackendMetrics,
+  resetBackendMetrics,
+  type MetricAggregate,
+  type MetricKind,
+  type MetricSample,
+} from "./metrics.js";
 
 export * from "./generated/prisma/client.js";
+export {
+  recordMetric,
+  getBackendMetrics,
+  resetBackendMetrics,
+  type MetricAggregate,
+  type MetricKind,
+  type MetricSample,
+};
 
 const dbUrl = process.env.DATABASE_URL;
 
@@ -43,5 +60,56 @@ const poolConfig = {
 // Create a Pool instance and pass it to PrismaPg. With the workspace override
 // for `@types/pg` this should avoid cross-version type identity issues.
 const pool = new Pool(poolConfig);
+
+const rawQuery = pool.query.bind(pool) as (...args: unknown[]) => unknown;
+(pool as unknown as { query: (...args: unknown[]) => unknown }).query = function (
+  ...args: unknown[]
+) {
+  const first = args[0];
+  const sql =
+    typeof first === "string"
+      ? first
+      : first && typeof first === "object" && "text" in first
+        ? (first as { text?: unknown }).text
+        : "";
+  const key = normalizeSqlKey(sql);
+  const start = performance.now();
+
+  const last = args[args.length - 1];
+  if (typeof last === "function") {
+    const cb = last as (err: unknown, res: unknown) => void;
+    args[args.length - 1] = (err: unknown, res: unknown) => {
+      recordMetric(
+        "db",
+        key,
+        performance.now() - start,
+        err instanceof Error ? err.message : err ? String(err) : null,
+      );
+      cb(err, res);
+    };
+    return rawQuery(...args);
+  }
+
+  const result = rawQuery(...args);
+  if (result && typeof (result as Promise<unknown>).then === "function") {
+    return (result as Promise<unknown>).then(
+      (res) => {
+        recordMetric("db", key, performance.now() - start);
+        return res;
+      },
+      (err) => {
+        recordMetric(
+          "db",
+          key,
+          performance.now() - start,
+          err instanceof Error ? err.message : String(err),
+        );
+        throw err;
+      },
+    );
+  }
+  return result;
+};
+
 const adapter = new PrismaPg(pool);
 export const prisma = new PrismaClient({ adapter });

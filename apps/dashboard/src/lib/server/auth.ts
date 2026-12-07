@@ -188,17 +188,19 @@ export async function validateSession(event: RequestEvent) {
 		return null;
 	}
 
-	// Throttle activity updates (once per minute)
+	// Throttle activity updates (once per minute), non-blocking
 	const now = new Date();
 	const lastActive = session.lastActiveAt ? new Date(session.lastActiveAt) : new Date(0);
 	if (now.getTime() - lastActive.getTime() > 60 * 1000) {
-		await prisma.session.update({
-			where: { id: session.id },
-			data: { 
-				lastActiveAt: now,
-				currentPath: event.url.pathname
-			}
-		});
+		void prisma.session
+			.update({
+				where: { id: session.id },
+				data: {
+					lastActiveAt: now,
+					currentPath: event.url.pathname
+				}
+			})
+			.catch(() => {});
 	}
 
 	return session.user;

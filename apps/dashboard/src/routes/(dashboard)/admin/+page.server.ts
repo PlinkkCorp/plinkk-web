@@ -11,16 +11,33 @@ export const load: PageServerLoad = async ({ parent, url }) => {
 	}
 
 	const [usersRaw, totals, pendingThemes, roles, pendingBugReports] = await Promise.all([
-		findAllUsersForAdmin(),
-		getUserStats(),
-		getPendingThemesPreview(10),
-		prisma.role.findMany({ orderBy: [{ priority: 'desc' }, { name: 'asc' }] }),
-		prisma.bugReport.findMany({
-			where: { status: 'PENDING' },
-			orderBy: { createdAt: 'desc' },
-			include: { user: { select: { id: true, userName: true, email: true, image: true } } },
-			take: 5
-		})
+		findAllUsersForAdmin().catch((err) => {
+			console.error('admin/+page.server.ts findAllUsersForAdmin failed:', err);
+			return [];
+		}),
+		getUserStats().catch((err) => {
+			console.error('admin/+page.server.ts getUserStats failed:', err);
+			return { totalUsers: 0, totalPublic: 0, totalPrivate: 0, moderators: 0 };
+		}),
+		getPendingThemesPreview(10).catch((err) => {
+			console.error('admin/+page.server.ts getPendingThemesPreview failed:', err);
+			return [];
+		}),
+		prisma.role.findMany({ orderBy: [{ priority: 'desc' }, { name: 'asc' }] }).catch((err) => {
+			console.error('admin/+page.server.ts role.findMany failed:', err);
+			return [];
+		}),
+		prisma.bugReport
+			.findMany({
+				where: { status: 'PENDING' },
+				orderBy: { createdAt: 'desc' },
+				include: { user: { select: { id: true, userName: true, email: true, image: true } } },
+				take: 5
+			})
+			.catch((err) => {
+				console.error('admin/+page.server.ts bugReport.findMany failed:', err);
+				return [];
+			})
 	]);
 
 	let users = usersRaw;

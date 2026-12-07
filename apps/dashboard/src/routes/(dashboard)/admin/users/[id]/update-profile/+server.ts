@@ -1,0 +1,51 @@
+import { json } from '@sveltejs/kit';
+import type { RequestHandler } from './$types';
+import { prisma } from '@plinkk/prisma';
+import { requireAdminApi } from '$lib/server/adminApi';
+import { logDetailedAdminAction } from '$lib/adminLogger';
+
+export const POST: RequestHandler = async ({ locals, params, request, getClientAddress }) => {
+	const auth = await requireAdminApi(locals, 'MANAGE_USERS');
+	if (!auth.ok) return auth.response;
+
+	const { id } = params;
+	try {
+		const body = (await request.json().catch(() => ({}))) as {
+			userName?: string;
+			email?: string;
+			publicEmail?: string | null;
+		};
+
+		const oldUser = await prisma.user.findUnique({
+			where: { id },
+			select: { email: true, userName: true, publicEmail: true }
+		});
+		if (!oldUser) return json({ error: 'Utilisateur introuvable' }, { status: 404 });
+
+		const data: { userName?: string; email?: string; publicEmail?: string | null } = {};
+		if (typeof body.userName === 'string' && body.userName.trim()) {
+			data.userName = body.userName.trim();
+		}
+		if (typeof body.email === 'string' && body.email.trim()) {
+			data.email = body.email.trim();
+		}
+		if (body.publicEmail !== undefined) {
+			data.publicEmail = body.publicEmail ? String(body.publicEmail).trim() : null;
+		}
+
+		await prisma.user.update({ where: { id }, data });
+		await logDetailedAdminAction(
+			auth.user.id,
+			'UPDATE_PROFILE',
+			id,
+			oldUser,
+			data,
+			getClientAddress()
+		).catch(() => {});
+
+		return json({ success: true });
+	} catch (err) {
+		console.error('Error in POST /admin/users/[id]/update-profile:', err);
+		return json({ error: 'Impossible de mettre à jour le profil' }, { status: 500 });
+	}
+};

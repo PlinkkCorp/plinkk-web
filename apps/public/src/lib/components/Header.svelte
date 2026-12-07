@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from "svelte";
 	import { env } from "$env/dynamic/public";
-	import Avatar from "./Avatar.svelte";
+	import Avatar from '@plinkk/shared/svelte/Avatar.svelte';
 
 	type HeaderUser = {
 		id?: string;

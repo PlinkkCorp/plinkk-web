@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Head from '$lib/components/Head.svelte';
-	import Pricing from '$lib/components/Pricing.svelte';
+	import PricingPage from '@plinkk/shared/svelte/PricingPage.svelte';
 	import { env } from "$env/dynamic/public";
 	const dashboardUrl = env.PUBLIC_DASHBOARD_URL || "https://dash.plinkk.fr";
 </script>
@@ -11,5 +11,5 @@
 />
 
 <main class="max-w-7xl mx-auto px-4 py-16 sm:py-24 sm:px-6 lg:px-8">
-	<Pricing {dashboardUrl} />
+	<PricingPage {dashboardUrl} />
 </main>

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/stores';
-	import Avatar from './Avatar.svelte';
+	import Avatar from '@plinkk/shared/svelte/Avatar.svelte';
 
 	export let user: any;
 	export let plinkk: any = null;

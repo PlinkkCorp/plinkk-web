@@ -13,7 +13,10 @@
 		class: className = ""
 	}: Props = $props();
 
+	const DEFAULT_AVATAR_URL = "https://cdn.plinkk.fr/plinkk-image/default_profile.png";
+
 	let failedUrl = $state<string | null>(null);
+	let defaultFailed = $state(false);
 
 	let resolvedImageUrl = $derived.by(() => {
 		if (user?.image) {
@@ -26,7 +29,12 @@
 		return user?.profileImage || null;
 	});
 
-	let showImage = $derived(!!resolvedImageUrl && failedUrl !== resolvedImageUrl);
+	let activeImageUrl = $derived.by(() => {
+		if (resolvedImageUrl && failedUrl !== resolvedImageUrl) {
+			return resolvedImageUrl;
+		}
+		return defaultFailed ? null : DEFAULT_AVATAR_URL;
+	});
 
 	let initial = $derived(
 		user && (user.userName || user.id || user.name)
@@ -64,15 +72,19 @@
 		<div class="plinkk-av-ring"></div>
 	{/if}
 	<div class="plinkk-av-img bg-slate-800">
-		{#if showImage && resolvedImageUrl}
+		{#if activeImageUrl}
 			<img
-				src={resolvedImageUrl}
+				src={activeImageUrl}
 				alt={user?.userName ? `Avatar de ${user.userName}` : "Avatar"}
 				class="h-full w-full object-cover transition-opacity duration-300"
 				crossorigin="anonymous"
 				referrerpolicy="no-referrer"
 				onerror={() => {
-					failedUrl = resolvedImageUrl;
+					if (resolvedImageUrl && activeImageUrl === resolvedImageUrl) {
+						failedUrl = resolvedImageUrl;
+					} else {
+						defaultFailed = true;
+					}
 				}}
 			/>
 		{:else}

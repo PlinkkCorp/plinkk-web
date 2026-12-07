@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Button, EmptyState, FormInput, FormSelect } from '@kotbo/ui';
 	import Head from '$lib/components/Head.svelte';
-	import Avatar from '$lib/components/Avatar.svelte';
+	import Avatar from '@plinkk/shared/svelte/Avatar.svelte';
 	import type { PageData } from './$types';
 
 	export let data: PageData;

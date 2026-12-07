@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
 	import { page } from '$app/stores';
-	import Avatar from './Avatar.svelte';
+	import Avatar from '@plinkk/shared/svelte/Avatar.svelte';
 
 	export let user: any;
 

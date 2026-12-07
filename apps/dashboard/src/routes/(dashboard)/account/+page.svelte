@@ -16,7 +16,7 @@
 		ToggleSwitch
 	} from '@kotbo/ui';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import Avatar from '$lib/components/Avatar.svelte';
+	import Avatar from '@plinkk/shared/svelte/Avatar.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
 	let { data } = $props();

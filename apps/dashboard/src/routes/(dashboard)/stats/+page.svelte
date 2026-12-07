@@ -1,6 +1,16 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { Button, FormInput, FormSelect, SectionCard, StatTile, Tabs } from '@kotbo/ui';
+	import {
+		AnalyticsChartCard,
+		BarList,
+		TimeSeriesChart,
+		TrendChart,
+		shortDate,
+		type AnalyticsCardMetric,
+		type AnalyticsViewOption,
+		type BarListItem
+	} from '@kotbo/ui/analytics';
 	import PageHeader from '$lib/components/PageHeader.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
@@ -50,161 +60,86 @@
 	let trendsClicks = $state<{ date: string; count: number }[]>([]);
 	let loadingTrends = $state(false);
 
-	// Chart canvas refs
-	let overviewCanvas: HTMLCanvasElement | undefined = $state();
-	let trendsViewsCanvas: HTMLCanvasElement | undefined = $state();
-	let trendsClicksCanvas: HTMLCanvasElement | undefined = $state();
-	let linksCanvas: HTMLCanvasElement | undefined = $state();
-	let redirectsCanvas: HTMLCanvasElement | undefined = $state();
-	let qrCanvas: HTMLCanvasElement | undefined = $state();
+	// Overview multi-series & AnalyticsChartCard state
+	let overviewActiveMetric = $state('views');
+	let overviewView = $state('lines');
 
-	let chartLoaded = $state(false);
+	const overviewDates = $derived(
+		data.viewsDaily30d.length > 0
+			? data.viewsDaily30d.map((d) => d.date)
+			: data.redirectReturns.map((d) => d.date)
+	);
+	const overviewLabels = $derived(overviewDates.map((d) => shortDate(d)));
 
-	function getChartCtor(): any {
-		return typeof window !== 'undefined' ? (window as any).Chart : null;
-	}
+	const overviewViewsValues = $derived(
+		data.viewsDaily30d.length > 0
+			? data.viewsDaily30d.map((d) => d.count)
+			: overviewDates.map(() => 0)
+	);
+	const overviewRedirectsValues = $derived(data.redirectReturns.map((d) => d.count));
+	const overviewQrValues = $derived(data.qrScansDaily30d.map((d) => d.count));
 
-	function makeLineChart(
-		canvas: HTMLCanvasElement,
-		labels: string[],
-		values: number[],
-		label: string,
-		color: string
-	) {
-		const ChartCtor = getChartCtor();
-		if (!ChartCtor) return null;
-		const ctx = canvas.getContext('2d');
-		if (!ctx) return null;
-
-		return new ChartCtor(ctx, {
-			type: 'line',
-			data: {
-				labels,
-				datasets: [
-					{
-						label,
-						data: values,
-						borderColor: color,
-						backgroundColor: `${color}22`,
-						fill: true,
-						tension: 0.35,
-						pointRadius: 2
-					}
-				]
-			},
-			options: {
-				responsive: true,
-				maintainAspectRatio: false,
-				plugins: {
-					legend: { display: false }
-				},
-				scales: {
-					x: {
-						grid: { display: false },
-						ticks: { color: '#64748b', maxTicksLimit: 10, font: { size: 10 } }
-					},
-					y: {
-						beginAtZero: true,
-						grid: { color: 'rgba(255,255,255,0.05)' },
-						ticks: { color: '#64748b', precision: 0, font: { size: 10 } }
-					}
-				}
-			}
-		});
-	}
-
-	$effect(() => {
-		if (typeof window === 'undefined') return;
-		if (getChartCtor()) {
-			chartLoaded = true;
-			return;
+	const overviewMetrics = $derived<AnalyticsCardMetric[]>([
+		{
+			id: 'views',
+			label: 'Vues (30j)',
+			value: fmt.format(overviewViewsValues.reduce((sum, v) => sum + v, 0)),
+			values: overviewViewsValues,
+			spark: overviewViewsValues,
+			color: '#8b5cf6',
+			format: (v) => fmt.format(v)
+		},
+		{
+			id: 'redirects',
+			label: 'Redirections (30j)',
+			value: fmt.format(overviewRedirectsValues.reduce((sum, v) => sum + v, 0)),
+			values: overviewRedirectsValues,
+			spark: overviewRedirectsValues,
+			color: '#06b6d4',
+			format: (v) => fmt.format(v)
+		},
+		{
+			id: 'qrcodes',
+			label: 'Scans QR (30j)',
+			value: fmt.format(overviewQrValues.reduce((sum, v) => sum + v, 0)),
+			values: overviewQrValues,
+			spark: overviewQrValues,
+			color: '#ec4899',
+			format: (v) => fmt.format(v)
 		}
-		const interval = setInterval(() => {
-			if (getChartCtor()) {
-				chartLoaded = true;
-				clearInterval(interval);
-			}
-		}, 100);
-		return () => clearInterval(interval);
-	});
+	]);
 
-	// Overview chart
-	$effect(() => {
-		if (!chartLoaded || activeTab !== 'overview' || !overviewCanvas) return;
-		const chart = makeLineChart(
-			overviewCanvas,
-			data.viewsDaily30d.map((d) => d.date),
-			data.viewsDaily30d.map((d) => d.count),
-			'Vues',
-			'#8b5cf6'
-		);
-		return () => chart?.destroy();
-	});
+	const overviewViewsOptions: AnalyticsViewOption[] = [
+		{ id: 'lines', icon: 'chartlineup', label: 'Multi-séries' },
+		{ id: 'line', icon: 'line-chart', label: 'Courbe' },
+		{ id: 'bar', icon: 'bar-chart-2', label: 'Barres' },
+		{ id: 'table', icon: 'table', label: 'Tableau' }
+	];
 
-	// Links bar chart
-	$effect(() => {
-		if (!chartLoaded || activeTab !== 'links' || !linksCanvas) return;
-		const ChartCtor = getChartCtor();
-		const ctx = linksCanvas.getContext('2d');
-		if (!ChartCtor || !ctx) return;
+	const overviewStacks = $derived([
+		{ label: 'Vues', values: overviewViewsValues, color: '#8b5cf6' },
+		{ label: 'Redirections', values: overviewRedirectsValues, color: '#06b6d4' },
+		{ label: 'Scans QR', values: overviewQrValues, color: '#ec4899' }
+	]);
 
-		const chart = new ChartCtor(ctx, {
-			type: 'bar',
-			data: {
-				labels: filteredLinks.map((l) => (l.title || l.url).slice(0, 24)),
-				datasets: [
-					{
-						label: 'Clics',
-						data: filteredLinks.map((l) => l.clicks || 0),
-						backgroundColor: '#8b5cf6',
-						borderRadius: 8
-					}
-				]
-			},
-			options: {
-				responsive: true,
-				maintainAspectRatio: false,
-				plugins: { legend: { display: false } },
-				scales: {
-					x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11 } } },
-					y: {
-						beginAtZero: true,
-						grid: { color: 'rgba(255,255,255,0.05)' },
-						ticks: { color: '#64748b', precision: 0 }
-					}
-				}
-			}
-		});
-		return () => chart.destroy();
-	});
+	// Links BarList items
+	const linkBarItems = $derived<BarListItem[]>(
+		filteredLinks.map((l) => ({
+			id: l.id,
+			label: l.title || 'Sans titre',
+			sub: l.url,
+			value: l.clicks || 0,
+			display: fmt.format(l.clicks || 0)
+		}))
+	);
 
-	// Redirects chart
-	$effect(() => {
-		if (!chartLoaded || activeTab !== 'redirects' || !redirectsCanvas) return;
-		const chart = makeLineChart(
-			redirectsCanvas,
-			data.redirectReturns.map((d) => d.date),
-			data.redirectReturns.map((d) => d.count),
-			'Clics redirections',
-			'#06b6d4'
-		);
-		return () => chart?.destroy();
-	});
+	// Redirects & QR labels
+	const redirectLabels = $derived(data.redirectReturns.map((d) => shortDate(d.date)));
+	const redirectValues = $derived(data.redirectReturns.map((d) => d.count));
+	const qrLabels = $derived(data.qrScansDaily30d.map((d) => shortDate(d.date)));
+	const qrValues = $derived(data.qrScansDaily30d.map((d) => d.count));
 
-	// QR chart
-	$effect(() => {
-		if (!chartLoaded || activeTab !== 'qrcodes' || !qrCanvas) return;
-		const chart = makeLineChart(
-			qrCanvas,
-			data.qrScansDaily30d.map((d) => d.date),
-			data.qrScansDaily30d.map((d) => d.count),
-			'Scans QR',
-			'#ec4899'
-		);
-		return () => chart?.destroy();
-	});
-
-	// Trends loader + charts
+	// Trends loader
 	async function loadTrends() {
 		loadingTrends = true;
 		try {
@@ -234,30 +169,6 @@
 		}
 	});
 
-	$effect(() => {
-		if (!chartLoaded || activeTab !== 'trends' || !trendsViewsCanvas) return;
-		const chart = makeLineChart(
-			trendsViewsCanvas,
-			trendsViews.map((d) => d.date),
-			trendsViews.map((d) => d.count),
-			'Vues',
-			'#8b5cf6'
-		);
-		return () => chart?.destroy();
-	});
-
-	$effect(() => {
-		if (!chartLoaded || activeTab !== 'trends' || !trendsClicksCanvas) return;
-		const chart = makeLineChart(
-			trendsClicksCanvas,
-			trendsClicks.map((d) => d.date),
-			trendsClicks.map((d) => d.count),
-			'Clics',
-			'#ec4899'
-		);
-		return () => chart?.destroy();
-	});
-
 	function exportLinksCsv() {
 		const rows = [['Titre', 'URL', 'Clics']];
 		for (const l of links) {
@@ -281,10 +192,9 @@
 
 <svelte:head>
 	<title>Statistiques — Plinkk</title>
-	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </svelte:head>
 
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
 	<PageHeader
 		title="Statistiques"
 		subtitle={plinkk ? `Performances de plinkk.fr/${plinkk.slug}` : 'Vue globale de vos performances'}
@@ -338,14 +248,31 @@
 				/>
 			</div>
 
-			<SectionCard title="Vues des 30 derniers jours">
-				{#snippet actions()}
-					<span class="text-xs text-slate-400">Rétention : {data.maxStatsDays}j</span>
-				{/snippet}
-				<div class="h-72 sm:h-80">
-					<canvas bind:this={overviewCanvas}></canvas>
-				</div>
-			</SectionCard>
+			<div class="min-w-0">
+				<AnalyticsChartCard
+					metrics={overviewMetrics}
+					bind:active={overviewActiveMetric}
+					labels={overviewLabels}
+					views={overviewViewsOptions}
+					bind:view={overviewView}
+					height={300}
+				>
+					{#snippet toolbarExtra()}
+						<span class="text-xs text-slate-400">Rétention : {data.maxStatsDays}j</span>
+					{/snippet}
+					{#snippet customPlot(currentView)}
+						{#if currentView === 'lines'}
+							<TimeSeriesChart
+								labels={overviewLabels}
+								mode="lines"
+								stacks={overviewStacks}
+								format={(v) => fmt.format(v)}
+								height={300}
+							/>
+						{/if}
+					{/snippet}
+				</AnalyticsChartCard>
+			</div>
 		</div>
 
 	{:else if activeTab === 'trends'}
@@ -379,12 +306,52 @@
 			</SectionCard>
 
 			<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-				<SectionCard title="Vues">
-					<div class="h-72"><canvas bind:this={trendsViewsCanvas}></canvas></div>
-				</SectionCard>
-				<SectionCard title="Clics">
-					<div class="h-72"><canvas bind:this={trendsClicksCanvas}></canvas></div>
-				</SectionCard>
+				<div class="min-w-0">
+					<SectionCard title="Vues">
+						{#if trendsGranularity === 'day'}
+							<TrendChart
+								dates={trendsViews.map((d) => d.date)}
+								values={trendsViews.map((d) => d.count)}
+								label="Vues"
+								previousLabel="Période précédente"
+								color="#8b5cf6"
+								height={280}
+								format={(v) => fmt.format(v)}
+							/>
+						{:else}
+							<TimeSeriesChart
+								labels={trendsViews.map((d) => d.date)}
+								mode="line"
+								main={{ label: 'Vues', values: trendsViews.map((d) => d.count), color: '#8b5cf6' }}
+								height={280}
+								format={(v) => fmt.format(v)}
+							/>
+						{/if}
+					</SectionCard>
+				</div>
+				<div class="min-w-0">
+					<SectionCard title="Clics">
+						{#if trendsGranularity === 'day'}
+							<TrendChart
+								dates={trendsClicks.map((d) => d.date)}
+								values={trendsClicks.map((d) => d.count)}
+								label="Clics"
+								previousLabel="Période précédente"
+								color="#ec4899"
+								height={280}
+								format={(v) => fmt.format(v)}
+							/>
+						{:else}
+							<TimeSeriesChart
+								labels={trendsClicks.map((d) => d.date)}
+								mode="line"
+								main={{ label: 'Clics', values: trendsClicks.map((d) => d.count), color: '#ec4899' }}
+								height={280}
+								format={(v) => fmt.format(v)}
+							/>
+						{/if}
+					</SectionCard>
+				</div>
 			</div>
 		</div>
 
@@ -408,7 +375,7 @@
 			</SectionCard>
 
 			<SectionCard title="Performance des liens">
-				<div class="h-72"><canvas bind:this={linksCanvas}></canvas></div>
+				<BarList items={linkBarItems} color="#8b5cf6" empty="Aucun lien correspondant." />
 			</SectionCard>
 
 			<SectionCard flush>
@@ -447,7 +414,13 @@
 			</div>
 
 			<SectionCard title="Clics des 30 derniers jours">
-				<div class="h-72"><canvas bind:this={redirectsCanvas}></canvas></div>
+				<TimeSeriesChart
+					labels={redirectLabels}
+					mode="line"
+					main={{ label: 'Clics redirections', values: redirectValues, color: '#06b6d4' }}
+					height={280}
+					format={(v) => fmt.format(v)}
+				/>
 			</SectionCard>
 
 			<SectionCard flush>
@@ -492,7 +465,13 @@
 			</div>
 
 			<SectionCard title="Scans des 30 derniers jours">
-				<div class="h-72"><canvas bind:this={qrCanvas}></canvas></div>
+				<TimeSeriesChart
+					labels={qrLabels}
+					mode="line"
+					main={{ label: 'Scans QR', values: qrValues, color: '#ec4899' }}
+					height={280}
+					format={(v) => fmt.format(v)}
+				/>
 			</SectionCard>
 
 			<SectionCard flush>

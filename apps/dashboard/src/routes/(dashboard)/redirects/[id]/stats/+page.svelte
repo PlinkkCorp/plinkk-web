@@ -1,12 +1,10 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { Button, SectionCard, StatTile } from '@kotbo/ui';
+	import { TimeSeriesChart, fmtNumber } from '@kotbo/ui/analytics';
 	import PageHeader from '$lib/components/PageHeader.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
 	let { data } = $props();
-
-	let chartCanvas = $state<HTMLCanvasElement | null>(null);
 
 	const avgClicksPerDay = $derived(
 		Math.round(data.chartData.reduce((a, b) => a + b.count, 0) / 30)
@@ -15,69 +13,12 @@
 	const isExpired = $derived(
 		Boolean(data.redirect.expiresAt && new Date(data.redirect.expiresAt).getTime() < Date.now())
 	);
-
-	onMount(() => {
-		let chart: any = null;
-		function init() {
-			const ChartCtor = typeof window !== 'undefined' ? (window as any).Chart : null;
-			if (!ChartCtor || !chartCanvas) return false;
-			const ctx = chartCanvas.getContext('2d');
-			if (!ctx) return false;
-
-			chart = new ChartCtor(ctx, {
-				type: 'line',
-				data: {
-					labels: data.chartData.map((d) =>
-						new Date(d.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
-					),
-					datasets: [
-						{
-							label: 'Clics',
-							data: data.chartData.map((d) => d.count),
-							borderColor: 'rgb(139, 92, 246)',
-							backgroundColor: 'rgba(139, 92, 246, 0.1)',
-							fill: true,
-							tension: 0.4,
-							pointRadius: 4,
-							pointHoverRadius: 7,
-							borderWidth: 2.5
-						}
-					]
-				},
-				options: {
-					responsive: true,
-					maintainAspectRatio: false,
-					plugins: { legend: { display: false } },
-					scales: {
-						x: {
-							grid: { display: false },
-							ticks: { color: '#64748b', maxTicksLimit: 10, font: { size: 10 } }
-						},
-						y: {
-							beginAtZero: true,
-							grid: { color: 'rgba(255, 255, 255, 0.05)' },
-							ticks: { color: '#64748b', precision: 0, font: { size: 10 } }
-						}
-					}
-				}
-			});
-			return true;
-		}
-
-		if (!init()) {
-			const t = setInterval(() => {
-				if (init()) clearInterval(t);
-			}, 100);
-			return () => {
-				clearInterval(t);
-				if (chart) chart.destroy();
-			};
-		}
-
-		return () => {
-			if (chart) chart.destroy();
-		};
-	});
+	const chartLabels = $derived(
+		data.chartData.map((d) =>
+			new Date(d.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+		)
+	);
+	const chartValues = $derived(data.chartData.map((d) => d.count));
 
 	function copyShortUrl() {
 		navigator.clipboard?.writeText(shortUrl);
@@ -87,10 +28,9 @@
 
 <svelte:head>
 	<title>Statistiques - {data.redirect.slug} — Plinkk</title>
-	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </svelte:head>
 
-<div class="space-y-8">
+<div class="space-y-8 min-w-0">
 	<PageHeader
 		title="Statistiques /r/{data.redirect.slug}"
 		subtitle={data.redirect.title || 'Analyse détaillée du trafic de votre lien court.'}
@@ -120,9 +60,23 @@
 	</div>
 
 	<SectionCard title="Clics des 30 derniers jours">
-		<div class="h-80 w-full">
-			<canvas bind:this={chartCanvas}></canvas>
-		</div>
+		{#if data.chartData.length === 0}
+			<div class="py-12 text-center text-sm text-slate-400">Aucune donnée sur cette période.</div>
+		{:else}
+			<div class="w-full min-w-0">
+				<TimeSeriesChart
+					labels={chartLabels}
+					mode="line"
+					main={{
+						label: 'Clics',
+						values: chartValues,
+						color: '#8b5cf6'
+					}}
+					height={320}
+					format={(v) => fmtNumber(v, 'fr-FR')}
+				/>
+			</div>
+		{/if}
 	</SectionCard>
 
 	<SectionCard title="Informations & Cible">
@@ -131,7 +85,7 @@
 				<span class="text-slate-500 font-medium md:col-span-3 lg:col-span-2 uppercase tracking-widest text-[10px]">
 					Lien court
 				</span>
-				<div class="md:col-span-9 lg:col-span-10 flex items-center gap-3 min-w-0">
+				<div class="md:col-span-9 lg:col-span-10 flex flex-wrap sm:flex-nowrap items-center gap-3 min-w-0">
 					<div class="flex-1 min-w-0 bg-slate-950 border border-slate-800 px-4 py-3 rounded-xl font-mono text-sm text-violet-300 truncate">
 						{shortUrl}
 					</div>

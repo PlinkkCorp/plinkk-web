@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { tick } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { Button, EmptyState, FormInput, FormSelect, Modal, SectionCard, StatTile } from '@kotbo/ui';
+	import { TimeSeriesChart, fmtNumber } from '@kotbo/ui/analytics';
 	import PageHeader from '$lib/components/PageHeader.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
@@ -13,11 +13,16 @@
 	let creating = $state(false);
 
 	let selectedLinkId = $state<string | null>(null);
-	let chartCanvas = $state<HTMLCanvasElement | null>(null);
-	let chartInstance: any = null;
 
 	const totalClicks = $derived(data.affiliateLinks.reduce((acc, l) => acc + (l.clicks || 0), 0));
 	const selectedLink = $derived(data.affiliateLinks.find((l) => l.id === selectedLinkId) ?? null);
+	const selectedLinkStats = $derived(selectedLink?.stats ?? []);
+	const selectedLinkLabels = $derived(
+		selectedLinkStats.map((d) =>
+			new Date(d.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+		)
+	);
+	const selectedLinkValues = $derived(selectedLinkStats.map((d) => d.count));
 
 	function copyLink(slug: string) {
 		navigator.clipboard?.writeText(`${data.publicUrl}/a/${slug}`);
@@ -52,72 +57,20 @@
 		}
 	}
 
-	async function openStats(linkId: string) {
+	function openStats(linkId: string) {
 		selectedLinkId = linkId;
-		await tick();
-		if (!chartCanvas) return;
-		const ChartCtor = typeof window !== 'undefined' ? (window as any).Chart : null;
-		if (!ChartCtor) return;
-
-		if (chartInstance) {
-			chartInstance.destroy();
-			chartInstance = null;
-		}
-
-		const link = data.affiliateLinks.find((l) => l.id === linkId);
-		const stats = link?.stats || [];
-		const ctx = chartCanvas.getContext('2d');
-		if (!ctx) return;
-
-		chartInstance = new ChartCtor(ctx, {
-			type: 'line',
-			data: {
-				labels: stats.map((d) => d.date),
-				datasets: [
-					{
-						label: 'Clics',
-						data: stats.map((d) => d.count),
-						borderColor: '#f59e0b',
-						backgroundColor: 'rgba(245, 158, 11, 0.1)',
-						fill: true,
-						tension: 0.4
-					}
-				]
-			},
-			options: {
-				responsive: true,
-				maintainAspectRatio: false,
-				plugins: { legend: { display: false } },
-				scales: {
-					y: {
-						beginAtZero: true,
-						grid: { color: 'rgba(255, 255, 255, 0.05)' },
-						ticks: { color: '#64748b' }
-					},
-					x: {
-						grid: { display: false },
-						ticks: { color: '#64748b' }
-					}
-				}
-			}
-		});
 	}
 
 	function closeStats() {
-		if (chartInstance) {
-			chartInstance.destroy();
-			chartInstance = null;
-		}
 		selectedLinkId = null;
 	}
 </script>
 
 <svelte:head>
 	<title>Gestion Partenariat — Plinkk</title>
-	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </svelte:head>
 
-<div class="space-y-8">
+<div class="space-y-8 min-w-0">
 	<PageHeader
 		title="Partenariat"
 		subtitle="Gérez vos liens d'affiliation et suivez vos performances."
@@ -220,9 +173,25 @@
 					Fermer
 				</Button>
 			{/snippet}
-			<div class="h-72 w-full relative">
-				<canvas bind:this={chartCanvas}></canvas>
-			</div>
+			{#if selectedLinkStats.length === 0}
+				<div class="py-12 text-center text-sm text-slate-400">
+					Aucune donnée statistique pour ce lien.
+				</div>
+			{:else}
+				<div class="w-full min-w-0">
+					<TimeSeriesChart
+						labels={selectedLinkLabels}
+						mode="line"
+						main={{
+							label: 'Clics',
+							values: selectedLinkValues,
+							color: '#f59e0b'
+						}}
+						height={288}
+						format={(v) => fmtNumber(v, 'fr-FR')}
+					/>
+				</div>
+			{/if}
 		</SectionCard>
 	{/if}
 </div>

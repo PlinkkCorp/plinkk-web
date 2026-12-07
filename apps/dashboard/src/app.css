@@ -4,10 +4,10 @@
 @import url(./public/css/components.css);
 @import url(./public/css/button-themes.css); */
 @import "tailwindcss";
-@import "@kotbo/ui/styles";
-@import "@plinkk/shared/styles/kotbo-plinkk-theme.css";
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
+@import "@kotbo/ui/styles";
+@import "@plinkk/shared/styles/kotbo-plinkk-theme.css";
 body {
     background-color: #0B1020;
     color: #e2e8f0;

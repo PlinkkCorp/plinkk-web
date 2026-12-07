@@ -1,8 +1,8 @@
 @import "tailwindcss";
-@import "@kotbo/ui/styles";
-@import "@plinkk/shared/styles/kotbo-plinkk-theme.css";
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
+@import "@kotbo/ui/styles";
+@import "@plinkk/shared/styles/kotbo-plinkk-theme.css";
 
 :root {
 	--ease-out-quad: cubic-bezier(.22, 1, .36, 1);

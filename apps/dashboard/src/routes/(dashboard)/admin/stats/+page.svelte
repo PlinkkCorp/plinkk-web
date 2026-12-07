@@ -7,6 +7,7 @@
 		SectionCard,
 		StatTile
 	} from '@kotbo/ui';
+	import { TrendChart, fmtNumber } from '@kotbo/ui/analytics';
 	import AdminDataTable from '$lib/components/admin/AdminDataTable.svelte';
 	import AdminFilterBar from '$lib/components/admin/AdminFilterBar.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -23,9 +24,8 @@
 		Array<{ id: string; name: string; slug: string; views: number; user?: { userName: string } }>
 	>([]);
 
-	const maxSeriesCount = $derived(
-		Math.max(1, ...userSeries.map((p) => Number(p.count || 0)))
-	);
+	const userSeriesDates = $derived(userSeries.map((p) => String(p.date).slice(0, 10)));
+	const userSeriesValues = $derived(userSeries.map((p) => Number(p.count || 0)));
 
 	async function loadStats() {
 		loading = true;
@@ -61,7 +61,7 @@
 	<title>Statistiques — Admin Plinkk</title>
 </svelte:head>
 
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
 	<PageHeader
 		title="Statistiques de la plateforme"
 		subtitle="Croissance des utilisateurs, pages Plinkk et abonnements."
@@ -94,16 +94,16 @@
 		{:else if userSeries.length === 0}
 			<div class="py-10 text-center text-slate-400 text-sm">Aucune donnée sur cette période.</div>
 		{:else}
-			<div class="h-44 flex items-end gap-1 overflow-x-auto pt-4">
-				{#each userSeries as point (point.date)}
-					{@const pct = Math.max(4, Math.round((Number(point.count || 0) / maxSeriesCount) * 100))}
-					<div class="flex-1 min-w-[8px] flex flex-col items-center gap-1 group" title="{point.date} : {point.count}">
-						<div
-							class="w-full bg-violet-600/70 group-hover:bg-violet-400 rounded-t-md transition-colors"
-							style="height: {pct}%"
-						></div>
-					</div>
-				{/each}
+			<div class="w-full min-w-0">
+				<TrendChart
+					dates={userSeriesDates}
+					values={userSeriesValues}
+					label="Inscriptions"
+					previousLabel="Période précédente"
+					color="#8b5cf6"
+					height={240}
+					format={(v) => fmtNumber(v, 'fr-FR')}
+				/>
 			</div>
 		{/if}
 	</SectionCard>

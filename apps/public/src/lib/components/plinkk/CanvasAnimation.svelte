@@ -24,7 +24,10 @@
 
   /** @type {CanvasProfileData} */
   export let profileData = {};
-  let selectedCanvasIndex = profileData.settings?.selectedCanvasIndex === null ? undefined : profileData.settings?.selectedCanvasIndex;
+  $: selectedCanvasIndex =
+    profileData?.settings?.selectedCanvasIndex === null
+      ? undefined
+      : profileData?.settings?.selectedCanvasIndex;
 
   /**
    * @type {HTMLCanvasElement}
@@ -185,6 +188,7 @@
     document.body.style.backgroundPosition = "";
 
     if (bgType === "canvas") {
+      document.body.style.backgroundColor = "transparent";
       if (canvas) canvas.style.display = "block";
       if (selectedCanvasIndex !== undefined) {
         loadAndRunAnimation(selectedCanvasIndex);
@@ -335,7 +339,7 @@
     inset: 0;
     width: 100vw;
     height: 100vh;
-    z-index: -1;
+    z-index: 0;
     pointer-events: none;
   }
   canvas {

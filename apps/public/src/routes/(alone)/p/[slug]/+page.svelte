@@ -109,7 +109,7 @@
 
 <article
   id="profile-article"
-  class="w-full max-w-xl flex flex-col items-center"
+  class="relative z-10 w-full max-w-xl flex flex-col items-center"
 >
   {#if data.theme}
     <button

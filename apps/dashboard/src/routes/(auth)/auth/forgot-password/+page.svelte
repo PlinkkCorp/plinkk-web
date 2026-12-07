@@ -1,5 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import { Button, Callout, FormInput } from "@kotbo/ui";
   import type { ActionData, PageData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -80,12 +81,9 @@
           <p class="text-sm text-slate-400">
             Si un compte existe avec cet e-mail, vous recevrez un lien de réinitialisation d'ici quelques instants.
           </p>
-          <a
-            href="/login"
-            class="block w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold transition-colors"
-          >
+          <Button href="/login" variant="secondary" fullWidth>
             Retour à la connexion
-          </a>
+          </Button>
         </div>
       {:else}
         <form
@@ -107,41 +105,26 @@
             };
           }}
         >
-          <div class="space-y-2">
-            <label for="email" class="block text-sm font-medium text-slate-300">Adresse e-mail</label>
-            <div class="relative">
-              <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                <svg class="h-5 w-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-              </div>
-              <input
-                id="email"
-                type="email"
-                name="email"
-                required
-                autocomplete="email"
-                bind:value={email}
-                oninput={() => (clientError = null)}
-                class="w-full bg-slate-800/60 border border-white/10 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 outline-none pl-12 pr-4 py-3.5 rounded-xl text-white placeholder-slate-500 transition-all"
-                placeholder="vous@exemple.com"
-              />
-            </div>
-          </div>
+          <input type="hidden" name="email" value={email} />
+          <FormInput
+            id="email"
+            type="email"
+            label="Adresse e-mail"
+            required
+            autocomplete="email"
+            bind:value={email}
+            oninput={() => (clientError = null)}
+            className="w-full"
+            placeholder="vous@exemple.com"
+          />
 
           {#if displayError}
-            <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm">
-              {displayError}
-            </div>
+            <Callout variant="danger">{displayError}</Callout>
           {/if}
 
-          <button
-            type="submit"
-            disabled={loading}
-            class="w-full bg-linear-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 active:scale-[0.98] py-3.5 rounded-xl text-white font-semibold shadow-lg shadow-violet-500/20 transition-all disabled:opacity-50"
-          >
+          <Button type="submit" variant="primary" fullWidth {loading}>
             {loading ? "Envoi..." : "Envoyer le lien"}
-          </button>
+          </Button>
         </form>
       {/if}
     </div>

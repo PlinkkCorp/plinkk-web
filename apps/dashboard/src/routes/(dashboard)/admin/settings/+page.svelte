@@ -1,5 +1,6 @@
 <script lang="ts">
 	import PageHeader from '$lib/components/PageHeader.svelte';
+	import { Button, FormInput, SectionCard, ToggleSwitch } from '@kotbo/ui';
 	import { toast } from '$lib/stores/toast.svelte';
 
 	let { data } = $props();
@@ -69,96 +70,102 @@
 	/>
 
 	<div class="space-y-6 max-w-3xl">
-		<div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
-			<h2 class="font-bold text-white text-lg">Webhooks Discord</h2>
+		<SectionCard title="Webhooks Discord" icon="webhook">
+			<div class="space-y-4">
+				<div class="space-y-2">
+					<label for="wh-pn" class="block text-xs font-medium text-slate-400">Webhook Patchnotes</label>
+					<div class="flex flex-col sm:flex-row gap-2">
+						<div class="flex-1">
+							<FormInput
+								id="wh-pn"
+								type="url"
+								bind:value={webhookPatchnotes}
+								placeholder="https://discord.com/api/webhooks/..."
+							/>
+						</div>
+						<Button
+							variant="primary"
+							size="sm"
+							disabled={saving}
+							onclick={() => updateSetting('discord_webhook_patchnotes', webhookPatchnotes)}
+						>
+							Enregistrer
+						</Button>
+						<Button
+							variant="secondary"
+							size="sm"
+							loading={testing === 'patchnotes'}
+							onclick={() => testWebhook(webhookPatchnotes, 'patchnotes')}
+						>
+							{testing === 'patchnotes' ? 'Test...' : 'Tester'}
+						</Button>
+					</div>
+				</div>
 
-			<div class="space-y-2">
-				<label for="wh-pn" class="block text-xs font-medium text-slate-400">Webhook Patchnotes</label>
-				<div class="flex flex-col sm:flex-row gap-2">
-					<input
-						id="wh-pn"
-						type="url"
-						bind:value={webhookPatchnotes}
-						placeholder="https://discord.com/api/webhooks/..."
-						class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
-					/>
-					<button
-						type="button"
-						disabled={saving}
-						onclick={() => updateSetting('discord_webhook_patchnotes', webhookPatchnotes)}
-						class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold"
-					>
-						Enregistrer
-					</button>
-					<button
-						type="button"
-						disabled={testing === 'patchnotes'}
-						onclick={() => testWebhook(webhookPatchnotes, 'patchnotes')}
-						class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold"
-					>
-						{testing === 'patchnotes' ? 'Test...' : 'Tester'}
-					</button>
+				<div class="space-y-2">
+					<label for="wh-quota" class="block text-xs font-medium text-slate-400">Webhook Alertes Quota</label>
+					<div class="flex flex-col sm:flex-row gap-2">
+						<div class="flex-1">
+							<FormInput
+								id="wh-quota"
+								type="url"
+								bind:value={webhookQuota}
+								placeholder="https://discord.com/api/webhooks/..."
+							/>
+						</div>
+						<Button
+							variant="primary"
+							size="sm"
+							disabled={saving}
+							onclick={() => updateSetting('discord_webhook_quota_alerts', webhookQuota)}
+						>
+							Enregistrer
+						</Button>
+						<Button
+							variant="secondary"
+							size="sm"
+							loading={testing === 'quota'}
+							onclick={() => testWebhook(webhookQuota, 'quota')}
+						>
+							{testing === 'quota' ? 'Test...' : 'Tester'}
+						</Button>
+					</div>
 				</div>
 			</div>
+		</SectionCard>
 
-			<div class="space-y-2">
-				<label for="wh-quota" class="block text-xs font-medium text-slate-400">Webhook Alertes Quota</label>
-				<div class="flex flex-col sm:flex-row gap-2">
-					<input
-						id="wh-quota"
-						type="url"
-						bind:value={webhookQuota}
-						placeholder="https://discord.com/api/webhooks/..."
-						class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
+		<SectionCard title="Options globales" icon="settings">
+			<div class="space-y-4">
+				<label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-950 border border-slate-800 cursor-pointer">
+					<div>
+						<p class="text-sm font-semibold text-white">Alertes Discord activées</p>
+						<p class="text-xs text-slate-400">Envoie les alertes système et quota sur Discord.</p>
+					</div>
+					<ToggleSwitch
+						checked={discordAlertsEnabled}
+						onToggle={(v) => {
+							discordAlertsEnabled = v;
+							updateSetting('discord_alerts_enabled', String(v));
+						}}
+						ariaLabel="Alertes Discord activées"
 					/>
-					<button
-						type="button"
-						disabled={saving}
-						onclick={() => updateSetting('discord_webhook_quota_alerts', webhookQuota)}
-						class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold"
-					>
-						Enregistrer
-					</button>
-					<button
-						type="button"
-						disabled={testing === 'quota'}
-						onclick={() => testWebhook(webhookQuota, 'quota')}
-						class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold"
-					>
-						{testing === 'quota' ? 'Test...' : 'Tester'}
-					</button>
-				</div>
+				</label>
+
+				<label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-950 border border-slate-800 cursor-pointer">
+					<div>
+						<p class="text-sm font-semibold text-white">Mode économie d'emails</p>
+						<p class="text-xs text-slate-400">Réduit les envois d'emails non essentiels pour préserver le quota.</p>
+					</div>
+					<ToggleSwitch
+						checked={emailEconomyMode}
+						onToggle={(v) => {
+							emailEconomyMode = v;
+							updateSetting('email_economy_mode_enabled', String(v));
+						}}
+						ariaLabel="Mode économie d'emails"
+					/>
+				</label>
 			</div>
-		</div>
-
-		<div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
-			<h2 class="font-bold text-white text-lg">Options globales</h2>
-
-			<label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-950 border border-slate-800 cursor-pointer">
-				<div>
-					<p class="text-sm font-semibold text-white">Alertes Discord activées</p>
-					<p class="text-xs text-slate-400">Envoie les alertes système et quota sur Discord.</p>
-				</div>
-				<input
-					type="checkbox"
-					bind:checked={discordAlertsEnabled}
-					onchange={() => updateSetting('discord_alerts_enabled', String(discordAlertsEnabled))}
-					class="w-5 h-5 rounded accent-violet-600"
-				/>
-			</label>
-
-			<label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-950 border border-slate-800 cursor-pointer">
-				<div>
-					<p class="text-sm font-semibold text-white">Mode économie d'emails</p>
-					<p class="text-xs text-slate-400">Réduit les envois d'emails non essentiels pour préserver le quota.</p>
-				</div>
-				<input
-					type="checkbox"
-					bind:checked={emailEconomyMode}
-					onchange={() => updateSetting('email_economy_mode_enabled', String(emailEconomyMode))}
-					class="w-5 h-5 rounded accent-violet-600"
-				/>
-			</label>
-		</div>
+		</SectionCard>
 	</div>
 </div>

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
+	import { Button, EmptyState, Modal, SectionCard } from '@kotbo/ui';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import Modal from '$lib/components/Modal.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
 	let { data } = $props();
@@ -32,18 +32,19 @@
 		subtitle="Gérez les appareils connectés à votre compte."
 	/>
 
-	<div class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden">
-		<div class="p-5 sm:p-6 border-b border-slate-800 flex items-center justify-between gap-4">
-			<h2 class="font-bold text-white text-lg sm:text-xl">Sessions Actives</h2>
+	<SectionCard title="Sessions Actives" flush>
+		{#snippet actions()}
 			<span class="px-3 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-medium border border-slate-700">
 				{sessions.length} {sessions.length > 1 ? 'appareils' : 'appareil'}
 			</span>
-		</div>
+		{/snippet}
 
 		{#if sessions.length === 0}
-			<div class="p-10 text-center text-slate-400">
-				Aucune session active trouvée.
-			</div>
+			<EmptyState
+				icon="Monitor"
+				title="Aucune session active"
+				description="Aucune session active trouvée."
+			/>
 		{:else}
 			<!-- Mobile Card View -->
 			<div class="divide-y divide-slate-800 md:hidden">
@@ -75,18 +76,14 @@
 							</div>
 
 							{#if !isCurrent}
-								<button
-									type="button"
-									onclick={() => (sessionToRevoke = session.id)}
-									class="p-2 rounded-xl hover:bg-rose-500/10 text-slate-400 hover:text-rose-400 transition-colors shrink-0"
+								<Button
+									variant="ghost"
+									size="sm"
+									icon="delete"
 									title="Révoquer"
-								>
-									<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-										<path d="M3 6h18" />
-										<path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-										<path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-									</svg>
-								</button>
+									aria-label="Révoquer"
+									onclick={() => (sessionToRevoke = session.id)}
+								/>
 							{/if}
 						</div>
 
@@ -151,18 +148,14 @@
 								</td>
 								<td class="p-4 text-right whitespace-nowrap">
 									{#if !isCurrent}
-										<button
-											type="button"
-											onclick={() => (sessionToRevoke = session.id)}
-											class="p-2 rounded-xl hover:bg-rose-500/10 text-slate-400 hover:text-rose-400 transition-colors"
+										<Button
+											variant="ghost"
+											size="sm"
+											icon="delete"
 											title="Révoquer"
-										>
-											<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-												<path d="M3 6h18" />
-												<path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-												<path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-											</svg>
-										</button>
+											aria-label="Révoquer"
+											onclick={() => (sessionToRevoke = session.id)}
+										/>
 									{:else}
 										<span class="text-xs text-slate-600">—</span>
 									{/if}
@@ -173,14 +166,14 @@
 				</table>
 			</div>
 		{/if}
-	</div>
+	</SectionCard>
 </div>
 
 <Modal
 	open={sessionToRevoke !== null}
 	title="Révoquer la session"
 	subtitle="Êtes-vous sûr de vouloir déconnecter cet appareil ? Cette action est irréversible."
-	onclose={() => {
+	onClose={() => {
 		if (!revoking) sessionToRevoke = null;
 	}}
 >
@@ -205,21 +198,21 @@
 	>
 		<input type="hidden" name="sessionId" value={sessionToRevoke || ''} />
 		<div class="flex flex-wrap items-center justify-end gap-3 pt-2">
-			<button
-				type="button"
+			<Button
+				variant="secondary"
 				disabled={revoking}
 				onclick={() => (sessionToRevoke = null)}
-				class="px-4 py-2.5 text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors disabled:opacity-50"
 			>
 				Annuler
-			</button>
-			<button
+			</Button>
+			<Button
 				type="submit"
+				variant="danger"
+				loading={revoking}
 				disabled={revoking}
-				class="px-4 py-2.5 text-sm font-medium rounded-xl bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-900/20 transition-colors disabled:opacity-50"
 			>
 				{revoking ? 'Déconnexion...' : 'Déconnecter'}
-			</button>
+			</Button>
 		</div>
 	</form>
 </Modal>

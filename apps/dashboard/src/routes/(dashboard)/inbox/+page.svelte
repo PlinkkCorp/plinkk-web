@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
+	import { Button, EmptyState, FilterPills, FormInput, Modal } from '@kotbo/ui';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import Modal from '$lib/components/Modal.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
 	let { data } = $props();
@@ -175,44 +175,39 @@
 		subtitle="Messages de l'équipe, patch notes et retours sur vos signalements."
 	>
 		{#snippet actions()}
-			<button
-				type="button"
+			<Button
+				variant="secondary"
+				size="sm"
 				onclick={markAllRead}
+				loading={markingAll}
 				disabled={markingAll}
-				class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition-colors disabled:opacity-50"
 			>
 				{markingAll ? 'Mise à jour...' : 'Tout marquer lu'}
-			</button>
+			</Button>
 		{/snippet}
 	</PageHeader>
 
 	<!-- Filters -->
-	<div class="flex flex-wrap gap-2">
-		{#each [
-			{ key: 'all', label: 'Tous' },
-			{ key: 'admin', label: 'Admin' },
-			{ key: 'patch-note', label: 'Patch notes' },
-			{ key: 'bug-response', label: 'Retours bugs' }
-		] as f (f.key)}
-			<button
-				type="button"
-				onclick={() => (activeFilter = f.key as FilterType)}
-				class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors {activeFilter ===
-				f.key
-					? 'bg-violet-500/15 text-violet-300 border-violet-500/30'
-					: 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800'}"
-			>
-				{f.label}
-			</button>
-		{/each}
-	</div>
+	<FilterPills
+		options={[
+			{ value: 'all', label: 'Tous' },
+			{ value: 'admin', label: 'Admin' },
+			{ value: 'patch-note', label: 'Patch notes' },
+			{ value: 'bug-response', label: 'Retours bugs' }
+		]}
+		value={activeFilter}
+		onchange={(v) => (activeFilter = v as FilterType)}
+		label="Filtrer les notifications"
+	/>
 
 	<!-- List -->
 	<section class="space-y-3">
 		{#if visibleItems.length === 0}
-			<div class="bg-slate-900 border border-slate-800 rounded-2xl p-10 text-center text-slate-400">
-				Votre inbox est vide pour le moment.
-			</div>
+			<EmptyState
+				icon="mailopen"
+				title="Inbox vide"
+				description="Votre inbox est vide pour le moment."
+			/>
 		{:else}
 			{#each visibleItems as item (item.id)}
 				<article
@@ -263,24 +258,22 @@
 						</div>
 
 						<div class="flex sm:flex-col items-center sm:items-end gap-2 shrink-0">
-							<button
-								type="button"
+							<Button
+								variant="secondary"
+								size="sm"
 								disabled={busyId === item.id}
 								onclick={() => toggleRead(item.id, item.type)}
-								class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition-colors disabled:opacity-50"
 							>
 								{item.isRead ? 'Marquer non lu' : 'Marquer lu'}
-							</button>
-							<button
-								type="button"
-								onclick={() => hideNotification(item.id, item.type, item.isRead)}
-								class="p-1.5 rounded-md text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+							</Button>
+							<Button
+								variant="ghost"
+								size="sm"
+								icon="delete"
 								title="Masquer cette notification"
-							>
-								<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-									<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6" />
-								</svg>
-							</button>
+								aria-label="Masquer cette notification"
+								onclick={() => hideNotification(item.id, item.type, item.isRead)}
+							/>
 						</div>
 					</div>
 				</article>
@@ -290,10 +283,10 @@
 </div>
 
 <Modal
-	open={ticketModalOpen}
+	bind:open={ticketModalOpen}
 	title={ticketTitle || 'Ticket'}
-	maxWidth="max-w-lg"
-	onclose={() => (ticketModalOpen = false)}
+	size="md"
+	onClose={() => (ticketModalOpen = false)}
 >
 	{#if ticketLoading}
 		<div class="py-8 text-center text-sm text-slate-400">Chargement de la conversation...</div>
@@ -321,19 +314,20 @@
 		</div>
 
 		<form onsubmit={sendTicketReply} class="mt-4 flex gap-2">
-			<input
+			<FormInput
 				type="text"
 				bind:value={ticketReply}
 				placeholder="Écrire une réponse..."
-				class="flex-1 min-w-0 px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500"
+				className="flex-1 min-w-0"
 			/>
-			<button
+			<Button
 				type="submit"
+				variant="primary"
+				loading={ticketSending}
 				disabled={ticketSending || !ticketReply.trim()}
-				class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold disabled:opacity-50"
 			>
 				{ticketSending ? '...' : 'Envoyer'}
-			</button>
+			</Button>
 		</form>
 	{/if}
 </Modal>

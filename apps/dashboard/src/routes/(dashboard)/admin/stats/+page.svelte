@@ -1,7 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import StatCard from '$lib/components/StatCard.svelte';
+	import {
+		Button,
+		FormInput,
+		SectionCard,
+		StatTile
+	} from '@kotbo/ui';
 	import AdminDataTable from '$lib/components/admin/AdminDataTable.svelte';
 	import AdminFilterBar from '$lib/components/admin/AdminFilterBar.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -65,52 +70,25 @@
 	<AdminFilterBar>
 		{#snippet filters()}
 			<div class="flex flex-wrap items-center gap-2 text-xs">
-				<label class="text-slate-400">
-					Du
-					<input
-						type="date"
-						bind:value={fromDate}
-						class="ml-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-white"
-					/>
-				</label>
-				<label class="text-slate-400">
-					Au
-					<input
-						type="date"
-						bind:value={toDate}
-						class="ml-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-white"
-					/>
-				</label>
-				<button
-					type="button"
-					onclick={loadStats}
-					class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold"
-				>
+				<span class="text-slate-400">Du</span>
+				<FormInput type="date" bind:value={fromDate} ariaLabel="Date de début" />
+				<span class="text-slate-400">Au</span>
+				<FormInput type="date" bind:value={toDate} ariaLabel="Date de fin" />
+				<Button variant="primary" size="sm" onclick={loadStats}>
 					Actualiser
-				</button>
+				</Button>
 			</div>
 		{/snippet}
 	</AdminFilterBar>
 
 	<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-		<StatCard label="Utilisateurs totaux" value={usersSummary.total ?? '—'} />
-		<StatCard
-			label="Nouveaux (période)"
-			value={usersSummary.newInRange ?? '—'}
-			iconBg="bg-emerald-500/10"
-			iconColor="text-emerald-400"
-		/>
-		<StatCard label="Plinkks créés" value={plinkksTotal.total ?? '—'} />
-		<StatCard
-			label="Abonnés Premium"
-			value={premiumSummary.active ?? '—'}
-			iconBg="bg-amber-500/10"
-			iconColor="text-amber-400"
-		/>
+		<StatTile icon="users" variant="primary" label="Utilisateurs totaux" value={usersSummary.total ?? '—'} />
+		<StatTile icon="user-plus" variant="success" label="Nouveaux (période)" value={usersSummary.newInRange ?? '—'} />
+		<StatTile icon="link" variant="neutral" label="Plinkks créés" value={plinkksTotal.total ?? '—'} />
+		<StatTile icon="crown" variant="warning" label="Abonnés Premium" value={premiumSummary.active ?? '—'} />
 	</div>
 
-	<div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
-		<h2 class="font-bold text-white text-lg">Inscriptions quotidiennes</h2>
+	<SectionCard title="Inscriptions quotidiennes" icon="bar-chart-2">
 		{#if loading}
 			<div class="py-10 text-center text-slate-400 text-sm">Chargement...</div>
 		{:else if userSeries.length === 0}
@@ -128,7 +106,7 @@
 				{/each}
 			</div>
 		{/if}
-	</div>
+	</SectionCard>
 
 	<AdminDataTable
 		title="Top Plinkks par vues"

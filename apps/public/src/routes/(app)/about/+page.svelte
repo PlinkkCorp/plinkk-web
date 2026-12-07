@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button, Callout } from '@kotbo/ui';
 	import Head from '$lib/components/Head.svelte';
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
@@ -41,14 +42,12 @@
 			
 			<div class="mt-10 flex flex-col items-center justify-center gap-6">
 				<div class="flex items-center gap-6 flex-wrap justify-center">
-					<a href="https://github.com/PlinkkCorp/plinkk" target="_blank" rel="noopener noreferrer"
-						class="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-900 shadow-sm hover:bg-slate-200 transition-all hover:scale-105">
+					<Button href="https://github.com/PlinkkCorp/plinkk" target="_blank" variant="primary">
 						Star sur GitHub
-					</a>
-					<a href="https://github.com/PlinkkCorp/plinkk-web" target="_blank" rel="noopener noreferrer"
-						class="rounded-xl bg-slate-800/80 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-slate-700 transition-all hover:scale-105">
+					</Button>
+					<Button href="https://github.com/PlinkkCorp/plinkk-web" target="_blank" variant="secondary">
 						Repo Backend
-					</a>
+					</Button>
 					<a href="/docs" class="text-sm font-semibold leading-6 text-white hover:text-violet-300 transition-colors">
 						Documentation <span aria-hidden="true">→</span>
 					</a>
@@ -85,19 +84,21 @@
 					<dd class="mt-4 flex flex-auto flex-col text-base leading-7 text-slate-400">
 						<p class="flex-auto">
 							Le code de <strong>Plinkk Backend</strong> est open source sous <strong>PCL</strong>.<br>
-							<button 
-								on:click={() => pclUsageVisible = !pclUsageVisible}
-								class="mt-2 inline-flex items-center gap-2 rounded-lg bg-slate-800 px-3 py-1.5 text-sm font-semibold text-violet-300 hover:bg-slate-700 transition-colors"
+							<Button
+								variant="secondary"
+								size="sm"
+								class="mt-2"
+								onclick={() => pclUsageVisible = !pclUsageVisible}
 							>
 								Découvrir les usages autorisés
 								<span class="transition-transform duration-200" style:transform={pclUsageVisible ? 'rotate(180deg)' : ''}>▼</span>
-							</button>
+							</Button>
 						</p>
 						{#if pclUsageVisible}
-							<div class="mt-3 rounded-lg bg-slate-800/80 p-4 text-sm text-slate-300 border border-violet-900/30 animate-in fade-in slide-in-from-top-2">
+							<Callout variant="info" class="mt-3">
 								<strong>Usages autorisés :</strong> consultation, apprentissage, contribution, usage strictement privé.<br>
 								<strong>Interdit :</strong> tout usage commercial ou auto-hébergement sans accord écrit.
-							</div>
+							</Callout>
 						{/if}
 					</dd>
 				</div>

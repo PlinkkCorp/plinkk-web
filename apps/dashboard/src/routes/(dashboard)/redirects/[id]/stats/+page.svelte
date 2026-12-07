@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { Button, SectionCard, StatTile } from '@kotbo/ui';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import StatCard from '$lib/components/StatCard.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
 	let { data } = $props();
@@ -96,96 +96,88 @@
 		subtitle={data.redirect.title || 'Analyse détaillée du trafic de votre lien court.'}
 	>
 		{#snippet actions()}
-			<a
-				href="/redirects"
-				class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium border border-slate-700 transition-colors"
-			>
-				← Retour aux redirections
-			</a>
+			<Button href="/redirects" variant="secondary" icon="arrow_back">
+				Retour aux redirections
+			</Button>
 		{/snippet}
 	</PageHeader>
 
 	<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-		<StatCard label="Clics totaux" value={data.redirect.clicks} iconBg="bg-violet-500/10" iconColor="text-violet-400" />
-		<StatCard label="Clics/jour (moy.)" value={avgClicksPerDay} iconBg="bg-emerald-500/10" iconColor="text-emerald-400" />
-		<StatCard
-			label="Créé le"
+		<StatTile icon="MousePointerClick" variant="primary" value={data.redirect.clicks} label="Clics totaux" />
+		<StatTile icon="chartlineup" variant="success" value={avgClicksPerDay} label="Clics/jour (moy.)" />
+		<StatTile
+			icon="Calendar"
+			variant="warning"
 			value={new Date(data.redirect.createdAt).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })}
-			iconBg="bg-amber-500/10"
-			iconColor="text-amber-400"
+			label="Créé le"
 		/>
-		<StatCard
-			label="Statut"
+		<StatTile
+			icon={data.redirect.isActive ? 'check_circle' : 'alert-triangle'}
+			variant={data.redirect.isActive ? 'success' : 'danger'}
 			value={data.redirect.isActive ? 'Actif' : 'Inactif'}
-			iconBg={data.redirect.isActive ? 'bg-emerald-500/10' : 'bg-rose-500/10'}
-			iconColor={data.redirect.isActive ? 'text-emerald-400' : 'text-rose-400'}
+			label="Statut"
 		/>
 	</div>
 
-	<div class="bg-slate-900/50 border border-slate-800 rounded-3xl p-6 md:p-8">
-		<h2 class="font-bold text-white text-xl mb-6">Clics des 30 derniers jours</h2>
+	<SectionCard title="Clics des 30 derniers jours">
 		<div class="h-80 w-full">
 			<canvas bind:this={chartCanvas}></canvas>
 		</div>
-	</div>
+	</SectionCard>
 
-	<div class="bg-slate-900/50 border border-slate-800 rounded-3xl p-6 md:p-8 space-y-6">
-		<h2 class="font-bold text-white text-xl">Informations & Cible</h2>
-
-		<div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-			<span class="text-slate-500 font-medium md:col-span-3 lg:col-span-2 uppercase tracking-widest text-[10px]">
-				Lien court
-			</span>
-			<div class="md:col-span-9 lg:col-span-10 flex items-center gap-3 min-w-0">
-				<div class="flex-1 min-w-0 bg-slate-950 border border-slate-800 px-4 py-3 rounded-xl font-mono text-sm text-violet-300 truncate">
-					{shortUrl}
+	<SectionCard title="Informations & Cible">
+		<div class="space-y-6">
+			<div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+				<span class="text-slate-500 font-medium md:col-span-3 lg:col-span-2 uppercase tracking-widest text-[10px]">
+					Lien court
+				</span>
+				<div class="md:col-span-9 lg:col-span-10 flex items-center gap-3 min-w-0">
+					<div class="flex-1 min-w-0 bg-slate-950 border border-slate-800 px-4 py-3 rounded-xl font-mono text-sm text-violet-300 truncate">
+						{shortUrl}
+					</div>
+					<Button variant="secondary" onclick={copyShortUrl}>
+						Copier
+					</Button>
 				</div>
-				<button
-					type="button"
-					onclick={copyShortUrl}
-					class="px-4 py-3 bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 rounded-xl border border-slate-700 text-sm font-medium shrink-0"
-				>
-					Copier
-				</button>
 			</div>
-		</div>
 
-		<div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center border-t border-slate-800/60 pt-5">
-			<span class="text-slate-500 font-medium md:col-span-3 lg:col-span-2 uppercase tracking-widest text-[10px]">
-				URL cible
-			</span>
-			<div class="md:col-span-9 lg:col-span-10 min-w-0">
-				<a
-					href={data.redirect.targetUrl}
-					target="_blank"
-					rel="noopener noreferrer"
-					class="block bg-slate-950 border border-slate-800 px-4 py-3 rounded-xl text-sm text-slate-300 hover:text-white hover:border-violet-500/50 break-all transition-colors"
-				>
-					{data.redirect.targetUrl}
-				</a>
-			</div>
-		</div>
-
-		{#if data.redirect.expiresAt}
 			<div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center border-t border-slate-800/60 pt-5">
 				<span class="text-slate-500 font-medium md:col-span-3 lg:col-span-2 uppercase tracking-widest text-[10px]">
-					Expiration
+					URL cible
 				</span>
-				<div class="md:col-span-9 lg:col-span-10 flex items-center gap-3">
-					<span class="px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm {isExpired ? 'text-rose-400' : 'text-slate-300'}">
-						{new Date(data.redirect.expiresAt).toLocaleDateString('fr-FR', {
-							day: 'numeric',
-							month: 'long',
-							year: 'numeric'
-						})}
-					</span>
-					{#if isExpired}
-						<span class="px-3 py-1 bg-rose-500/10 text-rose-400 text-[10px] font-bold uppercase rounded-lg border border-rose-500/20">
-							Lien Expiré
-						</span>
-					{/if}
+				<div class="md:col-span-9 lg:col-span-10 min-w-0">
+					<a
+						href={data.redirect.targetUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="block bg-slate-950 border border-slate-800 px-4 py-3 rounded-xl text-sm text-slate-300 hover:text-white hover:border-violet-500/50 break-all transition-colors"
+					>
+						{data.redirect.targetUrl}
+					</a>
 				</div>
 			</div>
-		{/if}
-	</div>
+
+			{#if data.redirect.expiresAt}
+				<div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center border-t border-slate-800/60 pt-5">
+					<span class="text-slate-500 font-medium md:col-span-3 lg:col-span-2 uppercase tracking-widest text-[10px]">
+						Expiration
+					</span>
+					<div class="md:col-span-9 lg:col-span-10 flex items-center gap-3">
+						<span class="px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm {isExpired ? 'text-rose-400' : 'text-slate-300'}">
+							{new Date(data.redirect.expiresAt).toLocaleDateString('fr-FR', {
+								day: 'numeric',
+								month: 'long',
+								year: 'numeric'
+							})}
+						</span>
+						{#if isExpired}
+							<span class="px-3 py-1 bg-rose-500/10 text-rose-400 text-[10px] font-bold uppercase rounded-lg border border-rose-500/20">
+								Lien Expiré
+							</span>
+						{/if}
+					</div>
+				</div>
+			{/if}
+		</div>
+	</SectionCard>
 </div>

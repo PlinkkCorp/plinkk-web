@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto, invalidateAll } from '$app/navigation';
 	import PageHeader from '$lib/components/PageHeader.svelte';
+	import { Button, SectionCard } from '@kotbo/ui';
 	import AdminStatusBadge from '$lib/components/admin/AdminStatusBadge.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
@@ -44,46 +45,32 @@
 		subtitle={theme.description || 'Aperçu du thème soumis'}
 	>
 		{#snippet actions()}
-			<a
-				href="/admin/themes"
-				class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium"
-			>
-				← Retour
-			</a>
+			<Button href="/admin/themes" variant="secondary" size="sm" icon="arrow-left">
+				Retour
+			</Button>
 			{#if theme.status !== 'APPROVED'}
-				<button
-					type="button"
-					disabled={busy}
-					onclick={() => runAction('approve')}
-					class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold"
-				>
+				<Button variant="primary" size="sm" disabled={busy} onclick={() => runAction('approve')}>
 					Approuver
-				</button>
+				</Button>
 			{/if}
 			{#if theme.status !== 'REJECTED'}
-				<button
-					type="button"
-					disabled={busy}
-					onclick={() => runAction('reject')}
-					class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold"
-				>
+				<Button variant="danger" size="sm" disabled={busy} onclick={() => runAction('reject')}>
 					Rejeter
-				</button>
+				</Button>
 			{/if}
 		{/snippet}
 	</PageHeader>
 
-	<div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
-		<div class="flex flex-wrap items-center gap-3">
-			<AdminStatusBadge status={theme.status} size="md" />
-			<span class="text-xs text-slate-400">
-				Auteur : <strong class="text-slate-200">{theme.author?.userName || 'Inconnu'}</strong>
-			</span>
-		</div>
+	<SectionCard title="Configuration JSON du thème">
+		<div class="space-y-4">
+			<div class="flex flex-wrap items-center gap-3">
+				<AdminStatusBadge status={theme.status} size="md" />
+				<span class="text-xs text-slate-400">
+					Auteur : <strong class="text-slate-200">{theme.author?.userName || 'Inconnu'}</strong>
+				</span>
+			</div>
 
-		<div>
-			<h3 class="text-sm font-semibold text-white mb-2">Configuration JSON du thème</h3>
 			<pre class="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-xs text-slate-300 overflow-x-auto max-h-[500px]">{JSON.stringify(theme.data, null, 2)}</pre>
 		</div>
-	</div>
+	</SectionCard>
 </div>

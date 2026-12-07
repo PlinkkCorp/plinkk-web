@@ -1,5 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import { Button, Callout, FormInput } from "@kotbo/ui";
   import type { ActionData, PageData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -78,27 +79,22 @@
         }}
       >
         <input type="hidden" name="token" value={data.token} />
+        <input type="hidden" name="password" value={password} />
+        <input type="hidden" name="confirmPassword" value={confirmPassword} />
 
         <div class="space-y-2">
           <label for="password" class="block text-sm font-medium text-slate-300">
             Nouveau mot de passe
           </label>
           <div class="relative">
-            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <svg class="h-5 w-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
-            </div>
-            <input
+            <FormInput
               id="password"
               type={showPassword ? "text" : "password"}
-              name="password"
               required
-              minlength="8"
               autocomplete="new-password"
               bind:value={password}
               oninput={() => (clientError = null)}
-              class="w-full bg-slate-800/60 border border-white/10 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 outline-none pl-12 pr-12 py-3.5 rounded-xl text-white placeholder-slate-500 transition-all"
+              className="w-full pr-12"
               placeholder="Minimum 8 caractères"
             />
             <button
@@ -115,44 +111,25 @@
           </div>
         </div>
 
-        <div class="space-y-2">
-          <label for="confirmPassword" class="block text-sm font-medium text-slate-300">
-            Confirmer le mot de passe
-          </label>
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <svg class="h-5 w-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
-            </div>
-            <input
-              id="confirmPassword"
-              type={showPassword ? "text" : "password"}
-              name="confirmPassword"
-              required
-              minlength="8"
-              autocomplete="new-password"
-              bind:value={confirmPassword}
-              oninput={() => (clientError = null)}
-              class="w-full bg-slate-800/60 border border-white/10 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 outline-none pl-12 pr-4 py-3.5 rounded-xl text-white placeholder-slate-500 transition-all"
-              placeholder="Confirmez votre mot de passe"
-            />
-          </div>
-        </div>
+        <FormInput
+          id="confirmPassword"
+          type={showPassword ? "text" : "password"}
+          label="Confirmer le mot de passe"
+          required
+          autocomplete="new-password"
+          bind:value={confirmPassword}
+          oninput={() => (clientError = null)}
+          className="w-full"
+          placeholder="Confirmez votre mot de passe"
+        />
 
         {#if displayError}
-          <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm">
-            {displayError}
-          </div>
+          <Callout variant="danger">{displayError}</Callout>
         {/if}
 
-        <button
-          type="submit"
-          disabled={loading}
-          class="w-full bg-linear-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 active:scale-[0.98] py-3.5 rounded-xl text-white font-semibold shadow-lg shadow-violet-500/20 transition-all disabled:opacity-50"
-        >
+        <Button type="submit" variant="primary" fullWidth {loading}>
           {loading ? "Réinitialisation..." : "Réinitialiser"}
-        </button>
+        </Button>
       </form>
     </div>
   </div>

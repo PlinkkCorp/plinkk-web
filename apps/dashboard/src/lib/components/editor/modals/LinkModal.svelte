@@ -1,4 +1,12 @@
 <script lang="ts">
+	import {
+		Button,
+		FormInput,
+		FormSelect,
+		FormTextarea,
+		Modal,
+		ToggleSwitch
+	} from '@kotbo/ui';
 	import IconPicker from './IconPicker.svelte';
 	import { btnIconThemeConfig } from '$lib/config/btnIconThemeConfig.js';
 
@@ -139,242 +147,186 @@
 	];
 </script>
 
-{#if show}
-	<div class="fixed inset-0 z-50 flex items-center justify-center p-4">
-		<!-- svelte-ignore a11y-click-events-have-key-events -->
-		<!-- svelte-ignore a11y-no-static-element-interactions -->
-		<div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick={close}></div>
-		
-		<div class="relative w-full max-w-2xl max-h-[90vh] bg-[#0f172a] border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-			<!-- HEADER -->
-			<div class="flex items-center justify-between px-6 py-4 border-b border-white/5 bg-[#0f172a]/80 backdrop-blur-md sticky top-0 z-10">
-				<h3 class="text-lg font-semibold text-white">{link ? 'Modifier l\'élément' : 'Ajouter un élément'}</h3>
-				<button onclick={close} class="p-2 text-slate-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors">
-					<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+<Modal
+	bind:open={show}
+	title={link ? 'Modifier l\'élément' : 'Ajouter un élément'}
+	size="lg"
+	onClose={close}
+>
+	<div class="space-y-8">
+		<!-- TYPE SELECTOR -->
+		<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+			{#each typeOptions as opt}
+				<button 
+					onclick={() => type = opt.id}
+					class="flex flex-col items-center gap-2 p-3 rounded-xl border transition-all {type === opt.id ? 'bg-emerald-600 border-emerald-500 text-white shadow-lg shadow-emerald-900/20' : 'bg-slate-900/50 border-white/5 text-slate-400 hover:border-white/10 hover:bg-slate-900'}"
+				>
+					<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d={opt.icon}/></svg>
+					<span class="text-xs font-medium">{opt.label}</span>
 				</button>
+			{/each}
+		</div>
+
+		<!-- CONTENT FIELDS -->
+		<div class="space-y-4">
+			<div class="space-y-1.5">
+				<label for="title" class="text-xs font-bold text-slate-500 uppercase tracking-widest pl-1">Texte du bouton</label>
+				<FormInput
+					id="title"
+					type="text"
+					bind:value={title}
+					placeholder="Ex: Mon Instagram, Portfolio..."
+				/>
 			</div>
 
-			<div class="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar">
-				<!-- TYPE SELECTOR -->
-				<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-					{#each typeOptions as opt}
-						<button 
-							onclick={() => type = opt.id}
-							class="flex flex-col items-center gap-2 p-3 rounded-xl border transition-all {type === opt.id ? 'bg-emerald-600 border-emerald-500 text-white shadow-lg shadow-emerald-900/20' : 'bg-slate-900/50 border-white/5 text-slate-400 hover:border-white/10 hover:bg-slate-900'}"
-						>
-							<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d={opt.icon}/></svg>
-							<span class="text-xs font-medium">{opt.label}</span>
-						</button>
-					{/each}
+			{#if type !== 'HEADER' && type !== 'FORM'}
+				<div class="space-y-1.5">
+					<label for="url" class="text-xs font-bold text-slate-500 uppercase tracking-widest pl-1">URL</label>
+					<div class="flex gap-2">
+						<Button variant="secondary" size="sm" onclick={toggleScheme}>
+							{scheme}
+						</Button>
+						<div class="flex-1">
+							<FormInput
+								id="url"
+								type="text"
+								bind:value={url}
+								placeholder="example.com/username"
+							/>
+						</div>
+					</div>
 				</div>
+			{/if}
 
-				<!-- CONTENT FIELDS -->
+			{#if type !== 'HEADER'}
+				<div class="space-y-1.5">
+					<label for="desc" class="text-xs font-bold text-slate-500 uppercase tracking-widest pl-1">Description (optionnel)</label>
+					<FormTextarea
+						id="desc"
+						bind:value={description}
+						rows={3}
+						placeholder="Ajouter un petit texte sous le bouton..."
+					/>
+				</div>
+			{/if}
+		</div>
+
+		<!-- ICON & CATEGORY -->
+		<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+			<div class="space-y-1.5">
+				<span class="text-xs font-bold text-slate-500 uppercase tracking-widest pl-1 block">Icône</span>
+				<div class="flex gap-2">
+					<div class="size-12 rounded-xl bg-slate-950 border border-white/10 flex items-center justify-center shrink-0">
+						{#if icon}
+							<img src={icon} alt="Selected icon" class="size-6 object-contain" />
+						{:else}
+							<div class="size-6 rounded-full bg-slate-800"></div>
+						{/if}
+					</div>
+					<Button variant="secondary" fullWidth onclick={() => showIconPicker = true}>
+						{icon ? 'Changer l\'icône' : 'Choisir une icône'}
+					</Button>
+				</div>
+			</div>
+
+			<div class="space-y-1.5">
+				<label for="category" class="text-xs font-bold text-slate-500 uppercase tracking-widest pl-1">Catégorie</label>
+				<FormSelect id="category" bind:value={categoryId}>
+					<option value="">Aucune catégorie</option>
+					{#each categories as cat}
+						<option value={cat.id}>{cat.name}</option>
+					{/each}
+				</FormSelect>
+			</div>
+		</div>
+
+		{#if type === 'FORM'}
+			<div class="space-y-4 p-4 rounded-2xl bg-slate-900/50 border border-white/5">
+				<h4 class="text-xs font-bold text-white uppercase tracking-widest">Configuration du formulaire</h4>
 				<div class="space-y-4">
 					<div class="space-y-1.5">
-						<label for="title" class="text-xs font-bold text-slate-500 uppercase tracking-widest pl-1">Texte du bouton</label>
-						<input 
-							id="title"
-							type="text" 
-							bind:value={title}
-							placeholder="Ex: Mon Instagram, Portfolio..." 
-							class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-white/10 text-slate-200 focus:border-violet-500/50 outline-none transition-all"
-						/>
+						<label for="formBtnText" class="text-[10px] font-bold text-slate-500 uppercase">Texte du bouton d'envoi</label>
+						<FormInput id="formBtnText" type="text" bind:value={formBtnText} />
 					</div>
-
-					{#if type !== 'HEADER' && type !== 'FORM'}
-						<div class="space-y-1.5">
-							<label for="url" class="text-xs font-bold text-slate-500 uppercase tracking-widest pl-1">URL</label>
-							<div class="flex gap-2">
-								<button 
-									onclick={toggleScheme}
-									class="px-3 rounded-xl bg-slate-900 border border-white/10 text-xs font-bold text-slate-400 hover:text-white transition-colors"
-								>
-									{scheme}
-								</button>
-								<input 
-									id="url"
-									type="text" 
-									bind:value={url}
-									placeholder="example.com/username" 
-									class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-white/10 text-slate-200 focus:border-violet-500/50 outline-none transition-all"
-								/>
-							</div>
-						</div>
-					{/if}
-
-					{#if type !== 'HEADER'}
-						<div class="space-y-1.5">
-							<label for="desc" class="text-xs font-bold text-slate-500 uppercase tracking-widest pl-1">Description (optionnel)</label>
-							<textarea 
-								id="desc"
-								bind:value={description}
-								placeholder="Ajouter un petit texte sous le bouton..." 
-								class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-white/10 text-slate-200 focus:border-violet-500/50 outline-none transition-all min-h-[80px] resize-none"
-							></textarea>
-						</div>
-					{/if}
-				</div>
-
-				<!-- ICON & CATEGORY -->
-				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 					<div class="space-y-1.5">
-						<label for="icon" class="text-xs font-bold text-slate-500 uppercase tracking-widest pl-1">Icône</label>
-						<div class="flex gap-2">
-							<div class="size-12 rounded-xl bg-slate-950 border border-white/10 flex items-center justify-center shrink-0">
-								{#if icon}
-									<img src={icon} alt="Selected icon" class="size-6 object-contain" />
-								{:else}
-									<div class="size-6 rounded-full bg-slate-800"></div>
-								{/if}
-							</div>
-							<button 
-								onclick={() => showIconPicker = true}
-								class="flex-1 px-4 rounded-xl bg-slate-900 border border-white/10 text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all text-left"
-							>
-								{icon ? 'Changer l\'icône' : 'Choisir une icône'}
-							</button>
-						</div>
-					</div>
-
-					<div class="space-y-1.5">
-						<label for="category" class="text-xs font-bold text-slate-500 uppercase tracking-widest pl-1">Catégorie</label>
-						<select 
-							id="category"
-							bind:value={categoryId}
-							class="w-full px-4 h-12 rounded-xl bg-slate-950 border border-white/10 text-slate-300 focus:border-violet-500/50 outline-none transition-all appearance-none cursor-pointer"
-						>
-							<option value="">Aucune catégorie</option>
-							{#each categories as cat}
-								<option value={cat.id}>{cat.name}</option>
-							{/each}
-						</select>
-					</div>
-				</div>
-
-				{#if type === 'FORM'}
-					<div class="space-y-4 p-4 rounded-2xl bg-slate-900/50 border border-white/5">
-						<h4 class="text-xs font-bold text-white uppercase tracking-widest">Configuration du formulaire</h4>
-						<div class="space-y-4">
-							<div class="space-y-1.5">
-								<label for="formBtnText" class="text-[10px] font-bold text-slate-500 uppercase">Texte du bouton d'envoi</label>
-								<input 
-									id="formBtnText"
-									type="text" 
-									bind:value={formBtnText}
-									class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-slate-200 text-sm focus:border-violet-500/50 outline-none"
-								/>
-							</div>
-							<div class="space-y-1.5">
-								<label for="formSuccessMsg" class="text-[10px] font-bold text-slate-500 uppercase">Message de succès</label>
-								<input 
-									id="formSuccessMsg"
-									type="text" 
-									bind:value={formSuccessMsg}
-									class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-slate-200 text-sm focus:border-violet-500/50 outline-none"
-								/>
-							</div>
-						</div>
-					</div>
-				{/if}
-
-				<!-- ADVANCED SETTINGS -->
-				{#if type === 'LINK'}
-					<div class="space-y-4 pt-4">
-						<button 
-							onclick={() => {/* toggle collapse if needed */}}
-							class="flex items-center gap-2 text-slate-400 hover:text-white transition-colors"
-						>
-							<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-							<span class="text-xs font-bold uppercase tracking-widest">Réglages avancés</span>
-						</button>
-
-						<div class="space-y-6">
-							<div class="flex items-center justify-between p-4 rounded-xl bg-slate-900/30 border border-white/5">
-								<div>
-									<h5 class="text-sm font-medium text-white">Ouvrir dans un nouvel onglet</h5>
-									<p class="text-[10px] text-slate-500">Recommandé pour la plupart des liens</p>
-								</div>
-								<label class="relative inline-flex items-center cursor-pointer">
-									<input type="checkbox" bind:checked={newTab} class="sr-only peer">
-									<div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-violet-600"></div>
-								</label>
-							</div>
-
-							<div class="space-y-4">
-								<div class="space-y-1.5">
-									<label for="ios" class="text-[10px] font-bold text-slate-500 uppercase">Lien profond iOS (facultatif)</label>
-									<input 
-										id="ios"
-										type="text" 
-										bind:value={iosUrl}
-										placeholder="Ex: appname://..." 
-										class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-slate-200 text-sm outline-none"
-									/>
-								</div>
-								<div class="space-y-1.5">
-									<label for="android" class="text-[10px] font-bold text-slate-500 uppercase">Lien profond Android (facultatif)</label>
-									<input 
-										id="android"
-										type="text" 
-										bind:value={androidUrl}
-										placeholder="Ex: intent://..." 
-										class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-slate-200 text-sm outline-none"
-									/>
-								</div>
-								<div class="flex items-center gap-3">
-									<input type="checkbox" id="forceApp" bind:checked={forceAppOpen} class="size-4 rounded border-white/10 bg-slate-950 text-violet-600 focus:ring-violet-500" />
-									<label for="forceApp" class="text-xs text-slate-400">Forcer l'ouverture via l'application</label>
-								</div>
-							</div>
-						</div>
-					</div>
-				{/if}
-
-				<!-- THEME PICKER -->
-				<div class="space-y-3">
-					<label class="text-xs font-bold text-slate-500 uppercase tracking-widest pl-1">Thème du bouton</label>
-					<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-						<button 
-							onclick={() => buttonTheme = 'system'}
-							class="group flex flex-col items-center gap-2 p-3 rounded-xl border transition-all {buttonTheme === 'system' ? 'bg-violet-600 border-violet-500 text-white' : 'bg-slate-900 border-white/5 text-slate-400 hover:bg-slate-800'}"
-						>
-							<div class="w-full h-8 rounded bg-slate-800 flex items-center justify-center text-[10px] font-mono">Auto</div>
-							<span class="text-[10px] font-medium">System</span>
-						</button>
-						{#each btnIconThemeConfig.slice(0, 11) as theme}
-							<button 
-								onclick={() => buttonTheme = theme.themeClass}
-								class="group flex flex-col items-center gap-2 p-3 rounded-xl border transition-all {buttonTheme === theme.themeClass ? 'bg-violet-600 border-violet-500 text-white' : 'bg-slate-900 border-white/5 text-slate-400 hover:bg-slate-800'}"
-							>
-								<div class="w-full h-8 rounded bg-slate-800 flex items-center justify-center p-1">
-									<img src={theme.icon} alt={theme.name} class="h-full object-contain" />
-								</div>
-								<span class="text-[10px] font-medium truncate w-full text-center">{theme.name}</span>
-							</button>
-						{/each}
-						<!-- Potentially add a "More" or scrollable list if needed -->
+						<label for="formSuccessMsg" class="text-[10px] font-bold text-slate-500 uppercase">Message de succès</label>
+						<FormInput id="formSuccessMsg" type="text" bind:value={formSuccessMsg} />
 					</div>
 				</div>
 			</div>
+		{/if}
 
-			<!-- FOOTER -->
-			<div class="p-6 border-t border-white/5 bg-[#0f172a]/80 backdrop-blur-md sticky bottom-0 z-10 flex gap-3">
+		<!-- ADVANCED SETTINGS -->
+		{#if type === 'LINK'}
+			<div class="space-y-4 pt-4">
+				<div class="flex items-center gap-2 text-slate-400">
+					<span class="text-xs font-bold uppercase tracking-widest">Réglages avancés</span>
+				</div>
+
+				<div class="space-y-6">
+					<div class="flex items-center justify-between p-4 rounded-xl bg-slate-900/30 border border-white/5">
+						<div>
+							<h5 class="text-sm font-medium text-white">Ouvrir dans un nouvel onglet</h5>
+							<p class="text-[10px] text-slate-500">Recommandé pour la plupart des liens</p>
+						</div>
+						<ToggleSwitch checked={newTab} onToggle={(v) => (newTab = v)} ariaLabel="Ouvrir dans un nouvel onglet" />
+					</div>
+
+					<div class="space-y-4">
+						<div class="space-y-1.5">
+							<label for="ios" class="text-[10px] font-bold text-slate-500 uppercase">Lien profond iOS (facultatif)</label>
+							<FormInput id="ios" type="text" bind:value={iosUrl} placeholder="Ex: appname://..." />
+						</div>
+						<div class="space-y-1.5">
+							<label for="android" class="text-[10px] font-bold text-slate-500 uppercase">Lien profond Android (facultatif)</label>
+							<FormInput id="android" type="text" bind:value={androidUrl} placeholder="Ex: intent://..." />
+						</div>
+						<label class="flex items-center gap-3 cursor-pointer">
+							<ToggleSwitch checked={forceAppOpen} onToggle={(v) => (forceAppOpen = v)} size="sm" ariaLabel="Forcer l'ouverture via l'application" />
+							<span class="text-xs text-slate-400">Forcer l'ouverture via l'application</span>
+						</label>
+					</div>
+				</div>
+			</div>
+		{/if}
+
+		<!-- THEME PICKER -->
+		<div class="space-y-3">
+			<span class="text-xs font-bold text-slate-500 uppercase tracking-widest pl-1 block">Thème du bouton</span>
+			<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
 				<button 
-					onclick={close}
-					class="flex-1 px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold transition-all"
+					onclick={() => buttonTheme = 'system'}
+					class="group flex flex-col items-center gap-2 p-3 rounded-xl border transition-all {buttonTheme === 'system' ? 'bg-violet-600 border-violet-500 text-white' : 'bg-slate-900 border-white/5 text-slate-400 hover:bg-slate-800'}"
 				>
-					Annuler
+					<div class="w-full h-8 rounded bg-slate-800 flex items-center justify-center text-[10px] font-mono">Auto</div>
+					<span class="text-[10px] font-medium">System</span>
 				</button>
-				<button 
-					onclick={handleSave}
-					class="flex-1 px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold transition-all shadow-lg shadow-violet-900/20"
-				>
-					Enregistrer
-				</button>
+				{#each btnIconThemeConfig.slice(0, 11) as theme}
+					<button 
+						onclick={() => buttonTheme = theme.themeClass}
+						class="group flex flex-col items-center gap-2 p-3 rounded-xl border transition-all {buttonTheme === theme.themeClass ? 'bg-violet-600 border-violet-500 text-white' : 'bg-slate-900 border-white/5 text-slate-400 hover:bg-slate-800'}"
+					>
+						<div class="w-full h-8 rounded bg-slate-800 flex items-center justify-center p-1">
+							<img src={theme.icon} alt={theme.name} class="h-full object-contain" />
+						</div>
+						<span class="text-[10px] font-medium truncate w-full text-center">{theme.name}</span>
+					</button>
+				{/each}
 			</div>
 		</div>
 	</div>
-{/if}
+
+	{#snippet footer()}
+		<div class="flex gap-3 w-full">
+			<Button variant="secondary" fullWidth onclick={close}>
+				Annuler
+			</Button>
+			<Button variant="primary" fullWidth onclick={handleSave}>
+				Enregistrer
+			</Button>
+		</div>
+	{/snippet}
+</Modal>
 
 <IconPicker 
 	bind:show={showIconPicker} 

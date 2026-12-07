@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
+	import { Button, ConfirmModal, EmptyState, FormInput, FormSelect, SectionCard } from '@kotbo/ui';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import Modal from '$lib/components/Modal.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
 	let { data } = $props();
@@ -116,64 +116,45 @@
 			<span class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold border border-slate-700">
 				{filteredLeads.length} / {data.leads.length}
 			</span>
-			<button
-				type="button"
-				onclick={exportCsv}
-				class="flex items-center gap-2 px-4 py-2.5 bg-slate-800 text-white text-sm font-medium rounded-xl hover:bg-slate-700 border border-slate-700 transition-colors"
-			>
-				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						stroke-width="2"
-						d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-					/>
-				</svg>
+			<Button variant="secondary" icon="cloud_download" onclick={exportCsv}>
 				CSV
-			</button>
+			</Button>
 		{/snippet}
 	</PageHeader>
 
 	<!-- Search & Filter -->
-	<div class="bg-slate-900/60 border border-slate-800 rounded-3xl p-5 sm:p-6">
+	<SectionCard>
 		<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 			<div class="sm:col-span-2">
 				<label for="fSearch" class="text-sm text-slate-400 mb-2 block font-medium">Recherche</label>
-				<input
+				<FormInput
 					id="fSearch"
 					type="text"
 					bind:value={searchQuery}
 					placeholder="Nom, email, message..."
-					class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white placeholder-slate-600 focus:border-violet-500 transition-all outline-none"
+					icon="search"
 				/>
 			</div>
 			<div>
 				<label for="fLink" class="text-sm text-slate-400 mb-2 block font-medium">Formulaire</label>
-				<select
-					id="fLink"
-					bind:value={selectedLinkId}
-					class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white focus:border-violet-500 transition-all outline-none"
-				>
+				<FormSelect id="fLink" bind:value={selectedLinkId}>
 					<option value="">Tous</option>
 					{#each linkOptions as opt (opt.id)}
 						<option value={opt.id}>{opt.label}</option>
 					{/each}
-				</select>
+				</FormSelect>
 			</div>
 		</div>
-	</div>
+	</SectionCard>
 
 	<!-- Leads List / Table -->
-	<div class="bg-slate-900/60 border border-slate-800 rounded-3xl overflow-hidden">
-		<div class="p-5 sm:p-6 border-b border-slate-800 bg-slate-900/50">
-			<h2 class="font-bold text-white text-lg sm:text-xl">Détail des soumissions</h2>
-		</div>
-
+	<SectionCard title="Détail des soumissions" flush>
 		{#if filteredLeads.length === 0}
-			<div class="p-12 text-center">
-				<p class="text-slate-400 font-medium">Aucune soumission trouvée.</p>
-				<p class="text-slate-600 text-sm mt-1">Les réponses à vos formulaires apparaîtront ici.</p>
-			</div>
+			<EmptyState
+				icon="mail"
+				title="Aucune soumission trouvée"
+				description="Les réponses à vos formulaires apparaîtront ici."
+			/>
 		{:else}
 			<!-- Mobile cards -->
 			<div class="divide-y divide-slate-800 md:hidden">
@@ -197,16 +178,14 @@
 									</a>
 								{/if}
 							</div>
-							<button
-								type="button"
-								onclick={() => (leadToDelete = lead.id)}
-								class="p-2 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition-colors shrink-0"
+							<Button
+								variant="ghost"
+								size="sm"
+								icon="delete"
 								title="Supprimer"
-							>
-								<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-								</svg>
-							</button>
+								aria-label="Supprimer"
+								onclick={() => (leadToDelete = lead.id)}
+							/>
 						</div>
 						{#if lead.leadMessage}
 							<p class="text-sm text-slate-300 break-words">{lead.leadMessage}</p>
@@ -263,16 +242,14 @@
 									<span class="line-clamp-2 break-words">{lead.leadMessage || '-'}</span>
 								</td>
 								<td class="p-4 text-right">
-									<button
-										type="button"
-										onclick={() => (leadToDelete = lead.id)}
-										class="p-2 bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 rounded-lg transition-all inline-flex items-center justify-center"
+									<Button
+										variant="ghost"
+										size="sm"
+										icon="delete"
 										title="Supprimer"
-									>
-										<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-										</svg>
-									</button>
+										aria-label="Supprimer"
+										onclick={() => (leadToDelete = lead.id)}
+									/>
 								</td>
 							</tr>
 						{/each}
@@ -280,32 +257,17 @@
 				</table>
 			</div>
 		{/if}
-	</div>
+	</SectionCard>
 </div>
 
-<Modal
+<ConfirmModal
 	open={leadToDelete !== null}
 	title="Supprimer cette soumission"
-	onclose={() => (leadToDelete = null)}
->
-	<p class="text-sm text-slate-300">
-		Voulez-vous vraiment supprimer cette soumission ? Cette action est irréversible.
-	</p>
-	{#snippet footer()}
-		<button
-			type="button"
-			onclick={() => (leadToDelete = null)}
-			class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium"
-		>
-			Annuler
-		</button>
-		<button
-			type="button"
-			disabled={deleting}
-			onclick={confirmDelete}
-			class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold disabled:opacity-50"
-		>
-			{deleting ? 'Suppression...' : 'Supprimer'}
-		</button>
-	{/snippet}
-</Modal>
+	description="Voulez-vous vraiment supprimer cette soumission ? Cette action est irréversible."
+	variant="danger"
+	confirmLabel="Supprimer"
+	cancelLabel="Annuler"
+	loading={deleting}
+	onConfirm={confirmDelete}
+	onCancel={() => (leadToDelete = null)}
+/>

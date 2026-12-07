@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { EmptyState } from '@kotbo/ui';
 	import PageHeader from '$lib/components/PageHeader.svelte';
 
 	let { data } = $props();
@@ -18,11 +19,12 @@
 
 	<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8">
 		{#if data.partners.length === 0}
-			<div class="col-span-full py-20 px-6 text-center bg-slate-900 border border-slate-800 rounded-3xl">
-				<h3 class="text-2xl font-bold text-white mb-2">Plus de partenaires arrivent bientôt</h3>
-				<p class="text-slate-400 text-sm sm:text-base max-w-md mx-auto">
-					Nous sélectionnons les meilleurs partenaires pour vous offrir les récompenses les plus exclusives.
-				</p>
+			<div class="col-span-full">
+				<EmptyState
+					icon="usersfour"
+					title="Plus de partenaires arrivent bientôt"
+					description="Nous sélectionnons les meilleurs partenaires pour vous offrir les récompenses les plus exclusives."
+				/>
 			</div>
 		{:else}
 			{#each data.partners as partner (partner.id)}

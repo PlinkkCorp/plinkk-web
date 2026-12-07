@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import PageHeader from '$lib/components/PageHeader.svelte';
+	import { Button, FormSelect } from '@kotbo/ui';
 	import AdminDataTable from '$lib/components/admin/AdminDataTable.svelte';
 	import AdminFilterBar from '$lib/components/admin/AdminFilterBar.svelte';
 	import AdminPagination from '$lib/components/admin/AdminPagination.svelte';
@@ -110,27 +111,27 @@
 		}}
 	>
 		{#snippet filters()}
-			<select
+			<FormSelect
 				bind:value={sort}
 				onchange={() => {
 					page = 1;
 					fetchSessions();
 				}}
-				class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200"
+				ariaLabel="Tri"
 			>
 				<option value="desc">Plus récentes</option>
 				<option value="asc">Plus anciennes</option>
-			</select>
-			<button
-				type="button"
+			</FormSelect>
+			<Button
+				variant="primary"
+				size="sm"
 				onclick={() => {
 					page = 1;
 					fetchSessions();
 				}}
-				class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold"
 			>
 				Rechercher
-			</button>
+			</Button>
 		{/snippet}
 	</AdminFilterBar>
 
@@ -181,13 +182,9 @@
 					</td>
 					<td class="px-5 py-3.5 text-right whitespace-nowrap">
 						{#if !isCurrent}
-							<button
-								type="button"
-								onclick={() => (revokeTarget = s)}
-								class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-medium"
-							>
+							<Button variant="danger" size="sm" onclick={() => (revokeTarget = s)}>
 								Révoquer
-							</button>
+							</Button>
 						{/if}
 					</td>
 				</tr>

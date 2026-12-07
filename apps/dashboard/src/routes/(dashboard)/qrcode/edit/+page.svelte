@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { Button, EmptyState, FormInput, FormSelect, Modal, SectionCard } from '@kotbo/ui';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import Modal from '$lib/components/Modal.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
 	let { data } = $props();
@@ -349,121 +349,115 @@
 		subtitle="Plinkk : {data.plinkk.name} ({data.plinkk.slug})"
 	>
 		{#snippet actions()}
-			<a
-				href="/qrcodes"
-				class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium border border-slate-700 transition-colors"
-			>
-				← Retour aux QR codes
-			</a>
+			<Button href="/qrcodes" variant="secondary" icon="arrow_back">
+				Retour aux QR codes
+			</Button>
 		{/snippet}
 	</PageHeader>
 
 	<section class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
 		<!-- Sidebar list -->
-		<div class="xl:col-span-4 bg-slate-900 border border-slate-800 rounded-3xl p-5">
-			<div class="flex items-center justify-between mb-4">
-				<h2 class="text-lg font-bold text-white">Mes QR codes</h2>
-				<button
-					type="button"
-					onclick={resetForm}
-					class="px-3 py-2 text-xs font-semibold rounded-xl bg-violet-600 hover:bg-violet-500 text-white transition-colors"
-				>
-					Nouveau
-				</button>
-			</div>
+		<div class="xl:col-span-4">
+			<SectionCard title="Mes QR codes">
+				{#snippet actions()}
+					<Button variant="primary" size="sm" onclick={resetForm}>
+						Nouveau
+					</Button>
+				{/snippet}
 
-			{#if loadingList}
-				<p class="text-sm text-slate-400 py-6 text-center">Chargement...</p>
-			{:else if qrCodes.length === 0}
-				<div class="text-center py-8 text-slate-400 bg-slate-800/40 rounded-xl border border-slate-800 text-sm">
-					Aucun QR code pour ce Plinkk.
-				</div>
-			{:else}
-				<div class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
-					{#each qrCodes as item (item.id)}
-						<button
-							type="button"
-							onclick={() => fillFormForEdit(item)}
-							class="w-full text-left rounded-xl p-3 border transition-colors {qrCodeId === item.id
-								? 'bg-violet-500/10 border-violet-500/40'
-								: 'bg-slate-800/70 border-slate-700 hover:border-violet-500/40'}"
-						>
-							<p class="text-sm font-semibold text-white truncate">{item.name || 'Sans nom'}</p>
-							<p class="text-xs text-slate-400 mt-0.5">{item.targetType}</p>
-							{#if item.shareUrl}
-								<p class="text-xs text-slate-500 mt-0.5 truncate">{item.shareUrl}</p>
-							{/if}
-						</button>
-					{/each}
-				</div>
-			{/if}
+				{#if loadingList}
+					<p class="text-sm text-slate-400 py-6 text-center">Chargement...</p>
+				{:else if qrCodes.length === 0}
+					<EmptyState
+						icon="QrCode"
+						title="Aucun QR code"
+						description="Aucun QR code pour ce Plinkk."
+					/>
+				{:else}
+					<div class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+						{#each qrCodes as item (item.id)}
+							<button
+								type="button"
+								onclick={() => fillFormForEdit(item)}
+								class="w-full text-left rounded-xl p-3 border transition-colors {qrCodeId === item.id
+									? 'bg-violet-500/10 border-violet-500/40'
+									: 'bg-slate-800/70 border-slate-700 hover:border-violet-500/40'}"
+							>
+								<p class="text-sm font-semibold text-white truncate">{item.name || 'Sans nom'}</p>
+								<p class="text-xs text-slate-400 mt-0.5">{item.targetType}</p>
+								{#if item.shareUrl}
+									<p class="text-xs text-slate-500 mt-0.5 truncate">{item.shareUrl}</p>
+								{/if}
+							</button>
+						{/each}
+					</div>
+				{/if}
+			</SectionCard>
 		</div>
 
 		<!-- Editor Form -->
-		<div class="xl:col-span-5 bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6">
-			<form onsubmit={handleSubmit} class="space-y-5">
-				<div>
-					<label for="qrCodeName" class="block text-sm font-medium text-white mb-2">
-						Nom du QR Code
-					</label>
-					<input
-						id="qrCodeName"
-						type="text"
-						bind:value={name}
-						oninput={onFieldChange}
-						placeholder="Ex: Promotion Été 2026"
-						class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-violet-500"
-					/>
-				</div>
-
-				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+		<div class="xl:col-span-5">
+			<SectionCard>
+				<form onsubmit={handleSubmit} class="space-y-5">
 					<div>
-						<label for="qrCodeTargetType" class="block text-sm font-medium text-white mb-2">
-							Cible
+						<label for="qrCodeName" class="block text-sm font-medium text-white mb-2">
+							Nom du QR Code
 						</label>
-						<select
-							id="qrCodeTargetType"
-							bind:value={targetType}
-							onchange={onFieldChange}
-							class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-violet-500"
-						>
-							<option value="PLINKK_PAGE">Ma page Plinkk</option>
-							<option value="PROFILE">Mon profil</option>
-							<option value="CUSTOM_URL">URL personnalisée</option>
-						</select>
-					</div>
-
-					<div>
-						<label for="qrCodeMargin" class="block text-sm font-medium text-white mb-2">
-							Marge ({margin})
-						</label>
-						<input
-							id="qrCodeMargin"
-							type="range"
-							min="0"
-							max="8"
-							bind:value={margin}
+						<FormInput
+							id="qrCodeName"
+							type="text"
+							bind:value={name}
 							oninput={onFieldChange}
-							class="w-full h-2 mt-3 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-violet-600"
+							placeholder="Ex: Promotion Été 2026"
 						/>
 					</div>
-				</div>
 
-				{#if targetType === 'CUSTOM_URL'}
-					<div>
-						<label for="qrCodeCustomUrl" class="block text-sm font-medium text-white mb-2">
-							URL personnalisée
-						</label>
-						<input
-							id="qrCodeCustomUrl"
-							type="url"
-							bind:value={customUrl}
-							oninput={onFieldChange}
-							placeholder="https://example.com"
-							class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-violet-500"
-						/>
+					<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+						<div>
+							<label for="qrCodeTargetType" class="block text-sm font-medium text-white mb-2">
+								Cible
+							</label>
+							<FormSelect
+								id="qrCodeTargetType"
+								bind:value={targetType}
+								onchange={onFieldChange}
+							>
+								<option value="PLINKK_PAGE">Ma page Plinkk</option>
+								<option value="PROFILE">Mon profil</option>
+								<option value="CUSTOM_URL">URL personnalisée</option>
+							</FormSelect>
+						</div>
+
+						<div>
+							<label for="qrCodeMargin" class="block text-sm font-medium text-white mb-2">
+								Marge ({margin})
+							</label>
+							<input
+								id="qrCodeMargin"
+								type="range"
+								min="0"
+								max="8"
+								bind:value={margin}
+								oninput={onFieldChange}
+								class="w-full h-2 mt-3 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-violet-600"
+							/>
+						</div>
 					</div>
-				{/if}
+
+					{#if targetType === 'CUSTOM_URL'}
+						<div>
+							<label for="qrCodeCustomUrl" class="block text-sm font-medium text-white mb-2">
+								URL personnalisée
+							</label>
+							<FormInput
+								id="qrCodeCustomUrl"
+								type="url"
+								bind:value={customUrl}
+								oninput={onFieldChange}
+								placeholder="https://example.com"
+							/>
+						</div>
+					{/if}
 
 				<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 					<div>
@@ -512,28 +506,26 @@
 						<label for="qrCorrection" class="block text-sm font-medium text-white mb-2">
 							Niveau de correction
 						</label>
-						<select
+						<FormSelect
 							id="qrCorrection"
 							bind:value={errorCorrectionLevel}
 							onchange={onFieldChange}
-							class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:border-violet-500"
 						>
 							<option value="L">L - 7% (Low)</option>
 							<option value="M">M - 15% (Medium)</option>
 							<option value="Q">Q - 25% (Quartile)</option>
 							<option value="H">H - 30% (High)</option>
-						</select>
+						</FormSelect>
 					</div>
 
 					<div>
 						<label for="qrPreset" class="block text-sm font-medium text-white mb-2">
 							Preset couleur
 						</label>
-						<select
+						<FormSelect
 							id="qrPreset"
 							value={preset}
-							onchange={(e) => applyPreset(e.currentTarget.value)}
-							class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:border-violet-500"
+							onchange={(e) => applyPreset((e.currentTarget as HTMLSelectElement).value)}
 						>
 							<option value="custom">Personnalisé</option>
 							<option value="plinkk">Plinkk</option>
@@ -541,7 +533,7 @@
 							<option value="forest">Forest</option>
 							<option value="sunset">Sunset</option>
 							<option value="mono">Noir & Blanc</option>
-						</select>
+						</FormSelect>
 					</div>
 				</div>
 
@@ -568,31 +560,23 @@
 							/>
 							<div>
 								<div class="flex flex-wrap gap-2">
-									<button
-										type="button"
-										onclick={() => fileInput?.click()}
-										class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-800 border border-slate-700 text-white hover:bg-slate-700"
-									>
+									<Button variant="secondary" size="sm" onclick={() => fileInput?.click()}>
 										Upload image
-									</button>
-									<button
-										type="button"
-										onclick={openLibrary}
-										class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-800 border border-slate-700 text-white hover:bg-slate-700"
-									>
+									</Button>
+									<Button variant="secondary" size="sm" onclick={openLibrary}>
 										Bibliothèque
-									</button>
-									<button
-										type="button"
+									</Button>
+									<Button
+										variant="ghost"
+										size="sm"
 										onclick={() => {
 											imageUrl = '';
 											includeImage = false;
 											onFieldChange();
 										}}
-										class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white"
 									>
 										Supprimer
-									</button>
+									</Button>
 								</div>
 								<p class="text-xs text-slate-400 mt-2 break-all">
 									{imageUrl || 'Aucune image sélectionnée'}
@@ -646,29 +630,21 @@
 				</label>
 
 				<div class="flex flex-wrap gap-3 pt-2">
-					<button
-						type="submit"
-						disabled={saving}
-						class="px-5 py-2.5 bg-violet-600 hover:bg-violet-500 text-white rounded-xl text-sm font-semibold transition-colors disabled:opacity-50"
-					>
+					<Button type="submit" variant="primary" loading={saving} disabled={saving}>
 						{qrCodeId ? 'Enregistrer les modifications' : 'Créer le QR Code'}
-					</button>
-					<button
-						type="button"
-						onclick={resetForm}
-						class="px-4 py-2.5 bg-slate-800 border border-slate-700 text-white rounded-xl text-sm font-medium hover:bg-slate-700"
-					>
+					</Button>
+					<Button variant="secondary" onclick={resetForm}>
 						Réinitialiser
-					</button>
+					</Button>
 				</div>
 				<p class="text-xs text-slate-400">{saveStatus}</p>
 			</form>
+			</SectionCard>
 		</div>
 
 		<!-- Live Preview -->
 		<div class="xl:col-span-3 xl:sticky xl:top-20 space-y-4">
-			<div class="bg-slate-900 border border-slate-800 rounded-3xl p-5">
-				<p class="text-sm font-semibold text-white mb-3">Prévisualisation en direct</p>
+			<SectionCard title="Prévisualisation en direct">
 				<div class="bg-slate-800 rounded-xl p-4 flex items-center justify-center min-h-[260px]">
 					{#if previewError}
 						<p class="text-sm text-rose-400 text-center">{previewError}</p>
@@ -694,29 +670,29 @@
 				</div>
 
 				<div class="mt-4 pt-4 border-t border-slate-800">
-					<button
-						type="button"
-						onclick={downloadPng}
-						class="w-full px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-sm font-medium transition-colors"
-					>
+					<Button variant="secondary" fullWidth icon="cloud_download" onclick={downloadPng}>
 						Télécharger en PNG
-					</button>
+					</Button>
 				</div>
-			</div>
+			</SectionCard>
 		</div>
 	</section>
 </div>
 
 <Modal
-	open={libraryOpen}
+	bind:open={libraryOpen}
 	title="Bibliothèque d'images"
-	maxWidth="max-w-3xl"
-	onclose={() => (libraryOpen = false)}
+	size="xl"
+	onClose={() => (libraryOpen = false)}
 >
 	{#if libraryLoading}
 		<p class="text-sm text-slate-400 py-8 text-center">Chargement...</p>
 	{:else if libraryUploads.length === 0}
-		<p class="text-sm text-slate-400 py-8 text-center">Aucune image dans la bibliothèque.</p>
+		<EmptyState
+			icon="Image"
+			title="Aucune image"
+			description="Aucune image dans la bibliothèque."
+		/>
 	{:else}
 		<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[60vh] overflow-y-auto">
 			{#each libraryUploads as item (item.url)}

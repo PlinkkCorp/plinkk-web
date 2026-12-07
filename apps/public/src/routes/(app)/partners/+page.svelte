@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button, Callout, EmptyState } from '@kotbo/ui';
 	import Head from '$lib/components/Head.svelte';
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
@@ -58,14 +59,15 @@
 	</div>
 
 	{#if data.error}
-		<div class="text-rose-400 text-center py-20">
-			<p>{data.error}</p>
+		<div class="py-12">
+			<Callout variant="danger">{data.error}</Callout>
 		</div>
 	{:else if data.partners.length === 0}
-		<div class="col-span-full py-20 text-center bg-slate-900/40 backdrop-blur-md rounded-3xl border border-white/5">
-			<h3 class="text-xl font-bold text-white">Aucun partenaire</h3>
-			<p class="text-slate-400 mt-2">Revenez plus tard pour découvrir de nouvelles quêtes !</p>
-		</div>
+		<EmptyState
+			title="Aucun partenaire"
+			description="Revenez plus tard pour découvrir de nouvelles quêtes !"
+			reason="accumulating"
+		/>
 	{:else}
 		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 			{#each data.partners as partner}
@@ -102,16 +104,14 @@
 										<div class="flex-1 min-w-0 text-left">
 											<h4 class="text-sm font-bold truncate">{quest.title}</h4>
 										</div>
-										<button 
-											on:click={() => !completed && completeQuest(quest.id, quest.actionUrl)}
-											class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs transition-all {completed ? 'bg-slate-800 text-slate-500 grayscale cursor-default' : 'bg-violet-600 hover:bg-violet-500 text-white'}"
+										<Button
+											variant={completed ? 'secondary' : 'primary'}
+											size="sm"
+											disabled={completed || loading}
+											onclick={() => !completed && completeQuest(quest.id, quest.actionUrl)}
 										>
-											{#if completed}
-												✓ Quête accomplie
-											{:else}
-												+{quest.rewardGems} Gems
-											{/if}
-										</button>
+											{completed ? '✓ Quête accomplie' : `+${quest.rewardGems} Gems`}
+										</Button>
 									</div>
 								{/each}
 							</div>

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import Modal from '$lib/components/Modal.svelte';
+	import { Button, FormInput, FormTextarea, Modal } from '@kotbo/ui';
 	import AdminDataTable from '$lib/components/admin/AdminDataTable.svelte';
 	import AdminStatusBadge from '$lib/components/admin/AdminStatusBadge.svelte';
 	import AdminConfirmModal from '$lib/components/admin/AdminConfirmModal.svelte';
@@ -82,13 +82,9 @@
 		subtitle="Gérez les partenaires, leurs quêtes et leurs liens affiliés."
 	>
 		{#snippet actions()}
-			<button
-				type="button"
-				onclick={() => (createOpen = true)}
-				class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold"
-			>
-				+ Nouveau partenaire
-			</button>
+			<Button variant="primary" size="sm" icon="plus" onclick={() => (createOpen = true)}>
+				Nouveau partenaire
+			</Button>
 		{/snippet}
 	</PageHeader>
 
@@ -123,19 +119,12 @@
 					</td>
 					<td class="px-5 py-3.5 text-right whitespace-nowrap">
 						<div class="inline-flex items-center gap-2">
-							<a
-								href="/admin/partners/{p.id}"
-								class="px-3 py-1.5 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 text-violet-300 text-xs font-medium border border-violet-500/30"
-							>
+							<Button href="/admin/partners/{p.id}" variant="secondary" size="sm">
 								Éditer
-							</a>
-							<button
-								type="button"
-								onclick={() => (deleteTarget = { id: p.id, name: p.name })}
-								class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-medium"
-							>
+							</Button>
+							<Button variant="danger" size="sm" onclick={() => (deleteTarget = { id: p.id, name: p.name })}>
 								Supprimer
-							</button>
+							</Button>
 						</div>
 					</td>
 				</tr>
@@ -144,52 +133,27 @@
 	</AdminDataTable>
 </div>
 
-<Modal bind:open={createOpen} title="Nouveau partenaire" onclose={() => (createOpen = false)}>
+<Modal bind:open={createOpen} title="Nouveau partenaire" onClose={() => (createOpen = false)}>
 	<form onsubmit={createPartner} class="space-y-4">
 		<div>
 			<label for="partner-name" class="block text-xs font-medium text-slate-400 mb-1.5">Nom</label>
-			<input
-				id="partner-name"
-				type="text"
-				required
-				bind:value={newName}
-				class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
-			/>
+			<FormInput id="partner-name" type="text" required bind:value={newName} />
 		</div>
 		<div>
 			<label for="partner-desc" class="block text-xs font-medium text-slate-400 mb-1.5">Description</label>
-			<textarea
-				id="partner-desc"
-				rows="3"
-				bind:value={newDescription}
-				class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
-			></textarea>
+			<FormTextarea id="partner-desc" rows={3} bind:value={newDescription} />
 		</div>
 		<div>
 			<label for="partner-web" class="block text-xs font-medium text-slate-400 mb-1.5">Site web</label>
-			<input
-				id="partner-web"
-				type="url"
-				bind:value={newWebsite}
-				placeholder="https://..."
-				class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
-			/>
+			<FormInput id="partner-web" type="url" bind:value={newWebsite} placeholder="https://..." />
 		</div>
 		<div class="flex justify-end gap-2 pt-2">
-			<button
-				type="button"
-				onclick={() => (createOpen = false)}
-				class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm"
-			>
+			<Button variant="secondary" onclick={() => (createOpen = false)}>
 				Annuler
-			</button>
-			<button
-				type="submit"
-				disabled={creating}
-				class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold disabled:opacity-50"
-			>
+			</Button>
+			<Button type="submit" variant="primary" loading={creating}>
 				{creating ? 'Création...' : 'Créer'}
-			</button>
+			</Button>
 		</div>
 	</form>
 </Modal>

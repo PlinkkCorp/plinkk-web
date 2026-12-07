@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Button } from '@kotbo/ui';
+
 	interface Props {
 		page: number;
 		totalPages: number;
@@ -22,22 +24,22 @@
 
 		{#if totalPages > 1}
 			<div class="flex items-center gap-2">
-				<button
-					type="button"
+				<Button
+					variant="secondary"
+					size="sm"
 					disabled={page <= 1}
 					onclick={() => onPageChange(page - 1)}
-					class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 disabled:pointer-events-none transition-colors font-medium"
 				>
 					Précédent
-				</button>
-				<button
-					type="button"
+				</Button>
+				<Button
+					variant="secondary"
+					size="sm"
 					disabled={page >= totalPages}
 					onclick={() => onPageChange(page + 1)}
-					class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 disabled:pointer-events-none transition-colors font-medium"
 				>
 					Suivant
-				</button>
+				</Button>
 			</div>
 		{/if}
 	</div>

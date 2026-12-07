@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { Button, FormColorPicker, FormInput } from '@kotbo/ui';
 	import { canvaData } from '../../../public/config/canvaConfig.js';
 
 	export let plinkk: any;
@@ -132,22 +133,11 @@
 			{#if bgType === 'color'}
 				<div class="bg-options space-y-4">
 					<div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
-						<label for="bg-color-picker" class="block text-sm font-medium text-slate-400 mb-3">Couleur de fond</label>
-						<div class="flex items-center gap-3">
-							<input 
-								type="color" 
-								id="bg-color-picker"
-								value={plinkk.backgroundColor || '#0f172a'}
-								oninput={(e) => handleUpdate('backgroundColor', e.currentTarget.value)}
-								class="h-10 w-20 rounded-lg bg-transparent cursor-pointer border-none" 
-							/>
-							<input 
-								type="text" 
-								value={plinkk.backgroundColor || '#0f172a'}
-								oninput={(e) => handleUpdate('backgroundColor', e.currentTarget.value)}
-								class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-sm font-mono focus:border-violet-500 outline-none transition-all" 
-							/>
-						</div>
+						<span class="block text-sm font-medium text-slate-400 mb-3">Couleur de fond</span>
+						<FormColorPicker
+							value={plinkk.backgroundColor || '#0f172a'}
+							onchange={(color) => handleUpdate('backgroundColor', color)}
+						/>
 					</div>
 				</div>
 			{/if}
@@ -157,18 +147,10 @@
 				<div class="bg-options space-y-6">
 					<div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-4">
 						<div class="flex items-center justify-between mb-2">
-							<label class="block text-sm font-medium text-slate-300">Couleurs du dégradé</label>
-							<button 
-								type="button" 
-								onclick={addGradientColor}
-								class="text-xs text-violet-400 hover:text-violet-300 font-medium flex items-center gap-1"
-							>
-								<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-									<line x1="12" y1="5" x2="12" y2="19"></line>
-									<line x1="5" y1="12" x2="19" y2="12"></line>
-								</svg>
+							<span class="block text-sm font-medium text-slate-300">Couleurs du dégradé</span>
+							<Button variant="ghost" size="sm" icon="plus" onclick={addGradientColor}>
 								Ajouter
-							</button>
+							</Button>
 						</div>
 
 						<div class="space-y-3">
@@ -301,14 +283,11 @@
 							{bgType === 'video' ? "Vidéo d'arrière-plan (.mp4)" : "Image d'arrière-plan"}
 						</label>
 						<div class="flex flex-col gap-3">
-							<div class="flex items-center gap-2">
-								<input 
-									type="url" 
-									value={bgType === 'video' ? plinkk.backgroundVideo : plinkk.backgroundImage}
-									oninput={(e) => handleUpdate(bgType === "video" ? "backgroundVideo" : "backgroundImage", e.currentTarget.value)}
-									class="flex-1 px-3 py-2.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-violet-500 outline-none text-slate-200 text-sm"
-								/>
-							</div>
+							<FormInput
+								type="url"
+								value={bgType === 'video' ? plinkk.backgroundVideo : plinkk.backgroundImage}
+								oninput={(e) => handleUpdate(bgType === "video" ? "backgroundVideo" : "backgroundImage", (e.currentTarget as HTMLInputElement).value)}
+							/>
 						</div>
 					</div>
 				</div>

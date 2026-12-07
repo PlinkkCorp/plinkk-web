@@ -1,7 +1,14 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import StatCard from '$lib/components/StatCard.svelte';
+	import {
+		Button,
+		FormInput,
+		FormSelect,
+		FormTextarea,
+		SectionCard,
+		StatTile
+	} from '@kotbo/ui';
 	import AdminDataTable from '$lib/components/admin/AdminDataTable.svelte';
 	import AdminStatusBadge from '$lib/components/admin/AdminStatusBadge.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
@@ -126,124 +133,81 @@
 <div class="space-y-6">
 	<PageHeader title="Emails & Campagnes" subtitle="Quota mensuel, envois groupés et file d'attente.">
 		{#snippet actions()}
-			<button
-				type="button"
-				disabled={toggling}
+			<Button
+				variant={emailsEnabled ? 'secondary' : 'danger'}
+				size="sm"
+				loading={toggling}
 				onclick={toggleEmails}
-				class="px-4 py-2 rounded-xl text-xs font-semibold border transition-colors {emailsEnabled
-					? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-					: 'bg-rose-500/15 text-rose-300 border-rose-500/30'}"
 			>
 				{emailsEnabled ? 'Campagnes : Activées' : 'Campagnes : Désactivées'}
-			</button>
-			<button
-				type="button"
-				disabled={processingQueue}
+			</Button>
+			<Button
+				variant="primary"
+				size="sm"
+				loading={processingQueue}
 				onclick={processQueue}
-				class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold disabled:opacity-50"
 			>
 				{processingQueue ? 'Traitement...' : 'Traiter la file'}
-			</button>
+			</Button>
 		{/snippet}
 	</PageHeader>
 
 	<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-		<StatCard
-			label="Envoyés ce mois"
-			value={data.quota.total}
-			subtext="Limite : {data.quota.limit}"
-		/>
-		<StatCard label="En attente (file)" value={data.queueStats.pending ?? 0} />
-		<StatCard
-			label="Envoyés (file)"
-			value={data.queueStats.sent ?? 0}
-			iconBg="bg-emerald-500/10"
-			iconColor="text-emerald-400"
-		/>
-		<StatCard
-			label="Échecs (file)"
-			value={data.queueStats.failed ?? 0}
-			iconBg="bg-rose-500/10"
-			iconColor="text-rose-400"
-		/>
+		<StatTile icon="mail" variant="primary" label="Envoyés ce mois (/{data.quota.limit})" value={data.quota.total} />
+		<StatTile icon="clock" variant="warning" label="En attente (file)" value={data.queueStats.pending ?? 0} />
+		<StatTile icon="check-circle" variant="success" label="Envoyés (file)" value={data.queueStats.sent ?? 0} />
+		<StatTile icon="alert-circle" variant="danger" label="Échecs (file)" value={data.queueStats.failed ?? 0} />
 	</div>
 
-	<form
-		onsubmit={sendEmail}
-		class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4"
-	>
-		<h2 class="font-bold text-white text-lg">Envoyer un email / campagne</h2>
-		<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-			<div>
-				<label for="em-target" class="block text-xs font-medium text-slate-400 mb-1">Cible</label>
-				<select
-					id="em-target"
-					bind:value={targetType}
-					class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
-				>
-					<option value="role">Par rôle</option>
-					<option value="all">Tous les utilisateurs</option>
-					<option value="custom">Liste personnalisée</option>
-				</select>
+	<SectionCard title="Envoyer un email / campagne" icon="send">
+		<form onsubmit={sendEmail} class="space-y-4">
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+				<div>
+					<label for="em-target" class="block text-xs font-medium text-slate-400 mb-1">Cible</label>
+					<FormSelect id="em-target" bind:value={targetType}>
+						<option value="role">Par rôle</option>
+						<option value="all">Tous les utilisateurs</option>
+						<option value="custom">Liste personnalisée</option>
+					</FormSelect>
+				</div>
+
+				{#if targetType === 'role'}
+					<div>
+						<label for="em-role" class="block text-xs font-medium text-slate-400 mb-1">Rôle</label>
+						<FormSelect id="em-role" bind:value={selectedRoleId}>
+							{#each data.roles as r (r.id)}
+								<option value={r.id}>{r.name}</option>
+							{/each}
+						</FormSelect>
+					</div>
+				{:else if targetType === 'custom'}
+					<div>
+						<label for="em-list" class="block text-xs font-medium text-slate-400 mb-1">Emails (séparés par virgule)</label>
+						<FormInput
+							id="em-list"
+							type="text"
+							bind:value={customEmails}
+							placeholder="a@b.com, c@d.com"
+						/>
+					</div>
+				{/if}
 			</div>
 
-			{#if targetType === 'role'}
-				<div>
-					<label for="em-role" class="block text-xs font-medium text-slate-400 mb-1">Rôle</label>
-					<select
-						id="em-role"
-						bind:value={selectedRoleId}
-						class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
-					>
-						{#each data.roles as r (r.id)}
-							<option value={r.id}>{r.name}</option>
-						{/each}
-					</select>
-				</div>
-			{:else if targetType === 'custom'}
-				<div>
-					<label for="em-list" class="block text-xs font-medium text-slate-400 mb-1">Emails (séparés par virgule)</label>
-					<input
-						id="em-list"
-						type="text"
-						bind:value={customEmails}
-						placeholder="a@b.com, c@d.com"
-						class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
-					/>
-				</div>
-			{/if}
-		</div>
+			<div>
+				<label for="em-subj" class="block text-xs font-medium text-slate-400 mb-1">Sujet</label>
+				<FormInput id="em-subj" type="text" required bind:value={subject} />
+			</div>
 
-		<div>
-			<label for="em-subj" class="block text-xs font-medium text-slate-400 mb-1">Sujet</label>
-			<input
-				id="em-subj"
-				type="text"
-				required
-				bind:value={subject}
-				class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
-			/>
-		</div>
+			<div>
+				<label for="em-html" class="block text-xs font-medium text-slate-400 mb-1">Contenu HTML</label>
+				<FormTextarea id="em-html" rows={5} bind:value={htmlContent} className="font-mono" />
+			</div>
 
-		<div>
-			<label for="em-html" class="block text-xs font-medium text-slate-400 mb-1">Contenu HTML</label>
-			<textarea
-				id="em-html"
-				rows="5"
-				required
-				bind:value={htmlContent}
-				class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white font-mono"
-			></textarea>
-		</div>
-
-		<button
-			type="submit"
-			disabled={sending}
-			class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold disabled:opacity-50"
-		>
-			{sending ? 'Envoi...' : 'Envoyer'}
-		</button>
-	</form>
+			<Button type="submit" variant="primary" loading={sending}>
+				{sending ? 'Envoi...' : 'Envoyer'}
+			</Button>
+		</form>
+	</SectionCard>
 
 	<AdminDataTable
 		title="File d'attente ({data.queue.length})"
@@ -273,13 +237,9 @@
 					</td>
 					<td class="px-5 py-3.5 text-right whitespace-nowrap">
 						{#if item.status === 'PENDING' || item.status === 'QUEUED'}
-							<button
-								type="button"
-								onclick={() => cancelQueuedEmail(item.id)}
-								class="px-3 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-xs font-medium"
-							>
+							<Button variant="danger" size="sm" onclick={() => cancelQueuedEmail(item.id)}>
 								Annuler
-							</button>
+							</Button>
 						{/if}
 					</td>
 				</tr>

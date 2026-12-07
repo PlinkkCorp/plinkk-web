@@ -1,8 +1,15 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import StatCard from '$lib/components/StatCard.svelte';
-	import Modal from '$lib/components/Modal.svelte';
+	import {
+		Button,
+		FormInput,
+		FormSelect,
+		Modal,
+		SectionCard,
+		StatTile,
+		ToggleSwitch
+	} from '@kotbo/ui';
 	import AdminDataTable from '$lib/components/admin/AdminDataTable.svelte';
 	import AdminFilterBar from '$lib/components/admin/AdminFilterBar.svelte';
 	import AdminPagination from '$lib/components/admin/AdminPagination.svelte';
@@ -267,37 +274,19 @@
 	/>
 
 	<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-		<StatCard label="Utilisateurs" value={data.totals.totalUsers} subtext="Comptes actifs (hors bannis)" />
-		<StatCard
-			label="Profils publics"
-			value={data.totals.totalPublic}
-			iconBg="bg-emerald-500/10"
-			iconColor="text-emerald-400"
-		/>
-		<StatCard
-			label="Thèmes en attente"
-			value={data.pendingThemes.length}
-			iconBg="bg-amber-500/10"
-			iconColor="text-amber-400"
-		/>
-		<StatCard
-			label="Bug reports ouverts"
-			value={data.pendingBugReports.length}
-			iconBg="bg-rose-500/10"
-			iconColor="text-rose-400"
-		/>
+		<StatTile icon="users" variant="primary" label="Utilisateurs" value={data.totals.totalUsers} />
+		<StatTile icon="globe" variant="success" label="Profils publics" value={data.totals.totalPublic} />
+		<StatTile icon="palette" variant="warning" label="Thèmes en attente" value={data.pendingThemes.length} />
+		<StatTile icon="bug" variant="danger" label="Bug reports ouverts" value={data.pendingBugReports.length} />
 	</div>
 
 	{#if data.pendingThemes.length > 0 || data.pendingBugReports.length > 0}
 		<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 			{#if data.pendingThemes.length > 0}
-				<div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4">
-					<div class="flex items-center justify-between gap-3">
-						<h2 class="font-bold text-white text-lg">Thèmes en attente</h2>
-						<a href="/admin/themes" class="text-xs font-medium text-violet-400 hover:text-violet-300">
-							Tout voir →
-						</a>
-					</div>
+				<SectionCard title="Thèmes en attente" icon="palette">
+					{#snippet actions()}
+						<Button href="/admin/themes" variant="ghost" size="sm">Tout voir →</Button>
+					{/snippet}
 					<div class="divide-y divide-slate-800">
 						{#each data.pendingThemes.slice(0, 5) as theme (theme.id)}
 							<div class="py-3 flex items-center justify-between gap-3">
@@ -307,26 +296,20 @@
 										Mis à jour le {formatDate(theme.updatedAt)}
 									</p>
 								</div>
-								<a
-									href="/admin/themes/{theme.id}"
-									class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 shrink-0"
-								>
+								<Button href="/admin/themes/{theme.id}" variant="secondary" size="sm">
 									Aperçu
-								</a>
+								</Button>
 							</div>
 						{/each}
 					</div>
-				</div>
+				</SectionCard>
 			{/if}
 
 			{#if data.pendingBugReports.length > 0}
-				<div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4">
-					<div class="flex items-center justify-between gap-3">
-						<h2 class="font-bold text-white text-lg">Bug reports récents</h2>
-						<a href="/admin/bug-reports" class="text-xs font-medium text-violet-400 hover:text-violet-300">
-							Tout voir →
-						</a>
-					</div>
+				<SectionCard title="Bug reports récents" icon="bug">
+					{#snippet actions()}
+						<Button href="/admin/bug-reports" variant="ghost" size="sm">Tout voir →</Button>
+					{/snippet}
 					<div class="divide-y divide-slate-800">
 						{#each data.pendingBugReports as report (report.id)}
 							<div class="py-3 flex items-center justify-between gap-3">
@@ -340,7 +323,7 @@
 							</div>
 						{/each}
 					</div>
-				</div>
+				</SectionCard>
 			{/if}
 		</div>
 	{/if}
@@ -352,27 +335,27 @@
 			onSearchSubmit={() => (page = 1)}
 		>
 			{#snippet filters()}
-				<select
+				<FormSelect
 					bind:value={roleFilter}
 					onchange={() => (page = 1)}
-					class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:border-violet-500/60"
+					ariaLabel="Filtrer par rôle"
 				>
 					<option value="ALL">Tous les rôles</option>
 					{#each data.roles as role (role.id)}
 						<option value={role.id}>{role.name}</option>
 					{/each}
-				</select>
+				</FormSelect>
 
-				<select
+				<FormSelect
 					bind:value={badgeFilter}
 					onchange={() => (page = 1)}
-					class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:border-violet-500/60"
+					ariaLabel="Filtrer par statut"
 				>
 					<option value="ALL">Tous les statuts</option>
 					<option value="PREMIUM">Premium</option>
 					<option value="PARTNER">Partenaire</option>
 					<option value="VERIFIED">Vérifié</option>
-				</select>
+				</FormSelect>
 			{/snippet}
 		</AdminFilterBar>
 
@@ -431,13 +414,9 @@
 						</td>
 						<td class="px-5 py-3.5 text-right whitespace-nowrap">
 							{#if canManageUsers}
-								<button
-									type="button"
-									onclick={() => openUserModal(u.id)}
-									class="px-3 py-1.5 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 text-violet-300 text-xs font-medium border border-violet-500/30 transition-colors"
-								>
+								<Button variant="secondary" size="sm" onclick={() => openUserModal(u.id)}>
 									Gérer
-								</button>
+								</Button>
 							{/if}
 						</td>
 					</tr>
@@ -461,8 +440,8 @@
 	bind:open={userModalOpen}
 	title={userDetail ? `Gestion : ${userDetail.targetUser.userName}` : 'Chargement...'}
 	subtitle={userDetail ? userDetail.targetUser.email : ''}
-	maxWidth="max-w-3xl"
-	onclose={() => {
+	size="xl"
+	onClose={() => {
 		userModalOpen = false;
 		selectedUserId = null;
 	}}
@@ -472,109 +451,66 @@
 	{:else if userDetail}
 		<div class="space-y-6">
 			<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-				<div class="bg-slate-950 border border-slate-800 rounded-2xl p-3">
-					<p class="text-[11px] text-slate-500">Rang</p>
-					<p class="text-lg font-bold text-white">#{userDetail.stats.rank}</p>
-				</div>
-				<div class="bg-slate-950 border border-slate-800 rounded-2xl p-3">
-					<p class="text-[11px] text-slate-500">Vues totales</p>
-					<p class="text-lg font-bold text-white">{userDetail.stats.totalViews}</p>
-				</div>
-				<div class="bg-slate-950 border border-slate-800 rounded-2xl p-3">
-					<p class="text-[11px] text-slate-500">Clics / CTR</p>
-					<p class="text-lg font-bold text-white">{userDetail.stats.totalLinkClicks} ({userDetail.stats.ctr})</p>
-				</div>
-				<div class="bg-slate-950 border border-slate-800 rounded-2xl p-3">
-					<p class="text-[11px] text-slate-500">Sessions</p>
-					<p class="text-lg font-bold text-white">{userDetail.stats.sessionCount}</p>
-				</div>
+				<StatTile icon="award" variant="primary" label="Rang" value="#{userDetail.stats.rank}" />
+				<StatTile icon="eye" variant="neutral" label="Vues totales" value={userDetail.stats.totalViews} />
+				<StatTile icon="mouse-pointer-click" variant="success" label="Clics / CTR" value="{userDetail.stats.totalLinkClicks} ({userDetail.stats.ctr})" />
+				<StatTile icon="monitor" variant="neutral" label="Sessions" value={userDetail.stats.sessionCount} />
 			</div>
 
-			<div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
-				<h4 class="text-sm font-semibold text-white">Profil</h4>
-				<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-					<input
-						type="text"
-						bind:value={editUserName}
-						placeholder="Pseudo"
-						class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white"
-					/>
-					<input
-						type="email"
-						bind:value={editEmail}
-						placeholder="Email"
-						class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white"
-					/>
-					<input
-						type="email"
-						bind:value={editPublicEmail}
-						placeholder="Email public"
-						class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white"
-					/>
+			<SectionCard title="Profil">
+				<div class="space-y-3">
+					<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+						<FormInput type="text" bind:value={editUserName} placeholder="Pseudo" ariaLabel="Pseudo" />
+						<FormInput type="email" bind:value={editEmail} placeholder="Email" ariaLabel="Email" />
+						<FormInput type="email" bind:value={editPublicEmail} placeholder="Email public" ariaLabel="Email public" />
+					</div>
+					<Button variant="primary" size="sm" disabled={savingAction} onclick={saveProfile}>
+						Enregistrer le profil
+					</Button>
 				</div>
-				<button
-					type="button"
-					disabled={savingAction}
-					onclick={saveProfile}
-					class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition-colors disabled:opacity-50"
-				>
-					Enregistrer le profil
-				</button>
-			</div>
+			</SectionCard>
 
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-				<div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
-					<h4 class="text-sm font-semibold text-white">Rôle</h4>
+				<SectionCard title="Rôle">
 					<div class="flex items-center gap-2">
-						<select
-							bind:value={editRoleId}
-							class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white"
-						>
-							{#each userDetail.roles as r (r.id)}
-								<option value={r.id}>{r.name}</option>
-							{/each}
-						</select>
-						<button
-							type="button"
-							disabled={savingAction}
-							onclick={saveRole}
-							class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold"
-						>
+						<div class="flex-1">
+							<FormSelect bind:value={editRoleId} ariaLabel="Rôle">
+								{#each userDetail.roles as r (r.id)}
+									<option value={r.id}>{r.name}</option>
+								{/each}
+							</FormSelect>
+						</div>
+						<Button variant="secondary" size="sm" disabled={savingAction} onclick={saveRole}>
 							Appliquer
-						</button>
+						</Button>
 					</div>
-				</div>
+				</SectionCard>
 
-				<div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
-					<h4 class="text-sm font-semibold text-white">Badges</h4>
-					<div class="flex flex-wrap gap-4 text-xs text-slate-300">
-						<label class="flex items-center gap-2 cursor-pointer">
-							<input type="checkbox" bind:checked={editVerified} class="rounded" />
-							Vérifié
-						</label>
-						<label class="flex items-center gap-2 cursor-pointer">
-							<input type="checkbox" bind:checked={editPartner} class="rounded" />
-							Partenaire
-						</label>
-						<label class="flex items-center gap-2 cursor-pointer">
-							<input type="checkbox" bind:checked={editPremium} class="rounded" />
-							Premium
-						</label>
+				<SectionCard title="Badges">
+					<div class="space-y-3">
+						<div class="flex flex-wrap gap-4 text-xs text-slate-300">
+							<label class="flex items-center gap-2 cursor-pointer">
+								<ToggleSwitch checked={editVerified} onToggle={(v) => (editVerified = v)} size="sm" ariaLabel="Vérifié" />
+								Vérifié
+							</label>
+							<label class="flex items-center gap-2 cursor-pointer">
+								<ToggleSwitch checked={editPartner} onToggle={(v) => (editPartner = v)} size="sm" ariaLabel="Partenaire" />
+								Partenaire
+							</label>
+							<label class="flex items-center gap-2 cursor-pointer">
+								<ToggleSwitch checked={editPremium} onToggle={(v) => (editPremium = v)} size="sm" ariaLabel="Premium" />
+								Premium
+							</label>
+						</div>
+						<Button variant="secondary" size="sm" disabled={savingAction} onclick={saveBadges}>
+							Mettre à jour les badges
+						</Button>
 					</div>
-					<button
-						type="button"
-						disabled={savingAction}
-						onclick={saveBadges}
-						class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold"
-					>
-						Mettre à jour les badges
-					</button>
-				</div>
+				</SectionCard>
 			</div>
 
 			{#if userDetail.plinkks?.length > 0}
-				<div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
-					<h4 class="text-sm font-semibold text-white">Plinkks ({userDetail.plinkks.length})</h4>
+				<SectionCard title="Plinkks ({userDetail.plinkks.length})">
 					<div class="divide-y divide-slate-800">
 						{#each userDetail.plinkks as p (p.id)}
 							<div class="py-2.5 flex items-center justify-between gap-3 text-xs">
@@ -583,96 +519,64 @@
 									<span class="text-slate-400 ml-2">/{p.slug}</span>
 									<span class="text-slate-500 ml-2">({p.views} vues)</span>
 								</div>
-								<button
-									type="button"
+								<Button
+									variant={p.isActive ? 'secondary' : 'danger'}
+									size="sm"
 									onclick={() => togglePlinkkActive(p.id, p.isActive)}
-									class="px-2.5 py-1 rounded-lg border text-xs font-medium {p.isActive
-										? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-										: 'bg-rose-500/10 text-rose-400 border-rose-500/20'}"
 								>
 									{p.isActive ? 'Actif' : 'Désactivé'}
-								</button>
+								</Button>
 							</div>
 						{/each}
 					</div>
-				</div>
+				</SectionCard>
 			{/if}
 
-			<div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
-				<h4 class="text-sm font-semibold text-white">Sécurité & Modération</h4>
-				<div class="flex flex-wrap gap-2">
-					<button
-						type="button"
-						disabled={savingAction}
-						onclick={disable2FA}
-						class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium"
-					>
-						Désactiver 2FA
-					</button>
-					<button
-						type="button"
-						disabled={savingAction}
-						onclick={forcePasswordReset}
-						class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium"
-					>
-						Forcer reset MDP
-					</button>
-					<button
-						type="button"
-						disabled={savingAction}
-						onclick={impersonateUser}
-						class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-medium"
-					>
-						Impersonate
-					</button>
-					<button
-						type="button"
-						disabled={savingAction}
-						onclick={() =>
-							(deleteUserTarget = {
-								id: userDetail.targetUser.id,
-								userName: userDetail.targetUser.userName
-							})}
-						class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-medium"
-					>
-						Supprimer le compte
-					</button>
-				</div>
+			<SectionCard title="Sécurité & Modération">
+				<div class="space-y-3">
+					<div class="flex flex-wrap gap-2">
+						<Button variant="secondary" size="sm" disabled={savingAction} onclick={disable2FA}>
+							Désactiver 2FA
+						</Button>
+						<Button variant="secondary" size="sm" disabled={savingAction} onclick={forcePasswordReset}>
+							Forcer reset MDP
+						</Button>
+						<Button variant="ghost" size="sm" disabled={savingAction} onclick={impersonateUser}>
+							Impersonate
+						</Button>
+						<Button
+							variant="danger"
+							size="sm"
+							disabled={savingAction}
+							onclick={() =>
+								(deleteUserTarget = {
+									id: userDetail.targetUser.id,
+									userName: userDetail.targetUser.userName
+								})}
+						>
+							Supprimer le compte
+						</Button>
+					</div>
 
-				<div class="pt-3 border-t border-slate-800 flex flex-col sm:flex-row gap-2">
-					{#if userDetail.banInfo}
-						<button
-							type="button"
-							disabled={savingAction}
-							onclick={unbanUserEmail}
-							class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
-						>
-							Révoquer le bannissement email
-						</button>
-					{:else}
-						<input
-							type="text"
-							bind:value={banReason}
-							placeholder="Raison du ban"
-							class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
-						/>
-						<input
-							type="number"
-							bind:value={banMinutes}
-							placeholder="Durée (min, vide = perm)"
-							class="w-44 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
-						/>
-						<button
-							type="button"
-							disabled={savingAction}
-							onclick={banUserEmail}
-							class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold shrink-0"
-						>
-							Bannir l'email
-						</button>
-					{/if}
+					<div class="pt-3 border-t border-slate-800 flex flex-col sm:flex-row gap-2">
+						{#if userDetail.banInfo}
+							<Button variant="primary" size="sm" disabled={savingAction} onclick={unbanUserEmail}>
+								Révoquer le bannissement email
+							</Button>
+						{:else}
+							<div class="flex-1">
+								<FormInput type="text" bind:value={banReason} placeholder="Raison du ban" ariaLabel="Raison du ban" />
+							</div>
+							<div class="w-44">
+								<FormInput type="number" bind:value={banMinutes} placeholder="Durée (min, vide = perm)" ariaLabel="Durée en minutes" />
+							</div>
+							<Button variant="danger" size="sm" disabled={savingAction} onclick={banUserEmail}>
+								Bannir l'email
+							</Button>
+						{/if}
+					</div>
 				</div>
-			</div>
+			</SectionCard>
 		</div>
 	{/if}
 </Modal>

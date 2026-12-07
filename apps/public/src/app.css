@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "@kotbo/ui/styles";
+@import "@plinkk/shared/styles/kotbo-plinkk-theme.css";
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 

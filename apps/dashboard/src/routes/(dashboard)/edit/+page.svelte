@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
+  import { Button, RefreshButton, Tabs } from "@kotbo/ui";
   import ProfileSection from "$lib/components/editor/ProfileSection.svelte";
   import AppearanceSection from "$lib/components/editor/AppearanceSection.svelte";
   import BackgroundSection from "$lib/components/editor/BackgroundSection.svelte";
@@ -25,37 +26,13 @@
   let editingSocialIcon: any = null;
 
   const tabs = [
-    {
-      id: "profile",
-      label: "Profil",
-      icon: "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z",
-    },
-    {
-      id: "links",
-      label: "Liens",
-      icon: "M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.826a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1",
-    },
-    {
-      id: "appearance",
-      label: "Apparence",
-      icon: "M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-3",
-    },
-    {
-      id: "background",
-      label: "Fond",
-      icon: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z",
-    },
-    {
-      id: "animations",
-      label: "Animations",
-      icon: "M13 10V3L4 14h7v7l9-11h-7z",
-    },
-    {
-      id: "status",
-      label: "Statut",
-      icon: "M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z",
-    },
-    { id: "layout", label: "Disposition", icon: "M4 6h16M4 12h16m-7 6h7" },
+    { id: "profile", label: "Profil", icon: "user" },
+    { id: "links", label: "Liens", icon: "link" },
+    { id: "appearance", label: "Apparence", icon: "palette" },
+    { id: "background", label: "Fond", icon: "image" },
+    { id: "animations", label: "Animations", icon: "zap" },
+    { id: "status", label: "Statut", icon: "message-circle" },
+    { id: "layout", label: "Disposition", icon: "layout-grid" },
   ];
 
   async function updatePlinkk(field: string, value: any) {
@@ -283,16 +260,17 @@
     </div>
 
     <div class="flex items-center gap-3">
-      <button
-        class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs font-semibold transition-all border border-white/10"
+      <Button
+        href="{data.frontendUrl}/p/{plinkk.slug || plinkk.id}"
+        target="_blank"
+        variant="secondary"
+        size="sm"
       >
         Voir la page
-      </button>
-      <button
-        class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition-all shadow-lg shadow-violet-900/20"
-      >
+      </Button>
+      <Button variant="primary" size="sm" onclick={syncToPreview}>
         Publier
-      </button>
+      </Button>
     </div>
   </header>
 
@@ -303,35 +281,12 @@
       <nav
         class="bg-slate-900 border border-slate-800 p-2 rounded-2xl overflow-x-auto scrollbar-hide"
       >
-        <ul class="flex gap-2 min-w-max">
-          {#each tabs as tab}
-            <button
-              onclick={() => (activeTab = tab.id)}
-              class="w-full flex items-center gap-3 p-3 rounded-xl transition-all group {activeTab ===
-              tab.id
-                ? 'bg-violet-600/10 text-violet-400 border border-violet-500/20 shadow-[0_0_20px_rgba(139,92,246,0.1)]'
-                : 'text-slate-500 hover:text-slate-300 hover:bg-white/5 border border-transparent'}"
-              aria-selected={activeTab === tab.id}
-            >
-              <div
-                class="size-10 sm:size-6 flex items-center justify-center shrink-0"
-              >
-                <svg
-                  class="size-6 sm:size-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path d={tab.icon} />
-                </svg>
-              </div>
-              <span class="hidden sm:block text-sm font-medium"
-                >{tab.label}</span
-              >
-            </button>
-          {/each}
-        </ul>
+        <Tabs
+          {tabs}
+          active={activeTab}
+          onchange={(id) => (activeTab = id)}
+          label="Sections de l'éditeur"
+        />
       </nav>
 
       <div class="space-y-6">
@@ -415,16 +370,8 @@
             class="absolute top-0 left-0 w-full h-full bg-slate-950 opacity-50 z-0 pointer-events-none"
           ></div>
           <div class="flex justify-center gap-2 mb-2 z-10 relative">
-            <button
-              id="btnPreview"
-              class="px-3 py-1 text-sm font-medium rounded-lg bg-violet-600 text-white"
-              >Aperçu</button
-            >
-            <button
-              id="btnHistory"
-              class="px-3 py-1 text-sm font-medium rounded-lg bg-slate-700 text-slate-200"
-              >Historique</button
-            >
+            <Button id="btnPreview" variant="primary" size="sm">Aperçu</Button>
+            <Button id="btnHistory" variant="secondary" size="sm">Historique</Button>
           </div>
           <div
             id="status"
@@ -449,37 +396,16 @@
                 class="pointer-events-auto control-pill flex items-center gap-3 shadow-xl"
               >
                 <div class="control-actions flex items-center gap-2">
-                  <button
-                    id="previewReload"
-                    class="control-btn"
-                    title="Recharger"
-                    aria-label="Recharger"
-                    onclick={() => {
+                  <RefreshButton
+                    iconOnly
+                    ariaLabel="Recharger"
+                    onClick={() => {
                       const iframe = document.getElementById(
                         "preview",
                       ) as HTMLIFrameElement | null;
                       if (iframe) iframe.src = iframe.src;
                     }}
-                  >
-                    <svg
-                      class="h-5 w-5 text-slate-300"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <path
-                        d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"
-                      ></path>
-                      <path d="M3 3v5h5"></path>
-                      <path
-                        d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"
-                      ></path>
-                      <path d="M16 21h5v-5"></path>
-                    </svg>
-                  </button>
+                  />
                   <a
                     id="previewOpen"
                     href="https://plinkk.fr/p/marvideo"

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button } from "@kotbo/ui";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();
@@ -36,18 +37,12 @@
     </div>
 
     <div class="flex flex-col gap-3 pt-4">
-      <a
-        href="/"
-        class="w-full py-4 rounded-2xl bg-linear-to-r from-violet-600 to-fuchsia-600 text-white font-bold shadow-lg shadow-violet-900/20 hover:shadow-violet-900/40 hover:-translate-y-0.5 transition-all text-lg"
-      >
+      <Button href="/" variant="primary" fullWidth>
         Accéder au Dashboard
-      </a>
-      <a
-        href={data.frontendUrl}
-        class="w-full py-4 rounded-2xl bg-slate-800/50 text-slate-300 font-semibold border border-slate-700 hover:bg-slate-800 hover:text-white transition-all"
-      >
+      </Button>
+      <Button href={data.frontendUrl} variant="secondary" fullWidth>
         Retour à l'accueil
-      </a>
+      </Button>
     </div>
 
     <p class="text-xs text-slate-500 pt-4">

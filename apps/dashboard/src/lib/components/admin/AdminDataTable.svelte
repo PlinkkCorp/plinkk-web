@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { SectionCard, EmptyState } from '@kotbo/ui';
 
 	interface Props {
 		title?: string;
@@ -26,33 +27,15 @@
 	}: Props = $props();
 </script>
 
-<div class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden">
-	{#if title || headerActions}
-		<div class="p-5 sm:p-6 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-			<div class="min-w-0">
-				{#if title}
-					<h2 class="font-bold text-white text-lg truncate">{title}</h2>
-				{/if}
-				{#if subtitle}
-					<p class="text-xs text-slate-400 mt-0.5">{subtitle}</p>
-				{/if}
-			</div>
-			{#if headerActions}
-				<div class="flex flex-wrap items-center gap-2 shrink-0">
-					{@render headerActions()}
-				</div>
-			{/if}
-		</div>
-	{/if}
-
+<SectionCard {title} description={subtitle} flush actions={headerActions}>
 	{#if loading}
 		<div class="p-10 text-center text-slate-400 text-sm flex items-center justify-center gap-3">
 			<span class="w-4 h-4 border-2 border-violet-500 border-t-transparent rounded-full animate-spin"></span>
 			Chargement...
 		</div>
 	{:else if empty}
-		<div class="p-10 text-center text-slate-400 text-sm">
-			{emptyMessage}
+		<div class="p-6">
+			<EmptyState icon="inbox" title={emptyMessage} reason="nothing-matches" />
 		</div>
 	{:else}
 		<div class="overflow-x-auto">
@@ -74,4 +57,4 @@
 	{#if footer}
 		{@render footer()}
 	{/if}
-</div>
+</SectionCard>

@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
+	import { Button, EmptyState, FormInput, FormSelect, Modal, SectionCard, StatTile } from '@kotbo/ui';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import StatCard from '$lib/components/StatCard.svelte';
-	import Modal from '$lib/components/Modal.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
 	let { data } = $props();
@@ -125,34 +124,28 @@
 	>
 		{#snippet actions()}
 			{#if data.isStaff}
-				<button
-					type="button"
-					onclick={() => (createModalOpen = true)}
-					class="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold text-sm rounded-xl shadow-lg hover:shadow-amber-500/20 transition-all"
-				>
+				<Button variant="primary" icon="add" onclick={() => (createModalOpen = true)}>
 					Créer un lien
-				</button>
+				</Button>
 			{/if}
 		{/snippet}
 	</PageHeader>
 
 	<!-- Stats Overview -->
 	<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-		<StatCard label="Total Clics" value={totalClicks} iconBg="bg-amber-500/10" iconColor="text-amber-400" />
-		<StatCard label="Liens Actifs" value={data.affiliateLinks.length} iconBg="bg-violet-500/10" iconColor="text-violet-400" />
-		<StatCard label="Statut Partenaire" value="Actif" iconBg="bg-emerald-500/10" iconColor="text-emerald-400" />
+		<StatTile icon="MousePointerClick" variant="warning" value={totalClicks} label="Total Clics" />
+		<StatTile icon="Link" variant="primary" value={data.affiliateLinks.length} label="Liens Actifs" />
+		<StatTile icon="check_circle" variant="success" value="Actif" label="Statut Partenaire" />
 	</div>
 
 	<!-- Affiliate Links Table -->
-	<div class="bg-slate-900/50 border border-slate-800 rounded-3xl overflow-hidden">
-		<div class="p-6 border-b border-slate-800 flex items-center justify-between">
-			<h2 class="font-bold text-white text-xl">Vos Liens Affiliés</h2>
-		</div>
-
+	<SectionCard title="Vos Liens Affiliés" flush>
 		{#if data.affiliateLinks.length === 0}
-			<div class="p-12 text-center text-slate-500 italic">
-				Aucun lien affilié créé pour le moment.
-			</div>
+			<EmptyState
+				icon="Link"
+				title="Aucun lien affilié"
+				description="Aucun lien affilié créé pour le moment."
+			/>
 		{:else}
 			<div class="overflow-x-auto">
 				<table class="w-full text-left border-collapse">
@@ -218,70 +211,56 @@
 				</table>
 			</div>
 		{/if}
-	</div>
+	</SectionCard>
 
 	{#if selectedLink}
-		<div class="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 sm:p-8">
-			<div class="flex items-center justify-between mb-6">
-				<h2 class="font-bold text-white text-xl">Statistiques — {selectedLink.slug}</h2>
-				<button type="button" onclick={closeStats} class="text-sm text-slate-400 hover:text-white">
+		<SectionCard title="Statistiques — {selectedLink.slug}">
+			{#snippet actions()}
+				<Button variant="ghost" size="sm" onclick={closeStats}>
 					Fermer
-				</button>
-			</div>
+				</Button>
+			{/snippet}
 			<div class="h-72 w-full relative">
 				<canvas bind:this={chartCanvas}></canvas>
 			</div>
-		</div>
+		</SectionCard>
 	{/if}
 </div>
 
 <Modal
-	open={createModalOpen}
+	bind:open={createModalOpen}
 	title="Créer un lien affilié"
-	onclose={() => (createModalOpen = false)}
+	onClose={() => (createModalOpen = false)}
 >
 	<form onsubmit={handleCreateLink} class="space-y-4">
 		<div>
 			<label for="linkType" class="block text-sm font-medium text-slate-400 mb-2">Type de lien</label>
-			<select
-				id="linkType"
-				bind:value={linkType}
-				class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none focus:border-amber-500"
-			>
+			<FormSelect id="linkType" bind:value={linkType}>
 				<option value="RANDOM">Aléatoire</option>
 				<option value="CUSTOM">Personnalisé (Slug)</option>
-			</select>
+			</FormSelect>
 		</div>
 
 		{#if linkType === 'CUSTOM'}
 			<div>
 				<label for="linkSlug" class="block text-sm font-medium text-slate-400 mb-2">Slug souhaité</label>
-				<input
+				<FormInput
 					id="linkSlug"
 					type="text"
 					bind:value={linkSlug}
 					placeholder="votre-slug"
 					required
-					class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none focus:border-amber-500"
 				/>
 			</div>
 		{/if}
 
 		<div class="flex gap-3 pt-2">
-			<button
-				type="button"
-				onclick={() => (createModalOpen = false)}
-				class="flex-1 px-4 py-2.5 bg-slate-800 text-white font-semibold rounded-xl hover:bg-slate-700"
-			>
+			<Button variant="secondary" fullWidth onclick={() => (createModalOpen = false)}>
 				Annuler
-			</button>
-			<button
-				type="submit"
-				disabled={creating}
-				class="flex-1 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 text-white font-semibold rounded-xl disabled:opacity-50"
-			>
+			</Button>
+			<Button type="submit" variant="primary" fullWidth loading={creating} disabled={creating}>
 				{creating ? 'Création...' : 'Créer'}
-			</button>
+			</Button>
 		</div>
 	</form>
 </Modal>

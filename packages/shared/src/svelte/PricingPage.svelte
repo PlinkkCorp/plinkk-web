@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Button } from "@kotbo/ui";
+
 	type Props = {
 		dashboardUrl?: string;
 	};
@@ -147,12 +149,13 @@
 							<li><span aria-hidden="true">✓</span>{feature}</li>
 						{/each}
 					</ul>
-					<a
-						class="plan-action"
+					<Button
 						href={`${dashboardBase}${plan.tone === "free" ? "/login#signup" : "/premium/configure"}`}
+						variant={plan.tone === "free" ? "secondary" : "primary"}
+						fullWidth
 					>
 						{plan.tone === "free" ? "Commencer" : "Choisir ce plan"}
-					</a>
+					</Button>
 				</article>
 			{/each}
 		</div>
@@ -209,7 +212,9 @@
 			et des packs de 5 redirections (1 €/pack/mois).
 		</p>
 		<div class="comparison-action">
-			<a href={`${dashboardBase}/premium/configure`}>Débloquer le Premium</a>
+			<Button href={`${dashboardBase}/premium/configure`} variant="primary">
+				Débloquer le Premium
+			</Button>
 		</div>
 	</section>
 
@@ -429,54 +434,6 @@
 		color: #fbbf24;
 	}
 
-	.plan-action,
-	.comparison-action a {
-		display: flex;
-		min-height: 2.85rem;
-		align-items: center;
-		justify-content: center;
-		padding: 0.7rem 1rem;
-		border: 1px solid #475569;
-		border-radius: 0.75rem;
-		color: #e2e8f0;
-		font-size: 0.875rem;
-		font-weight: 700;
-		text-align: center;
-		text-decoration: none;
-		transition: filter 150ms ease, transform 150ms ease;
-	}
-
-	.plan-action:hover,
-	.comparison-action a:hover {
-		filter: brightness(1.15);
-		transform: translateY(-1px);
-	}
-
-	.plan-card--monthly .plan-action,
-	.comparison-action a {
-		border-color: transparent;
-		color: #fff;
-		background: linear-gradient(110deg, #7c3aed, #c026d3);
-	}
-
-	.plan-card--yearly .plan-action {
-		border-color: transparent;
-		color: #fff;
-		background: #059669;
-	}
-
-	.plan-card--lifetime .plan-action {
-		border-color: transparent;
-		color: #fff;
-		background: linear-gradient(110deg, #d97706, #ea580c);
-	}
-
-	.plan-action:focus-visible,
-	.comparison-action a:focus-visible {
-		outline: 3px solid #c4b5fd;
-		outline-offset: 3px;
-	}
-
 	.panel {
 		overflow: hidden;
 	}
@@ -585,10 +542,6 @@
 		border-top: 1px solid rgb(255 255 255 / 6%);
 	}
 
-	.comparison-action a {
-		width: min(100%, 20rem);
-	}
-
 	.extension-grid {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
@@ -679,15 +632,11 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.plan-card,
-		.plan-action,
-		.comparison-action a {
+		.plan-card {
 			transition: none;
 		}
 
-		.plan-card:hover,
-		.plan-action:hover,
-		.comparison-action a:hover {
+		.plan-card:hover {
 			transform: none;
 		}
 	}

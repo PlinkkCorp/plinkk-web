@@ -1,7 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import Modal from '$lib/components/Modal.svelte';
+	import {
+		Button,
+		FormInput,
+		FormSelect,
+		FormTextarea,
+		Modal,
+		ToggleSwitch
+	} from '@kotbo/ui';
 	import AdminDataTable from '$lib/components/admin/AdminDataTable.svelte';
 	import AdminStatusBadge from '$lib/components/admin/AdminStatusBadge.svelte';
 	import AdminConfirmModal from '$lib/components/admin/AdminConfirmModal.svelte';
@@ -165,13 +172,9 @@
 		subtitle="Diffusez des bannières, popups ou notifications aux utilisateurs."
 	>
 		{#snippet actions()}
-			<button
-				type="button"
-				onclick={openCreate}
-				class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold"
-			>
-				+ Nouvelle annonce
-			</button>
+			<Button variant="primary" size="sm" icon="plus" onclick={openCreate}>
+				Nouvelle annonce
+			</Button>
 		{/snippet}
 	</PageHeader>
 
@@ -208,20 +211,12 @@
 					</td>
 					<td class="px-5 py-3.5 text-right whitespace-nowrap">
 						<div class="inline-flex items-center gap-2">
-							<button
-								type="button"
-								onclick={() => openEdit(m)}
-								class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium"
-							>
+							<Button variant="secondary" size="sm" onclick={() => openEdit(m)}>
 								Éditer
-							</button>
-							<button
-								type="button"
-								onclick={() => (deleteTarget = m)}
-								class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-medium"
-							>
+							</Button>
+							<Button variant="danger" size="sm" onclick={() => (deleteTarget = m)}>
 								Supprimer
-							</button>
+							</Button>
 						</div>
 					</td>
 				</tr>
@@ -233,89 +228,61 @@
 <Modal
 	bind:open={modalOpen}
 	title={editingId ? "Modifier l'annonce" : 'Nouvelle annonce'}
-	maxWidth="max-w-xl"
-	onclose={() => (modalOpen = false)}
+	size="lg"
+	onClose={() => (modalOpen = false)}
 >
 	<form onsubmit={saveAnnouncement} class="space-y-4">
 		<div>
 			<label for="ann-text" class="block text-xs font-medium text-slate-400 mb-1.5">Contenu</label>
-			<textarea
-				id="ann-text"
-				rows="3"
-				required
-				bind:value={text}
-				class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
-			></textarea>
+			<FormTextarea id="ann-text" rows={3} bind:value={text} />
 		</div>
 
 		<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
 			<div>
 				<label for="ann-level" class="block text-xs font-medium text-slate-400 mb-1">Niveau</label>
-				<select
-					id="ann-level"
-					bind:value={level}
-					class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
-				>
+				<FormSelect id="ann-level" bind:value={level}>
 					<option value="info">Info</option>
 					<option value="warning">Attention</option>
 					<option value="error">Erreur / Critique</option>
 					<option value="success">Succès</option>
-				</select>
+				</FormSelect>
 			</div>
 			<div>
 				<label for="ann-type" class="block text-xs font-medium text-slate-400 mb-1">Affichage</label>
-				<select
-					id="ann-type"
-					bind:value={displayType}
-					class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
-				>
+				<FormSelect id="ann-type" bind:value={displayType}>
 					<option value="banner">Bannière</option>
 					<option value="notification">Notification</option>
 					<option value="popup">Popup</option>
-				</select>
+				</FormSelect>
 			</div>
 			<div>
 				<label for="ann-plat" class="block text-xs font-medium text-slate-400 mb-1">Plateforme</label>
-				<select
-					id="ann-plat"
-					bind:value={platform}
-					class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
-				>
+				<FormSelect id="ann-plat" bind:value={platform}>
 					<option value="all">Toutes</option>
 					<option value="dashboard">Dashboard</option>
 					<option value="public">Pages publiques</option>
-				</select>
+				</FormSelect>
 			</div>
 		</div>
 
 		<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 			<div>
 				<label for="ann-start" class="block text-xs font-medium text-slate-400 mb-1">Début (optionnel)</label>
-				<input
-					id="ann-start"
-					type="datetime-local"
-					bind:value={startAt}
-					class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
-				/>
+				<FormInput id="ann-start" type="datetime-local" bind:value={startAt} />
 			</div>
 			<div>
 				<label for="ann-end" class="block text-xs font-medium text-slate-400 mb-1">Fin (optionnel)</label>
-				<input
-					id="ann-end"
-					type="datetime-local"
-					bind:value={endAt}
-					class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
-				/>
+				<FormInput id="ann-end" type="datetime-local" bind:value={endAt} />
 			</div>
 		</div>
 
 		<div class="flex flex-wrap gap-4 text-sm text-slate-300">
 			<label class="flex items-center gap-2 cursor-pointer">
-				<input type="checkbox" bind:checked={global} class="rounded" />
+				<ToggleSwitch checked={global} onToggle={(v) => (global = v)} size="sm" ariaLabel="Annonce globale" />
 				Annonce globale
 			</label>
 			<label class="flex items-center gap-2 cursor-pointer">
-				<input type="checkbox" bind:checked={dismissible} class="rounded" />
+				<ToggleSwitch checked={dismissible} onToggle={(v) => (dismissible = v)} size="sm" ariaLabel="Fermable par l'utilisateur" />
 				Fermable par l'utilisateur
 			</label>
 		</div>
@@ -325,35 +292,25 @@
 				<p class="text-xs font-medium text-slate-400">Rôles ciblés</p>
 				<div class="flex flex-wrap gap-2">
 					{#each data.roles as r (r.id)}
-						<button
-							type="button"
+						<Button
+							variant={targetRoles.includes(r.id) ? 'primary' : 'secondary'}
+							size="sm"
 							onclick={() => toggleRole(r.id)}
-							class="px-2.5 py-1 rounded-lg text-xs border transition-colors {targetRoles.includes(r.id)
-								? 'bg-violet-600/20 text-violet-300 border-violet-500/40'
-								: 'bg-slate-900 text-slate-400 border-slate-800'}"
 						>
 							{r.name}
-						</button>
+						</Button>
 					{/each}
 				</div>
 			</div>
 		{/if}
 
 		<div class="flex justify-end gap-2 pt-2">
-			<button
-				type="button"
-				onclick={() => (modalOpen = false)}
-				class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm"
-			>
+			<Button variant="secondary" onclick={() => (modalOpen = false)}>
 				Annuler
-			</button>
-			<button
-				type="submit"
-				disabled={saving}
-				class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold disabled:opacity-50"
-			>
+			</Button>
+			<Button type="submit" variant="primary" loading={saving}>
 				{saving ? 'Enregistrement...' : 'Enregistrer'}
-			</button>
+			</Button>
 		</div>
 	</form>
 </Modal>

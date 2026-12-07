@@ -1,7 +1,13 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import Modal from '$lib/components/Modal.svelte';
+	import {
+		Button,
+		FormInput,
+		FormTextarea,
+		Modal,
+		ToggleSwitch
+	} from '@kotbo/ui';
 	import AdminDataTable from '$lib/components/admin/AdminDataTable.svelte';
 	import AdminStatusBadge from '$lib/components/admin/AdminStatusBadge.svelte';
 	import AdminConfirmModal from '$lib/components/admin/AdminConfirmModal.svelte';
@@ -116,13 +122,9 @@
 	>
 		{#snippet actions()}
 			{#if canCreate}
-				<button
-					type="button"
-					onclick={openCreate}
-					class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold"
-				>
-					+ Nouvelle patchnote
-				</button>
+				<Button variant="primary" size="sm" icon="plus" onclick={openCreate}>
+					Nouvelle patchnote
+				</Button>
 			{/if}
 		{/snippet}
 	</PageHeader>
@@ -161,22 +163,18 @@
 					<td class="px-5 py-3.5 text-right whitespace-nowrap">
 						<div class="inline-flex items-center gap-2">
 							{#if canEdit}
-								<button
-									type="button"
-									onclick={() => openEdit(note)}
-									class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium"
-								>
+								<Button variant="secondary" size="sm" onclick={() => openEdit(note)}>
 									Éditer
-								</button>
+								</Button>
 							{/if}
 							{#if canDelete}
-								<button
-									type="button"
+								<Button
+									variant="danger"
+									size="sm"
 									onclick={() => (deleteTarget = { id: note.id, title: note.title })}
-									class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-medium"
 								>
 									Supprimer
-								</button>
+								</Button>
 							{/if}
 						</div>
 					</td>
@@ -189,57 +187,37 @@
 <Modal
 	bind:open={modalOpen}
 	title={editingId ? 'Modifier la patchnote' : 'Nouvelle patchnote'}
-	maxWidth="max-w-xl"
-	onclose={() => (modalOpen = false)}
+	size="lg"
+	onClose={() => (modalOpen = false)}
 >
 	<form onsubmit={saveNote} class="space-y-4">
 		<div>
 			<label for="pn-title" class="block text-xs font-medium text-slate-400 mb-1.5">Titre</label>
-			<input
-				id="pn-title"
-				type="text"
-				required
-				bind:value={title}
-				class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
-			/>
+			<FormInput id="pn-title" type="text" required bind:value={title} />
 		</div>
 		<div>
 			<label for="pn-content" class="block text-xs font-medium text-slate-400 mb-1.5">Contenu (Markdown)</label>
-			<textarea
-				id="pn-content"
-				rows="6"
-				required
-				bind:value={content}
-				class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white font-mono"
-			></textarea>
+			<FormTextarea id="pn-content" rows={6} bind:value={content} className="font-mono" />
 		</div>
 		{#if canPublish}
 			<div class="space-y-2">
 				<label class="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
-					<input type="checkbox" bind:checked={isPublished} class="rounded" />
+					<ToggleSwitch checked={isPublished} onToggle={(v) => (isPublished = v)} size="sm" ariaLabel="Publier immédiatement" />
 					Publier immédiatement
 				</label>
 				<label class="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
-					<input type="checkbox" bind:checked={notifyEveryone} class="rounded" />
+					<ToggleSwitch checked={notifyEveryone} onToggle={(v) => (notifyEveryone = v)} size="sm" ariaLabel="Notifier Discord" />
 					Notifier Discord (@everyone)
 				</label>
 			</div>
 		{/if}
 		<div class="flex justify-end gap-2 pt-2">
-			<button
-				type="button"
-				onclick={() => (modalOpen = false)}
-				class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm"
-			>
+			<Button variant="secondary" onclick={() => (modalOpen = false)}>
 				Annuler
-			</button>
-			<button
-				type="submit"
-				disabled={saving}
-				class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold disabled:opacity-50"
-			>
+			</Button>
+			<Button type="submit" variant="primary" loading={saving}>
 				{saving ? 'Enregistrement...' : 'Enregistrer'}
-			</button>
+			</Button>
 		</div>
 	</form>
 </Modal>

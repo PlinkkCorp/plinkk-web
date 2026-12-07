@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { Button, FormInput } from '@kotbo/ui';
 	import Head from '$lib/components/Head.svelte';
 	import type { PageData } from './$types.js';
 
@@ -97,17 +98,18 @@
 			<div class="reveal hero-input-stack mx-auto max-w-2xl px-4">
 				<form on:submit|preventDefault={() => {}}>
 					<div class="hero-input-wrap flex flex-col sm:flex-row items-stretch gap-2">
-						<div class="relative flex-1">
-							<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-								<svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-								</svg>
-							</div>
-							<input type="email" required class="hero-input w-full pl-10 pr-4 py-3.5 rounded-xl text-sm text-white placeholder-slate-500" placeholder="vous@exemple.com" />
+						<div class="flex-1">
+							<FormInput
+								type="email"
+								required
+								icon="mail"
+								className="hero-input w-full"
+								placeholder="vous@exemple.com"
+							/>
 						</div>
-						<button type="submit" class="btn-primary px-6 py-3.5 rounded-xl text-sm font-semibold whitespace-nowrap">
+						<Button type="submit" variant="primary" class="whitespace-nowrap">
 							Créer mon Plinkk
-						</button>
+						</Button>
 					</div>
 				</form>
 				<div class="hero-strip mt-4 flex justify-center gap-4 flex-wrap text-xs text-slate-400">
@@ -191,12 +193,12 @@
 		padding: 6px;
 		backdrop-filter: blur(10px);
 	}
-	.hero-input {
+	:global(.hero-input) {
 		background: rgba(255, 255, 255, 0.05);
 		border: 1px solid transparent;
 		transition: border-color .2s;
 	}
-	.hero-input:focus {
+	:global(.hero-input:focus) {
 		outline: none;
 		border-color: rgba(99, 216, 255, 0.75);
 	}

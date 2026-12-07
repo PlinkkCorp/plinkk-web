@@ -1,6 +1,7 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { onMount } from "svelte";
+  import { Button, Callout, FormInput } from "@kotbo/ui";
   import type { ActionData, PageData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -10,6 +11,7 @@
   let googleError = $state<string | null>(null);
   let stepOverride = $state<string | null>(null);
   let email = $state("");
+  let password = $state("");
   let googleBtnContainer = $state<HTMLDivElement | null>(null);
 
   $effect(() => {
@@ -145,9 +147,7 @@
 
       <div class="p-6 sm:p-8 space-y-6">
         {#if data.message}
-          <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm">
-            {data.message}
-          </div>
+          <Callout variant="success">{data.message}</Callout>
         {/if}
 
         {#if step === "choice" || !email}
@@ -179,43 +179,26 @@
               }}
             >
               <input type="hidden" name="returnTo" value={data.returnTo} />
+              <input type="hidden" name="email" value={email} />
               <div class="space-y-4">
-                <div class="space-y-2">
-                  <label for="email" class="block text-sm font-medium text-slate-300">
-                    Adresse e-mail
-                  </label>
-                  <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                      <svg class="h-5 w-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                      </svg>
-                    </div>
-                    <input
-                      id="email"
-                      type="email"
-                      name="email"
-                      required
-                      autocomplete="email"
-                      bind:value={email}
-                      class="w-full bg-slate-800/60 border border-white/10 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 outline-none pl-12 pr-4 py-3.5 rounded-xl text-white placeholder-slate-500 transition-all"
-                      placeholder="vous@exemple.com"
-                    />
-                  </div>
-                </div>
+                <FormInput
+                  id="email"
+                  type="email"
+                  label="Adresse e-mail"
+                  required
+                  autocomplete="email"
+                  bind:value={email}
+                  className="w-full"
+                  placeholder="vous@exemple.com"
+                />
 
                 {#if displayError}
-                  <p class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm animate-shake">
-                    {displayError}
-                  </p>
+                  <Callout variant="danger" class="animate-shake">{displayError}</Callout>
                 {/if}
 
-                <button
-                  type="submit"
-                  disabled={loading}
-                  class="w-full bg-linear-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 active:scale-[0.98] py-3.5 rounded-xl text-white font-semibold shadow-lg shadow-violet-500/20 transition-all disabled:opacity-50"
-                >
+                <Button type="submit" variant="primary" fullWidth {loading}>
                   {loading ? "Chargement..." : "Continuer"}
-                </button>
+                </Button>
               </div>
             </form>
           </div>
@@ -235,6 +218,7 @@
           >
             <input type="hidden" name="returnTo" value={data.returnTo} />
             <input type="hidden" name="email" value={email} />
+            <input type="hidden" name="password" value={password} />
 
             <div class="space-y-5">
               <div class="space-y-1">
@@ -247,18 +231,13 @@
                   Mot de passe
                 </label>
                 <div class="relative">
-                  <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <svg class="h-5 w-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                    </svg>
-                  </div>
-                  <input
+                  <FormInput
                     id="password"
                     type={showPassword ? "text" : "password"}
-                    name="password"
                     required
                     autocomplete="current-password"
-                    class="w-full bg-slate-800/60 border border-white/10 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 outline-none pl-12 pr-12 py-3.5 rounded-xl text-white placeholder-slate-500 transition-all"
+                    bind:value={password}
+                    className="w-full pr-12"
                     placeholder="••••••••"
                   />
                   <button
@@ -298,18 +277,12 @@
               </div>
 
               {#if displayError}
-                <p class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm animate-shake">
-                  {displayError}
-                </p>
+                <Callout variant="danger" class="animate-shake">{displayError}</Callout>
               {/if}
 
-              <button
-                type="submit"
-                disabled={loading}
-                class="w-full bg-linear-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 active:scale-[0.98] py-3.5 rounded-xl text-white font-semibold shadow-lg shadow-violet-500/20 transition-all disabled:opacity-50"
-              >
+              <Button type="submit" variant="primary" fullWidth {loading}>
                 {loading ? "Connexion..." : "Se connecter"}
-              </button>
+              </Button>
             </div>
           </form>
         {/if}

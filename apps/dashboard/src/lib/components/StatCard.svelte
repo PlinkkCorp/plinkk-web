@@ -20,7 +20,7 @@
 	}: Props = $props();
 </script>
 
-<div class="bg-slate-900/50 border border-slate-800 p-5 sm:p-6 rounded-2xl hover:border-slate-700 transition-colors min-w-0">
+<div class="stat-kpi hover:border-slate-700 transition-colors min-w-0">
 	<div class="flex items-center justify-between gap-3 mb-3">
 		<p class="text-slate-400 text-sm font-medium truncate">{label}</p>
 		{#if icon}

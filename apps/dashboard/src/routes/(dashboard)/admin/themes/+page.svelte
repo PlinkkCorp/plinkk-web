@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import PageHeader from '$lib/components/PageHeader.svelte';
+	import { Button, Tabs } from '@kotbo/ui';
 	import AdminDataTable from '$lib/components/admin/AdminDataTable.svelte';
 	import AdminFilterBar from '$lib/components/admin/AdminFilterBar.svelte';
 	import AdminStatusBadge from '$lib/components/admin/AdminStatusBadge.svelte';
@@ -78,44 +79,17 @@
 
 	<AdminFilterBar bind:search searchPlaceholder="Rechercher un thème ou auteur...">
 		{#snippet filters()}
-			<div class="flex flex-wrap items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
-				<button
-					type="button"
-					onclick={() => (tab = 'submitted')}
-					class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors {tab === 'submitted'
-						? 'bg-violet-600 text-white'
-						: 'text-slate-400 hover:text-white'}"
-				>
-					En attente ({data.submitted.length})
-				</button>
-				<button
-					type="button"
-					onclick={() => (tab = 'approved')}
-					class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors {tab === 'approved'
-						? 'bg-violet-600 text-white'
-						: 'text-slate-400 hover:text-white'}"
-				>
-					Approuvés ({data.approved.length})
-				</button>
-				<button
-					type="button"
-					onclick={() => (tab = 'archived')}
-					class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors {tab === 'archived'
-						? 'bg-violet-600 text-white'
-						: 'text-slate-400 hover:text-white'}"
-				>
-					Archivés ({data.archived.length})
-				</button>
-				<button
-					type="button"
-					onclick={() => (tab = 'rejected')}
-					class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors {tab === 'rejected'
-						? 'bg-violet-600 text-white'
-						: 'text-slate-400 hover:text-white'}"
-				>
-					Rejetés ({data.rejected.length})
-				</button>
-			</div>
+			<Tabs
+				tabs={[
+					{ id: 'submitted', label: 'En attente', badge: data.submitted.length },
+					{ id: 'approved', label: 'Approuvés', badge: data.approved.length },
+					{ id: 'archived', label: 'Archivés', badge: data.archived.length },
+					{ id: 'rejected', label: 'Rejetés', badge: data.rejected.length }
+				]}
+				active={tab}
+				onchange={(id) => (tab = id as 'submitted' | 'approved' | 'archived' | 'rejected')}
+				label="Statut des thèmes"
+			/>
 		{/snippet}
 	</AdminFilterBar>
 
@@ -164,84 +138,81 @@
 					</td>
 					<td class="px-5 py-3.5 text-right whitespace-nowrap">
 						<div class="inline-flex items-center gap-1.5">
-							<a
-								href="/admin/themes/{t.id}"
-								class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium"
-							>
+							<Button href="/admin/themes/{t.id}" variant="secondary" size="sm">
 								Aperçu
-							</a>
+							</Button>
 							{#if tab === 'submitted'}
 								{#if 'pendingUpdate' in t && t.pendingUpdate}
-									<button
-										type="button"
+									<Button
+										variant="primary"
+										size="sm"
 										disabled={busyId === t.id}
 										onclick={() => runThemeAction(t.id, 'approve-update')}
-										class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 text-xs font-medium"
 									>
 										Approuver MAJ
-									</button>
-									<button
-										type="button"
+									</Button>
+									<Button
+										variant="danger"
+										size="sm"
 										disabled={busyId === t.id}
 										onclick={() => runThemeAction(t.id, 'reject-update')}
-										class="px-2.5 py-1.5 rounded-lg bg-rose-600/20 text-rose-300 border border-rose-500/30 text-xs font-medium"
 									>
 										Rejeter MAJ
-									</button>
+									</Button>
 								{:else}
-									<button
-										type="button"
+									<Button
+										variant="primary"
+										size="sm"
 										disabled={busyId === t.id}
 										onclick={() => runThemeAction(t.id, 'approve')}
-										class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 text-xs font-medium"
 									>
 										Approuver
-									</button>
-									<button
-										type="button"
+									</Button>
+									<Button
+										variant="danger"
+										size="sm"
 										disabled={busyId === t.id}
 										onclick={() => runThemeAction(t.id, 'reject')}
-										class="px-2.5 py-1.5 rounded-lg bg-rose-600/20 text-rose-300 border border-rose-500/30 text-xs font-medium"
 									>
 										Rejeter
-									</button>
+									</Button>
 								{/if}
 							{:else if tab === 'approved'}
-								<button
-									type="button"
+								<Button
+									variant="secondary"
+									size="sm"
 									disabled={busyId === t.id}
 									onclick={() => runThemeAction(t.id, 'archive')}
-									class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium"
 								>
 									Archiver
-								</button>
+								</Button>
 							{:else if tab === 'archived'}
-								<button
-									type="button"
+								<Button
+									variant="primary"
+									size="sm"
 									disabled={busyId === t.id}
 									onclick={() => runThemeAction(t.id, 'unarchive')}
-									class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 text-xs font-medium"
 								>
 									Restaurer
-								</button>
+								</Button>
 							{:else}
-								<button
-									type="button"
+								<Button
+									variant="primary"
+									size="sm"
 									disabled={busyId === t.id}
 									onclick={() => runThemeAction(t.id, 'approve')}
-									class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 text-xs font-medium"
 								>
 									Approuver
-								</button>
+								</Button>
 							{/if}
-							<button
-								type="button"
+							<Button
+								variant="ghost"
+								size="sm"
 								disabled={busyId === t.id}
 								onclick={() => (deleteTarget = { id: t.id, name: t.name })}
-								class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-medium"
 							>
 								Supprimer
-							</button>
+							</Button>
 						</div>
 					</td>
 				</tr>

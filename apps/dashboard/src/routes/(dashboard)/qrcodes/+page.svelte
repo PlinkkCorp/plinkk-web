@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { goto, invalidateAll } from '$app/navigation';
+	import { Button, ConfirmModal, EmptyState, FormSelect, StatTile } from '@kotbo/ui';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import StatCard from '$lib/components/StatCard.svelte';
-	import Modal from '$lib/components/Modal.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
 	let { data } = $props();
@@ -66,11 +65,10 @@
 	>
 		{#snippet actions()}
 			<div class="flex flex-col sm:flex-row gap-2 sm:items-center w-full sm:w-auto">
-				<select
+				<FormSelect
 					bind:value={selectedPlinkkId}
 					disabled={data.plinkks.length === 0}
-					aria-label="Sélection du plinkk"
-					class="px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-violet-500 disabled:opacity-50"
+					ariaLabel="Sélection du plinkk"
 				>
 					{#if data.plinkks.length > 0}
 						{#each data.plinkks as p (p.id)}
@@ -79,35 +77,33 @@
 					{:else}
 						<option value="">Aucun plinkk disponible</option>
 					{/if}
-				</select>
+				</FormSelect>
 
-				<button
-					type="button"
+				<Button
+					variant="primary"
+					icon="add"
 					onclick={handleCreate}
 					disabled={!selectedPlinkkId}
-					class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold transition-colors disabled:opacity-50 whitespace-nowrap"
 				>
 					Nouveau QR code
-				</button>
+				</Button>
 			</div>
 		{/snippet}
 	</PageHeader>
 
 	<!-- Stats -->
 	<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-		<StatCard
-			label="Codes QR créés"
+		<StatTile
+			icon="QrCode"
+			variant="primary"
 			value={data.totalQrCodes}
-			subtext="Limite : {data.totalQrCodes}/{data.maxQrCodes}"
-			iconBg="bg-violet-500/10"
-			iconColor="text-violet-400"
+			label="Codes QR créés ({data.totalQrCodes}/{data.maxQrCodes})"
 		/>
-		<StatCard
-			label="Scans totaux"
+		<StatTile
+			icon="ScanLine"
+			variant="success"
 			value={data.totalScans.toLocaleString('fr-FR')}
-			subtext="Lectures cumulées"
-			iconBg="bg-emerald-500/10"
-			iconColor="text-emerald-400"
+			label="Scans totaux"
 		/>
 	</div>
 
@@ -123,12 +119,11 @@
 		</div>
 
 		{#if data.qrCodes.length === 0}
-			<div class="text-center py-16 bg-slate-900 border border-slate-800 rounded-2xl px-4">
-				<h3 class="text-white font-semibold mb-1">Aucun code QR créé</h3>
-				<p class="text-slate-400 text-sm">
-					Créez votre premier code QR directement depuis cette page.
-				</p>
-			</div>
+			<EmptyState
+				icon="QrCode"
+				title="Aucun code QR créé"
+				description="Créez votre premier code QR directement depuis cette page."
+			/>
 		{:else}
 			<div class="grid gap-4">
 				{#each data.qrCodes as qr (qr.id)}
@@ -173,31 +168,33 @@
 							</div>
 
 							<div class="flex flex-wrap gap-2 w-full md:w-auto">
-								<button
-									type="button"
+								<Button
+									variant="secondary"
+									size="sm"
 									onclick={() => copyLink(qr.shortCode)}
-									class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-medium transition-colors flex-1 md:flex-none"
 								>
 									Copier
-								</button>
-								<button
-									type="button"
+								</Button>
+								<Button
+									variant="secondary"
+									size="sm"
 									disabled={!qr.plinkkId}
 									onclick={() => qr.plinkkId && downloadQr(qr.plinkkId, qr.id, qr.name)}
-									class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-medium transition-colors flex-1 md:flex-none disabled:opacity-50"
 								>
 									DL
-								</button>
+								</Button>
 								{#if qr.plinkkId}
-									<a
+									<Button
+										variant="primary"
+										size="sm"
 										href="/qrcode/edit?plinkkId={encodeURIComponent(qr.plinkkId)}&qrId={encodeURIComponent(qr.id)}"
-										class="px-3 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-lg text-xs font-medium transition-colors text-center flex-1 md:flex-none"
 									>
 										Éditer
-									</a>
+									</Button>
 								{/if}
-								<button
-									type="button"
+								<Button
+									variant="danger"
+									size="sm"
 									disabled={!qr.plinkkId}
 									onclick={() =>
 										qr.plinkkId &&
@@ -206,10 +203,9 @@
 											id: qr.id,
 											label: qr.name || 'ce QR Code'
 										})}
-									class="px-3 py-2 bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 rounded-lg text-xs font-medium transition-colors flex-1 md:flex-none disabled:opacity-50"
 								>
 									Suppr
-								</button>
+								</Button>
 							</div>
 						</div>
 					</div>
@@ -219,29 +215,14 @@
 	</div>
 </div>
 
-<Modal
+<ConfirmModal
 	open={qrToDelete !== null}
 	title="Supprimer ce QR Code"
-	onclose={() => (qrToDelete = null)}
->
-	<p class="text-sm text-slate-300">
-		Êtes-vous sûr de vouloir supprimer le QR Code « {qrToDelete?.label} » ?
-	</p>
-	{#snippet footer()}
-		<button
-			type="button"
-			onclick={() => (qrToDelete = null)}
-			class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium"
-		>
-			Annuler
-		</button>
-		<button
-			type="button"
-			disabled={deleting}
-			onclick={confirmDelete}
-			class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold disabled:opacity-50"
-		>
-			{deleting ? 'Suppression...' : 'Supprimer'}
-		</button>
-	{/snippet}
-</Modal>
+	description="Êtes-vous sûr de vouloir supprimer le QR Code « {qrToDelete?.label ?? ''} » ?"
+	variant="danger"
+	confirmLabel="Supprimer"
+	cancelLabel="Annuler"
+	loading={deleting}
+	onConfirm={confirmDelete}
+	onCancel={() => (qrToDelete = null)}
+/>

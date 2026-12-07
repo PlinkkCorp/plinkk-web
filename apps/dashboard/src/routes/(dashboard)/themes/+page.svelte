@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
+	import { Button, ConfirmModal, EmptyState, FormInput, SectionCard } from '@kotbo/ui';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import Modal from '$lib/components/Modal.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
 	let { data } = $props();
@@ -353,38 +353,15 @@
 
 	<!-- Editor + Live Preview -->
 	<section class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-		<div class="xl:col-span-7 bg-slate-900/70 border border-slate-800 rounded-3xl p-5 sm:p-6">
-			<div class="flex items-center justify-between gap-3 mb-5">
-				<div class="flex items-center gap-3">
-					<div
-						class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shrink-0"
-					>
-						<svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-							<path
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								stroke-width="2"
-								d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
-							/>
-						</svg>
-					</div>
-					<div>
-						<h2 class="font-semibold text-white">Éditeur de thème</h2>
-						<p class="text-xs text-slate-400">
-							{editId ? 'Modification en cours' : 'Personnalisez les couleurs'}
-						</p>
-					</div>
-				</div>
-				{#if editId}
-					<button
-						type="button"
-						onclick={resetForm}
-						class="text-xs text-slate-400 hover:text-white underline"
-					>
-						Nouveau thème
-					</button>
-				{/if}
-			</div>
+		<div class="xl:col-span-7">
+			<SectionCard title="Éditeur de thème" description={editId ? 'Modification en cours' : 'Personnalisez les couleurs'}>
+				{#snippet actions()}
+					{#if editId}
+						<Button variant="ghost" size="sm" onclick={resetForm}>
+							Nouveau thème
+						</Button>
+					{/if}
+				{/snippet}
 
 			<form onsubmit={handleCreateAndSubmit} class="space-y-4">
 				<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -392,25 +369,23 @@
 						<label for="theme-name" class="block text-xs font-medium text-slate-300 mb-1.5">
 							Nom du thème *
 						</label>
-						<input
+						<FormInput
 							id="theme-name"
 							type="text"
 							bind:value={name}
 							placeholder="Ex: Ocean Blue"
 							required
-							class="w-full px-3.5 py-2.5 bg-slate-950/70 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
 						/>
 					</div>
 					<div>
 						<label for="theme-desc" class="block text-xs font-medium text-slate-300 mb-1.5">
 							Description
 						</label>
-						<input
+						<FormInput
 							id="theme-desc"
 							type="text"
 							bind:value={description}
 							placeholder="Courte description..."
-							class="w-full px-3.5 py-2.5 bg-slate-950/70 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
 						/>
 					</div>
 				</div>
@@ -558,10 +533,12 @@
 				</div>
 
 				<div class="flex flex-wrap items-center gap-2 pt-2">
-					<button
+					<Button
 						type="submit"
+						variant="primary"
+						size="sm"
+						loading={submitting}
 						disabled={submitting || savingDraft}
-						class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-all disabled:opacity-50"
 					>
 						{#if submitting}
 							Envoi...
@@ -570,53 +547,30 @@
 						{:else}
 							Créer & Soumettre
 						{/if}
-					</button>
-					<button
-						type="button"
+					</Button>
+					<Button
+						variant="secondary"
+						size="sm"
 						onclick={handleSaveDraft}
+						loading={savingDraft}
 						disabled={submitting || savingDraft}
-						class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors disabled:opacity-50"
 					>
 						{savingDraft ? 'Enregistrement...' : 'Brouillon'}
-					</button>
-					<button
-						type="button"
-						onclick={handleUsePrivate}
-						class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white transition-colors"
-					>
+					</Button>
+					<Button variant="secondary" size="sm" onclick={handleUsePrivate}>
 						Utiliser en privé
-					</button>
-					<button
-						type="button"
-						onclick={resetForm}
-						class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800/60 hover:bg-slate-800 text-slate-300 sm:ml-auto"
-					>
+					</Button>
+					<Button variant="ghost" size="sm" onclick={resetForm} class="sm:ml-auto">
 						Reset
-					</button>
+					</Button>
 				</div>
 			</form>
+			</SectionCard>
 		</div>
 
 		<!-- Live Phone Previews -->
-		<aside class="xl:col-span-5 bg-slate-900/70 border border-slate-800 rounded-3xl p-5 sm:p-6">
-			<div class="flex items-center gap-3 mb-5">
-				<div
-					class="w-9 h-9 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center shrink-0"
-				>
-					<svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-						<path
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							stroke-width="2"
-							d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"
-						/>
-					</svg>
-				</div>
-				<div>
-					<h2 class="font-semibold text-white">Aperçu en direct</h2>
-					<p class="text-xs text-slate-400">Light & Dark côte à côte</p>
-				</div>
-			</div>
+		<aside class="xl:col-span-5">
+			<SectionCard title="Aperçu en direct" description="Light & Dark côte à côte">
 
 			<div class="flex items-start justify-center gap-4 flex-wrap">
 				<!-- Light Phone -->
@@ -681,21 +635,18 @@
 					</div>
 				</div>
 			</div>
+			</SectionCard>
 		</aside>
 	</section>
 
 	<!-- Collection -->
-	<section class="bg-slate-900/70 border border-slate-800 rounded-3xl p-5 sm:p-6">
-		<div class="mb-6">
-			<h2 class="font-semibold text-lg text-white">Ma collection</h2>
-			<p class="text-xs text-slate-400">Tous vos thèmes organisés par statut</p>
-		</div>
-
+	<SectionCard title="Ma collection" description="Tous vos thèmes organisés par statut">
 		{#if themes.length === 0}
-			<div class="text-center py-12 border border-dashed border-slate-700/60 rounded-2xl">
-				<h3 class="text-base font-medium text-slate-300 mb-1">Aucun thème créé</h3>
-				<p class="text-sm text-slate-500">Commencez à créer votre premier thème personnalisé !</p>
-			</div>
+			<EmptyState
+				icon="Palette"
+				title="Aucun thème créé"
+				description="Commencez à créer votre premier thème personnalisé !"
+			/>
 		{:else}
 			<div class="space-y-8">
 				{#each [
@@ -754,42 +705,38 @@
 
 										<div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-700/30 flex-wrap">
 											{#if t.status === 'DRAFT' || t.status === 'REJECTED' || t.status === 'APPROVED'}
-												<button
-													type="button"
-													onclick={() => loadIntoEditor(t)}
-													class="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25 transition-colors"
-												>
+												<Button variant="secondary" size="sm" onclick={() => loadIntoEditor(t)}>
 													{t.status === 'REJECTED' ? 'Rééditer' : 'Éditer'}
-												</button>
+												</Button>
 											{/if}
 											{#if t.status === 'DRAFT'}
-												<button
-													type="button"
+												<Button
+													variant="primary"
+													size="sm"
 													disabled={busyId === t.id}
 													onclick={() => handleSubmitTheme(t.id)}
-													class="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white hover:bg-indigo-500 transition-colors disabled:opacity-50"
 												>
 													Soumettre
-												</button>
+												</Button>
 											{/if}
 											{#if t.status === 'SUBMITTED' || t.status === 'APPROVED'}
-												<button
-													type="button"
+												<Button
+													variant="secondary"
+													size="sm"
 													disabled={busyId === t.id}
 													onclick={() => askArchive(t.id)}
-													class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-700/40 text-slate-300 hover:bg-slate-700/60 transition-colors disabled:opacity-50"
 												>
 													Archiver
-												</button>
+												</Button>
 											{/if}
-											<button
-												type="button"
+											<Button
+												variant="danger"
+												size="sm"
 												disabled={busyId === t.id}
 												onclick={() => askDelete(t.id)}
-												class="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 transition-colors disabled:opacity-50"
 											>
 												Supprimer
-											</button>
+											</Button>
 										</div>
 									</div>
 								{/each}
@@ -799,32 +746,19 @@
 				{/each}
 			</div>
 		{/if}
-	</section>
+	</SectionCard>
 </div>
 
-<Modal
-	open={confirmModal.open}
+<ConfirmModal
+	bind:open={confirmModal.open}
 	title={confirmModal.title}
-	onclose={() => (confirmModal.open = false)}
->
-	<p class="text-sm text-slate-300">{confirmModal.message}</p>
-	{#snippet footer()}
-		<button
-			type="button"
-			onclick={() => (confirmModal.open = false)}
-			class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition-colors"
-		>
-			Annuler
-		</button>
-		<button
-			type="button"
-			onclick={() => confirmModal.onConfirm()}
-			class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition-colors"
-		>
-			{confirmModal.actionLabel}
-		</button>
-	{/snippet}
-</Modal>
+	description={confirmModal.message}
+	variant="danger"
+	confirmLabel={confirmModal.actionLabel}
+	cancelLabel="Annuler"
+	onConfirm={confirmModal.onConfirm}
+	onCancel={() => (confirmModal.open = false)}
+/>
 
 <style>
 	.preview-phone {

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Button, EmptyState, FormInput, ToggleSwitch } from '@kotbo/ui';
+
 	export let plinkk: any;
 	export let onupdate: (field: string, value: any) => void = () => {};
 	export let onaddLabel: () => void = () => {};
@@ -45,19 +47,15 @@
 				<span class="block text-sm font-medium text-slate-200">Afficher le status</span>
 				<span class="block text-xs text-slate-500">Rend le message visible sur ton profil.</span>
 			</div>
-			<label class="relative inline-flex items-center cursor-pointer">
-				<input 
-					type="checkbox" 
-					checked={plinkk.statusVisible}
-					onchange={(e) => handleUpdate('statusVisible', e.currentTarget.checked)}
-					class="sr-only peer"
-				>
-				<div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-violet-600"></div>
-			</label>
+			<ToggleSwitch
+				checked={!!plinkk.statusVisible}
+				onToggle={(v) => handleUpdate('statusVisible', v)}
+				ariaLabel="Afficher le status"
+			/>
 		</div>
 
 		<div class="{plinkk.statusVisible ? '' : 'opacity-50 pointer-events-none'} transition-opacity">
-			<label class="block text-sm font-medium text-slate-300 mb-2">Message</label>
+			<label for="status-text-input" class="block text-sm font-medium text-slate-300 mb-2">Message</label>
 			<div class="flex gap-2">
 				<div class="relative w-16 shrink-0">
 					<button 
@@ -69,23 +67,23 @@
 					</button>
 				</div>
 				<div class="flex-1">
-					<input 
-						type="text" 
+					<FormInput
+						id="status-text-input"
+						type="text"
 						value={plinkk.statusText || ''}
-						oninput={(e) => handleUpdate('statusText', e.currentTarget.value)}
-						class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition-all outline-none text-slate-200"
+						oninput={(e) => handleUpdate('statusText', (e.currentTarget as HTMLInputElement).value)}
 						placeholder="En ligne..."
-					>
+					/>
 				</div>
 			</div>
 			<div class="mt-2 flex justify-end">
-				<button 
-					type="button" 
+				<Button
+					variant="ghost"
+					size="sm"
 					onclick={() => { handleUpdate('statusText', ''); handleUpdate('statusEmoji', '👋'); }}
-					class="text-xs text-slate-500 hover:text-red-400 transition-colors"
 				>
 					Effacer
-				</button>
+				</Button>
 			</div>
 		</div>
 
@@ -95,13 +93,9 @@
 					<h4 class="font-medium text-white">Labels</h4>
 					<p class="text-xs text-slate-400">Badges affichés sous votre profil.</p>
 				</div>
-				<button 
-					type="button"
-					onclick={handleAddLabel}
-					class="px-3 py-2 text-xs font-medium rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-900/20 transition-colors"
-				>
-					+ Ajouter
-				</button>
+				<Button variant="primary" size="sm" icon="plus" onclick={handleAddLabel}>
+					Ajouter
+				</Button>
 			</div>
 			
 			<div class="space-y-3">
@@ -126,9 +120,7 @@
 						</div>
 					</div>
 				{:else}
-					<div class="text-xs text-slate-600 italic py-4 text-center border border-dashed border-slate-800 rounded-xl">
-						Aucun badge ajouté.
-					</div>
+					<EmptyState icon="tag" title="Aucun badge ajouté." reason="instruction" />
 				{/each}
 			</div>
 		</div>

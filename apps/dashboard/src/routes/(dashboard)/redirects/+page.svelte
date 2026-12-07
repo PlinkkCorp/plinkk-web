@@ -1,8 +1,17 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
+	import {
+		Button,
+		Callout,
+		ConfirmModal,
+		EmptyState,
+		FormInput,
+		Modal,
+		SectionCard,
+		StatTile,
+		ToggleSwitch
+	} from '@kotbo/ui';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import StatCard from '$lib/components/StatCard.svelte';
-	import Modal from '$lib/components/Modal.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
 	let { data } = $props();
@@ -139,83 +148,42 @@
 	>
 		{#snippet actions()}
 			{#if limitReached}
-				<a
-					href="/premium"
-					class="flex items-center gap-2 px-5 py-2.5 bg-slate-800 border border-slate-700 text-slate-300 font-semibold text-sm rounded-xl hover:text-white transition-colors"
-				>
+				<Button href="/premium" variant="secondary" icon="lock">
 					Limite atteinte ({data.maxRedirects})
-				</a>
+				</Button>
 			{:else}
-				<button
-					type="button"
-					onclick={openCreate}
-					class="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-semibold text-sm rounded-xl hover:shadow-lg hover:shadow-violet-500/25 transition-all"
-				>
+				<Button variant="primary" icon="add" onclick={openCreate}>
 					Nouvelle Redirection
-				</button>
+				</Button>
 			{/if}
 		{/snippet}
 	</PageHeader>
 
 	{#if limitReached}
-		<div
-			class="bg-gradient-to-r from-violet-900/40 to-fuchsia-900/40 border border-violet-500/30 rounded-2xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
-		>
-			<div>
-				<h3 class="font-bold text-white text-base sm:text-lg">Débloquez plus de redirections</h3>
-				<p class="text-slate-300 text-sm">
-					Vous avez atteint la limite de votre plan actuel. Passez Premium pour en créer davantage !
-				</p>
-			</div>
-			<a
-				href="/premium"
-				class="px-5 py-2.5 bg-white text-violet-900 font-bold text-sm rounded-xl hover:bg-slate-200 transition-colors whitespace-nowrap"
-			>
-				Passer Premium
-			</a>
-		</div>
+		<Callout variant="info" title="Débloquez plus de redirections">
+			Vous avez atteint la limite de votre plan actuel. Passez Premium pour en créer davantage !
+			{#snippet actions()}
+				<Button href="/premium" variant="primary" size="sm">Passer Premium</Button>
+			{/snippet}
+		</Callout>
 	{/if}
 
 	<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-		<StatCard
-			label="Redirections créées"
-			value="{data.redirectCount} / {data.maxRedirects}"
-			iconBg="bg-violet-500/10"
-			iconColor="text-violet-400"
-		/>
-		<StatCard
-			label="Clics totaux"
-			value={data.totalClicks}
-			iconBg="bg-emerald-500/10"
-			iconColor="text-emerald-400"
-		/>
-		<StatCard
-			label="Redirections actives"
-			value={activeCount}
-			iconBg="bg-amber-500/10"
-			iconColor="text-amber-400"
-		/>
+		<StatTile icon="Link" variant="primary" value="{data.redirectCount} / {data.maxRedirects}" label="Redirections créées" />
+		<StatTile icon="MousePointerClick" variant="success" value={data.totalClicks} label="Clics totaux" />
+		<StatTile icon="lightning" variant="warning" value={activeCount} label="Redirections actives" />
 	</div>
 
-	<div class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden">
-		<div class="p-5 sm:p-6 border-b border-slate-800">
-			<h2 class="font-bold text-white text-lg sm:text-xl">Vos Redirections</h2>
-		</div>
-
+	<SectionCard title="Vos Redirections" flush>
 		{#if data.redirects.length === 0}
-			<div class="p-12 text-center">
-				<h3 class="text-lg font-semibold text-white mb-2">Aucune redirection</h3>
-				<p class="text-slate-400 text-sm mb-6">
-					Créez votre première redirection pour partager des liens courts.
-				</p>
-				<button
-					type="button"
-					onclick={openCreate}
-					class="inline-flex items-center gap-2 px-5 py-2.5 bg-violet-600 text-white font-medium text-sm rounded-xl hover:bg-violet-500 transition-colors"
-				>
-					Créer une redirection
-				</button>
-			</div>
+			<EmptyState
+				icon="Link"
+				title="Aucune redirection"
+				description="Créez votre première redirection pour partager des liens courts."
+				actionLabel="Créer une redirection"
+				actionIcon="add"
+				onAction={openCreate}
+			/>
 		{:else}
 			<!-- Mobile Cards -->
 			<div class="divide-y divide-slate-800 md:hidden">
@@ -250,15 +218,15 @@
 									Expiré
 								</span>
 							{:else}
-								<label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-300">
-									<input
-										type="checkbox"
+								<div class="inline-flex items-center gap-2 text-xs text-slate-300">
+									<ToggleSwitch
 										checked={r.isActive}
-										onchange={(e) => toggleStatus(r.id, e.currentTarget.checked)}
-										class="accent-violet-600"
+										size="sm"
+										ariaLabel="Activer la redirection {r.slug}"
+										onToggle={(checked) => toggleStatus(r.id, checked)}
 									/>
-									{r.isActive ? 'Actif' : 'Inactif'}
-								</label>
+									<span>{r.isActive ? 'Actif' : 'Inactif'}</span>
+								</div>
 							{/if}
 
 							<div class="flex items-center gap-2">
@@ -338,18 +306,17 @@
 											Expiré
 										</span>
 									{:else}
-										<label class="relative inline-flex items-center cursor-pointer">
-											<input
-												type="checkbox"
+										<div class="inline-flex items-center gap-2">
+											<ToggleSwitch
 												checked={r.isActive}
-												onchange={(e) => toggleStatus(r.id, e.currentTarget.checked)}
-												class="sr-only peer"
+												size="sm"
+												ariaLabel="Activer la redirection {r.slug}"
+												onToggle={(checked) => toggleStatus(r.id, checked)}
 											/>
-											<div class="w-11 h-6 bg-slate-700 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-violet-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-violet-600"></div>
-											<span class="ml-2 text-xs font-medium text-slate-300">
+											<span class="text-xs font-medium text-slate-300">
 												{r.isActive ? 'Actif' : 'Inactif'}
 											</span>
-										</label>
+										</div>
 									{/if}
 								</td>
 								<td class="p-4">
@@ -391,15 +358,15 @@
 				</table>
 			</div>
 		{/if}
-	</div>
+	</SectionCard>
 </div>
 
 <!-- Create/Edit Modal -->
 <Modal
-	open={formModalOpen}
+	bind:open={formModalOpen}
 	title={editId ? 'Modifier la Redirection' : 'Nouvelle Redirection'}
-	maxWidth="max-w-lg"
-	onclose={() => (formModalOpen = false)}
+	size="md"
+	onClose={() => (formModalOpen = false)}
 >
 	<form onsubmit={handleSubmit} class="space-y-4">
 		<div>
@@ -429,13 +396,12 @@
 			<label for="r-target" class="block text-sm font-medium text-slate-300 mb-1.5">
 				URL cible <span class="text-rose-400">*</span>
 			</label>
-			<input
+			<FormInput
 				id="r-target"
 				type="url"
 				bind:value={targetUrl}
 				required
 				placeholder="https://example.com/ma-page"
-				class="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500"
 			/>
 		</div>
 
@@ -443,13 +409,11 @@
 			<label for="r-title" class="block text-sm font-medium text-slate-300 mb-1.5">
 				Titre (optionnel)
 			</label>
-			<input
+			<FormInput
 				id="r-title"
 				type="text"
 				bind:value={title}
-				maxlength={100}
 				placeholder="Mon lien GitHub"
-				class="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500"
 			/>
 		</div>
 
@@ -457,64 +421,46 @@
 			<label for="r-expires" class="block text-sm font-medium text-slate-300 mb-1.5">
 				Date d'expiration (optionnel)
 			</label>
-			<input
+			<FormInput
 				id="r-expires"
 				type="date"
 				bind:value={expiresAt}
-				class="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
 			/>
 		</div>
 
-		<label class="flex items-center gap-3 cursor-pointer">
-			<input type="checkbox" bind:checked={isActive} class="w-4 h-4 accent-violet-600" />
-			<span class="text-sm font-medium text-slate-300">Activer la redirection</span>
-		</label>
+		<div class="flex items-center gap-3">
+			<ToggleSwitch
+				id="r-active"
+				checked={isActive}
+				size="sm"
+				ariaLabel="Activer la redirection"
+				onToggle={(checked) => (isActive = checked)}
+			/>
+			<label for="r-active" class="text-sm font-medium text-slate-300 cursor-pointer">
+				Activer la redirection
+			</label>
+		</div>
 
 		<div class="flex justify-end gap-3 pt-2">
-			<button
-				type="button"
-				onclick={() => (formModalOpen = false)}
-				class="px-4 py-2 text-sm font-medium text-slate-400 hover:text-white"
-			>
+			<Button variant="ghost" onclick={() => (formModalOpen = false)}>
 				Annuler
-			</button>
-			<button
-				type="submit"
-				disabled={saving}
-				class="px-5 py-2.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white text-sm font-semibold rounded-xl disabled:opacity-50"
-			>
+			</Button>
+			<Button type="submit" variant="primary" loading={saving} disabled={saving}>
 				{saving ? 'Enregistrement...' : editId ? 'Enregistrer' : 'Créer'}
-			</button>
+			</Button>
 		</div>
 	</form>
 </Modal>
 
 <!-- Delete Modal -->
-<Modal
+<ConfirmModal
 	open={deleteTarget !== null}
 	title="Supprimer la redirection"
-	subtitle="Cette action est irréversible."
-	onclose={() => (deleteTarget = null)}
->
-	<p class="text-sm text-slate-300 mb-2">Êtes-vous sûr de vouloir supprimer la redirection :</p>
-	<code class="px-2.5 py-1 bg-violet-500/10 text-violet-400 rounded-lg text-sm font-mono">
-		/r/{deleteTarget?.slug}
-	</code>
-	{#snippet footer()}
-		<button
-			type="button"
-			onclick={() => (deleteTarget = null)}
-			class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium"
-		>
-			Annuler
-		</button>
-		<button
-			type="button"
-			disabled={deleting}
-			onclick={confirmDelete}
-			class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold disabled:opacity-50"
-		>
-			{deleting ? 'Suppression...' : 'Supprimer'}
-		</button>
-	{/snippet}
-</Modal>
+	description="Êtes-vous sûr de vouloir supprimer la redirection /r/{deleteTarget?.slug ?? ''} ? Cette action est irréversible."
+	variant="danger"
+	confirmLabel="Supprimer"
+	cancelLabel="Annuler"
+	loading={deleting}
+	onConfirm={confirmDelete}
+	onCancel={() => (deleteTarget = null)}
+/>

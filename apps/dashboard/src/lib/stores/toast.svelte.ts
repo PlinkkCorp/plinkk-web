@@ -1,28 +1,20 @@
-export type ToastType = 'info' | 'success' | 'error' | 'warning';
+import { toast as kotboToast, type ToastType } from '@kotbo/ui';
 
-export interface ToastItem {
-	id: string;
-	message: string;
-	type: ToastType;
-}
+export type { ToastType };
 
-class ToastStore {
-	items = $state<ToastItem[]>([]);
-
+export const toast = {
+	get items() {
+		return kotboToast.toasts;
+	},
 	show(message: string, type: ToastType = 'info', timeout = 3500) {
-		const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-		this.items = [...this.items, { id, message, type }];
-		if (timeout > 0 && typeof window !== 'undefined') {
-			setTimeout(() => {
-				this.dismiss(id);
-			}, timeout);
-		}
-		return id;
-	}
-
-	dismiss(id: string) {
-		this.items = this.items.filter((t) => t.id !== id);
-	}
-}
-
-export const toast = new ToastStore();
+		kotboToast.add(message, type, timeout);
+	},
+	add: kotboToast.add.bind(kotboToast),
+	success: kotboToast.success.bind(kotboToast),
+	error: kotboToast.error.bind(kotboToast),
+	info: kotboToast.info.bind(kotboToast),
+	warning: kotboToast.warning.bind(kotboToast),
+	remove: kotboToast.remove.bind(kotboToast),
+	dismiss: kotboToast.remove.bind(kotboToast),
+	undoable: kotboToast.undoable.bind(kotboToast)
+};

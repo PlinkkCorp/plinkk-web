@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { Button, FormInput, FormTextarea } from "@kotbo/ui";
   import { toast } from "$lib/stores/toast.svelte";
   import type { PageData } from "./$types";
 
@@ -590,20 +591,19 @@
             </div>
 
             <div id="field-displayName">
-              <label for="displayName" class="block text-sm font-medium text-slate-300 mb-1.5">
-                Nom d'affichage <span class="text-rose-400">*</span>
-              </label>
-              <input
+              <FormInput
                 id="displayName"
                 type="text"
-                maxlength="50"
+                label="Nom d'affichage"
+                required
                 placeholder="Ex : Sophie Martin"
                 autocomplete="name"
                 bind:value={displayName}
-                oninput={handleDisplayNameInput}
-                class="w-full bg-slate-800/70 border {shakeDisplayName
-                  ? 'border-rose-500 animate-shake'
-                  : 'border-slate-600/60 focus:border-violet-500'} text-white placeholder-slate-500 rounded-xl px-4 py-2.5 text-sm outline-none transition-colors"
+                oninput={() => {
+                  if (displayName.length > 50) displayName = displayName.slice(0, 50);
+                  handleDisplayNameInput();
+                }}
+                className="w-full {shakeDisplayName ? 'border-rose-500 animate-shake' : ''}"
               />
             </div>
 
@@ -678,16 +678,16 @@
               </div>
             </div>
 
-            <button
+            <Button
               type="button"
+              variant="primary"
+              fullWidth
+              iconRight="arrow-right"
               onclick={() => goStep(2)}
-              class="w-full bg-violet-600 hover:bg-violet-500 text-white font-semibold rounded-xl py-3 text-sm transition-colors flex items-center justify-center gap-2 mt-2"
+              class="mt-2"
             >
               Suivant
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
+            </Button>
           </div>
         {:else if currentStep === 2}
           <div class="space-y-4">
@@ -718,14 +718,16 @@
                 </div>
                 <div class="flex-1 min-w-0 flex flex-col gap-2">
                   <div class="flex items-center gap-2">
-                    <button
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       disabled={avatarUploading}
+                      loading={avatarUploading}
                       onclick={() => avatarFileInput?.click()}
-                      class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 hover:border-violet-500 text-xs font-medium text-slate-300 hover:text-white transition-all whitespace-nowrap disabled:opacity-50"
                     >
                       {avatarUploading ? "Upload..." : "Uploader"}
-                    </button>
+                    </Button>
                     <input
                       bind:this={avatarFileInput}
                       type="file"
@@ -737,7 +739,7 @@
                       <span class="text-xs text-emerald-400">{avatarUploadStatus}</span>
                     {/if}
                   </div>
-                  <input
+                  <FormInput
                     id="avatarUrl"
                     type="url"
                     placeholder="ou colle une URL…"
@@ -746,7 +748,7 @@
                       avatarLoadError = false;
                       scheduleSave();
                     }}
-                    class="w-full bg-slate-800/70 border border-slate-600/60 focus:border-violet-500 text-white placeholder-slate-500 rounded-xl px-3 py-2 text-sm outline-none"
+                    className="w-full"
                   />
                 </div>
               </div>
@@ -756,15 +758,17 @@
               <label for="bioInput" class="block text-sm font-medium text-slate-300 mb-1.5">
                 Bio <span class="text-slate-500 font-normal">(optionnel)</span>
               </label>
-              <textarea
+              <FormTextarea
                 id="bioInput"
-                rows="3"
-                maxlength="160"
+                rows={3}
                 placeholder="Présente-toi en une phrase…"
                 bind:value={bio}
-                oninput={scheduleSave}
-                class="w-full bg-slate-800/70 border border-slate-600/60 focus:border-violet-500 text-white placeholder-slate-500 rounded-xl px-4 py-2.5 text-sm outline-none resize-none"
-              ></textarea>
+                oninput={() => {
+                  if (bio.length > 160) bio = bio.slice(0, 160);
+                  scheduleSave();
+                }}
+                className="w-full resize-none"
+              />
               <p class="text-right text-xs text-slate-500 mt-1">{bio.length}/160</p>
             </div>
 
@@ -793,23 +797,18 @@
             </div>
 
             <div class="flex gap-3 pt-1">
-              <button
-                type="button"
-                onclick={() => goStep(1)}
-                class="flex-1 border border-slate-700 hover:border-slate-600 text-slate-300 font-medium rounded-xl py-3 text-sm transition-colors"
-              >
+              <Button type="button" variant="secondary" class="flex-1" onclick={() => goStep(1)}>
                 Retour
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="primary"
+                class="flex-1"
+                iconRight="arrow-right"
                 onclick={() => goStep(3)}
-                class="flex-1 bg-violet-600 hover:bg-violet-500 text-white font-semibold rounded-xl py-3 text-sm transition-colors flex items-center justify-center gap-2"
               >
                 Suivant
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
+              </Button>
             </div>
           </div>
         {:else}
@@ -825,14 +824,16 @@
               <label for="firstLinkTitle" class="block text-sm font-medium text-slate-300 mb-1.5">
                 Titre du lien <span class="text-slate-500 font-normal">(optionnel)</span>
               </label>
-              <input
+              <FormInput
                 id="firstLinkTitle"
                 type="text"
-                maxlength="80"
                 placeholder="Ex : Mon Instagram, Mon Site Web…"
                 bind:value={firstLinkTitle}
-                oninput={scheduleSave}
-                class="w-full bg-slate-800/70 border border-slate-600/60 focus:border-violet-500 text-white placeholder-slate-500 rounded-xl px-4 py-2.5 text-sm outline-none"
+                oninput={() => {
+                  if (firstLinkTitle.length > 80) firstLinkTitle = firstLinkTitle.slice(0, 80);
+                  scheduleSave();
+                }}
+                className="w-full"
               />
             </div>
 
@@ -840,14 +841,16 @@
               <label for="firstLinkUrl" class="block text-sm font-medium text-slate-300 mb-1.5">
                 URL du lien <span class="text-slate-500 font-normal">(optionnel)</span>
               </label>
-              <input
+              <FormInput
                 id="firstLinkUrl"
                 type="url"
-                maxlength="500"
                 placeholder="https://…"
                 bind:value={firstLinkUrl}
-                oninput={scheduleSave}
-                class="w-full bg-slate-800/70 border border-slate-600/60 focus:border-violet-500 text-white placeholder-slate-500 rounded-xl px-4 py-2.5 text-sm outline-none"
+                oninput={() => {
+                  if (firstLinkUrl.length > 500) firstLinkUrl = firstLinkUrl.slice(0, 500);
+                  scheduleSave();
+                }}
+                className="w-full"
               />
             </div>
 
@@ -872,22 +875,25 @@
               </div>
 
               <div class="flex gap-2">
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
+                  class="flex-1"
                   onclick={() => linkIconFileInput?.click()}
-                  class="flex-1 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 hover:border-violet-500 text-xs font-medium text-slate-300 hover:text-white transition-all"
                 >
                   Image custom
-                </button>
+                </Button>
                 {#if firstLinkIcon}
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     aria-label="Supprimer l'icône"
                     onclick={clearLinkIcon}
-                    class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 hover:border-rose-500 text-xs text-slate-400 hover:text-rose-400 transition-all"
                   >
                     ✕
-                  </button>
+                  </Button>
                 {/if}
               </div>
               <input
@@ -911,29 +917,18 @@
             </div>
 
             <div class="flex gap-3 pt-1">
-              <button
-                type="button"
-                onclick={() => goStep(2)}
-                class="flex-1 border border-slate-700 hover:border-slate-600 text-slate-300 font-medium rounded-xl py-3 text-sm transition-colors"
-              >
+              <Button type="button" variant="secondary" class="flex-1" onclick={() => goStep(2)}>
                 Retour
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                disabled={submitting}
+                variant="primary"
+                class="flex-1"
+                loading={submitting}
                 onclick={completeOnboarding}
-                class="flex-1 bg-linear-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 disabled:opacity-60 text-white font-bold rounded-xl py-3 text-sm transition-all flex items-center justify-center gap-2"
               >
-                {#if submitting}
-                  <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="white" stroke-width="4" />
-                    <path class="opacity-75" fill="white" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                  </svg>
-                  <span>Création…</span>
-                {:else}
-                  <span>Créer mon Plinkk 🚀</span>
-                {/if}
-              </button>
+                {submitting ? "Création…" : "Créer mon Plinkk 🚀"}
+              </Button>
             </div>
           </div>
         {/if}

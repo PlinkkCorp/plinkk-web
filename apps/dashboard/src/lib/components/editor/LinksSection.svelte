@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Button, EmptyState } from '@kotbo/ui';
+
 	export let plinkk: any;
 	export let categories: any[] = [];
 	export let onupdate: (field: string, value: any) => void = () => {};
@@ -66,17 +68,9 @@
 				</div>
 				<h4 class="text-sm font-semibold text-white">Réseaux Sociaux</h4>
 			</div>
-			<button 
-				type="button"
-				onclick={handleAddSocialIcon}
-				class="text-xs font-medium text-violet-400 hover:text-violet-300 transition-colors flex items-center gap-1.5"
-			>
-				<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-					<line x1="12" y1="5" x2="12" y2="19"></line>
-					<line x1="5" y1="12" x2="19" y2="12"></line>
-				</svg>
+			<Button variant="ghost" size="sm" icon="plus" onclick={handleAddSocialIcon}>
 				Ajouter un réseau
-			</button>
+			</Button>
 		</div>
 
 		<div class="flex flex-wrap gap-3 min-h-[40px]">
@@ -160,36 +154,17 @@
 					</div>
 				</div>
 			{:else}
-				<div class="text-center py-8 text-slate-500 text-sm italic border border-dashed border-slate-800 rounded-xl">
-					Aucun lien créé.
-				</div>
+				<EmptyState icon="link" title="Aucun lien créé." reason="instruction" />
 			{/each}
 		</div>
 
 		<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
-			<button 
-				onclick={handleAddLink}
-				class="flex items-center justify-center gap-2 px-4 py-4 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-medium transition-all shadow-lg shadow-violet-900/20 group"
-			>
-				<div class="bg-white/20 p-1 rounded-lg group-hover:scale-110 transition-transform">
-					<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-						<line x1="12" y1="5" x2="12" y2="19"></line>
-						<line x1="5" y1="12" x2="19" y2="12"></line>
-					</svg>
-				</div>
+			<Button variant="primary" fullWidth icon="plus" onclick={handleAddLink}>
 				Ajouter un lien
-			</button>
-			<button 
-				onclick={handleAddHeader}
-				class="flex items-center justify-center gap-2 px-4 py-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium transition-all border border-slate-700 hover:border-slate-600 group"
-			>
-				<div class="bg-slate-700 p-1 rounded-lg group-hover:bg-slate-600 transition-colors">
-					<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-						<path d="M4 6h16M4 12h16M4 18h7" />
-					</svg>
-				</div>
+			</Button>
+			<Button variant="secondary" fullWidth icon="heading" onclick={handleAddHeader}>
 				Ajouter un en-tête
-			</button>
+			</Button>
 		</div>
 	</div>
 	<!-- CATEGORIES (If Any) -->
@@ -197,13 +172,9 @@
 		<div class="space-y-4 pt-6 border-t border-slate-800">
 			<div class="flex items-center justify-between">
 				<h4 class="text-sm font-semibold text-white">Catégories</h4>
-				<button 
-					type="button"
-					onclick={() => onaddCategory()}
-					class="text-xs text-violet-400 hover:text-violet-300"
-				>
+				<Button variant="ghost" size="sm" onclick={() => onaddCategory()}>
 					Gérer les catégories
-				</button>
+				</Button>
 			</div>
 			<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
 				{#each categories as cat}

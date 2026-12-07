@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import StatCard from '$lib/components/StatCard.svelte';
+	import { Button, RefreshButton, SectionCard, StatTile } from '@kotbo/ui';
 	import { toast } from '$lib/stores/toast.svelte';
 
 	interface SystemStats {
@@ -83,13 +83,7 @@
 <div class="space-y-6">
 	<PageHeader title="Santé du système" subtitle="Métriques serveur et tâches de maintenance.">
 		{#snippet actions()}
-			<button
-				type="button"
-				onclick={fetchStats}
-				class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium"
-			>
-				Actualiser
-			</button>
+			<RefreshButton {loading} onClick={fetchStats} ariaLabel="Actualiser" />
 		{/snippet}
 	</PageHeader>
 
@@ -97,46 +91,44 @@
 		<div class="p-10 text-center text-slate-400">Chargement des métriques...</div>
 	{:else if stats}
 		<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-			<StatCard label="Uptime" value={formatUptime(stats.uptime)} subtext={stats.nodeVersion} />
-			<StatCard label="Heap utilisé" value={formatBytes(stats.memory.heapUsed)} subtext="sur {formatBytes(stats.memory.heapTotal)}" />
-			<StatCard label="Mémoire RSS" value={formatBytes(stats.memory.rss)} />
-			<StatCard
-				label="RAM OS libre"
-				value={formatBytes(stats.os.freemem)}
-				subtext="sur {formatBytes(stats.os.totalmem)}"
-			/>
+			<StatTile icon="clock" variant="primary" label="Uptime ({stats.nodeVersion})" value={formatUptime(stats.uptime)} />
+			<StatTile icon="cpu" variant="warning" label="Heap utilisé (/{formatBytes(stats.memory.heapTotal)})" value={formatBytes(stats.memory.heapUsed)} />
+			<StatTile icon="database" variant="neutral" label="Mémoire RSS" value={formatBytes(stats.memory.rss)} />
+			<StatTile icon="hard-drive" variant="success" label="RAM OS libre (/{formatBytes(stats.os.totalmem)})" value={formatBytes(stats.os.freemem)} />
 		</div>
 	{/if}
 
 	{#if canRunTasks}
-		<div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
-			<h2 class="font-bold text-white text-lg">Tâches système</h2>
-			<div class="flex flex-wrap gap-3">
-				{#each SCRIPTS as s (s.id)}
-					<button
-						type="button"
-						disabled={runningScript !== null}
-						onclick={() => runScript(s.id)}
-						class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 disabled:opacity-50"
-					>
-						{runningScript === s.id ? 'Exécution...' : s.label}
-					</button>
-				{/each}
-			</div>
-
-			{#if scriptOutput}
-				<div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
-					<p class="text-xs font-mono text-slate-400">
-						Résultat : <strong class="text-white">{scriptOutput.script}</strong>
-					</p>
-					{#if scriptOutput.stdout}
-						<pre class="text-xs text-emerald-300 overflow-x-auto">{scriptOutput.stdout}</pre>
-					{/if}
-					{#if scriptOutput.stderr || scriptOutput.error}
-						<pre class="text-xs text-rose-400 overflow-x-auto">{scriptOutput.stderr || scriptOutput.error}</pre>
-					{/if}
+		<SectionCard title="Tâches système" icon="terminal">
+			<div class="space-y-4">
+				<div class="flex flex-wrap gap-3">
+					{#each SCRIPTS as s (s.id)}
+						<Button
+							variant="secondary"
+							size="sm"
+							loading={runningScript === s.id}
+							disabled={runningScript !== null}
+							onclick={() => runScript(s.id)}
+						>
+							{runningScript === s.id ? 'Exécution...' : s.label}
+						</Button>
+					{/each}
 				</div>
-			{/if}
-		</div>
+
+				{#if scriptOutput}
+					<div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
+						<p class="text-xs font-mono text-slate-400">
+							Résultat : <strong class="text-white">{scriptOutput.script}</strong>
+						</p>
+						{#if scriptOutput.stdout}
+							<pre class="text-xs text-emerald-300 overflow-x-auto">{scriptOutput.stdout}</pre>
+						{/if}
+						{#if scriptOutput.stderr || scriptOutput.error}
+							<pre class="text-xs text-rose-400 overflow-x-auto">{scriptOutput.stderr || scriptOutput.error}</pre>
+						{/if}
+					</div>
+				{/if}
+			</div>
+		</SectionCard>
 	{/if}
 </div>

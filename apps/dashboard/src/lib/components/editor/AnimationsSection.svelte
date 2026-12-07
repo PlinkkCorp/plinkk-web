@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button, ToggleSwitch } from '@kotbo/ui';
 	import { animations, animationBackground } from '../../../public/config/animationConfig.js';
 
 	export let plinkk: any;
@@ -44,15 +45,11 @@
 					<h4 class="text-sm font-medium text-white">Animation du Profil</h4>
 					<p class="text-xs text-slate-500">Effet d'apparition du bloc principal.</p>
 				</div>
-				<label class="relative inline-flex items-center cursor-pointer">
-					<input 
-						type="checkbox" 
-						checked={plinkk.EnableAnimationArticle}
-						onchange={(e) => handleUpdate('EnableAnimationArticle', e.currentTarget.checked)}
-						class="sr-only peer"
-					>
-					<div class="w-11 h-6 bg-slate-800 rounded-full peer peer-checked:bg-violet-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full peer-checked:after:border-white"></div>
-				</label>
+				<ToggleSwitch
+					checked={!!plinkk.EnableAnimationArticle}
+					onToggle={(v) => handleUpdate('EnableAnimationArticle', v)}
+					ariaLabel="Animation du Profil"
+				/>
 			</div>
 
 			<div class="flex items-center gap-3 p-3 rounded-lg bg-slate-800/30 border border-slate-700/50">
@@ -60,13 +57,9 @@
 					<div class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold mb-1">Animation sélectionnée</div>
 					<div class="text-sm text-slate-200 truncate font-medium">{profileAnim.name}</div>
 				</div>
-				<button 
-					type="button" 
-					onclick={() => openAnimationPicker('profile')}
-					class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-medium transition-colors"
-				>
+				<Button variant="primary" size="sm" onclick={() => openAnimationPicker('profile')}>
 					Choisir
-				</button>
+				</Button>
 			</div>
 		</div>
 
@@ -77,15 +70,11 @@
 					<h4 class="text-sm font-medium text-white">Animation des Boutons</h4>
 					<p class="text-xs text-slate-500">Effet cascade sur vos liens.</p>
 				</div>
-				<label class="relative inline-flex items-center cursor-pointer">
-					<input 
-						type="checkbox" 
-						checked={plinkk.EnableAnimationButton}
-						onchange={(e) => handleUpdate('EnableAnimationButton', e.currentTarget.checked)}
-						class="sr-only peer"
-					>
-					<div class="w-11 h-6 bg-slate-800 rounded-full peer peer-checked:bg-violet-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full peer-checked:after:border-white"></div>
-				</label>
+				<ToggleSwitch
+					checked={!!plinkk.EnableAnimationButton}
+					onToggle={(v) => handleUpdate('EnableAnimationButton', v)}
+					ariaLabel="Animation des Boutons"
+				/>
 			</div>
 
 			<div class="flex items-center gap-3 p-3 rounded-lg bg-slate-800/30 border border-slate-700/50">
@@ -93,13 +82,9 @@
 					<div class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold mb-1">Animation sélectionnée</div>
 					<div class="text-sm text-slate-200 truncate font-medium">{buttonAnim.name}</div>
 				</div>
-				<button 
-					type="button" 
-					onclick={() => openAnimationPicker('button')}
-					class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-medium transition-colors"
-				>
+				<Button variant="primary" size="sm" onclick={() => openAnimationPicker('button')}>
 					Choisir
-				</button>
+				</Button>
 			</div>
 
 			<div class="pt-4 border-t border-slate-800">
@@ -124,15 +109,11 @@
 					<h4 class="text-sm font-medium text-white">Animation du Fond</h4>
 					<p class="text-xs text-slate-500">Mouvement du fond d'écran (CSS).</p>
 				</div>
-				<label class="relative inline-flex items-center cursor-pointer">
-					<input 
-						type="checkbox" 
-						checked={plinkk.EnableAnimationBackground}
-						onchange={(e) => handleUpdate('EnableAnimationBackground', e.currentTarget.checked)}
-						class="sr-only peer"
-					>
-					<div class="w-11 h-6 bg-slate-800 rounded-full peer peer-checked:bg-violet-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full peer-checked:after:border-white"></div>
-				</label>
+				<ToggleSwitch
+					checked={!!plinkk.EnableAnimationBackground}
+					onToggle={(v) => handleUpdate('EnableAnimationBackground', v)}
+					ariaLabel="Animation du Fond"
+				/>
 			</div>
 
 			<div class="flex items-center gap-3 p-3 rounded-lg bg-slate-800/30 border border-slate-700/50">
@@ -140,13 +121,9 @@
 					<div class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold mb-1">Animation sélectionnée</div>
 					<div class="text-sm text-slate-200 truncate font-medium">{backgroundAnim.name}</div>
 				</div>
-				<button 
-					type="button" 
-					onclick={() => openAnimationPicker('background')}
-					class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-medium transition-colors"
-				>
+				<Button variant="primary" size="sm" onclick={() => openAnimationPicker('background')}>
 					Choisir
-				</button>
+				</Button>
 			</div>
 		</div>
 

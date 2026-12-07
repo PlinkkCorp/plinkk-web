@@ -1,0 +1,87 @@
+/* Theme Plinkk sombre (violet/slate) pour @kotbo/ui */
+:root,
+:root.dark,
+:root[data-theme="dark"] {
+  --background: #0b1020;
+  --surface: #0b1020;
+  --on-background: #e2e8f0;
+  --on-surface: #f8fafc;
+  --surface-container-lowest: #0f172a;
+  --surface-container-low: #0b1324;
+  --surface-container: #111827;
+  --surface-container-high: #1e293b;
+  --surface-container-highest: #334155;
+  --on-surface-variant: #94a3b8;
+  --outline: #475569;
+  --outline-variant: rgba(148, 163, 184, 0.16);
+  --surface-hover: rgba(255, 255, 255, 0.05);
+  --surface-selection: rgba(124, 58, 237, 0.14);
+
+  --primary-color: #7c3aed;
+  --on-primary-color: #ffffff;
+  --primary-container-color: rgba(124, 58, 237, 0.18);
+  --on-primary-container-color: #c4b5fd;
+
+  --secondary-color: #8b5cf6;
+  --secondary-container-color: rgba(139, 92, 246, 0.16);
+  --on-secondary-container-color: #ddd6fe;
+
+  --tertiary-color: #06b6d4;
+  --tertiary-container-color: rgba(6, 182, 212, 0.16);
+  --on-tertiary-container-color: #a5f3fc;
+
+  --warning-color: #f59e0b;
+  --success-color: #10b981;
+  --on-warning-container-color: #fde68a;
+  --on-success-container-color: #a7f3d0;
+
+  --field-border-color: rgba(148, 163, 184, 0.25);
+  --error-color: #f43f5e;
+  --on-error-color: #ffffff;
+  --error-container-color: rgba(244, 63, 94, 0.16);
+  --on-error-container-color: #fecdd3;
+
+  --glass-quiet-edge: rgba(255, 255, 255, 0.08);
+  --glass-quiet-outer: rgba(0, 0, 0, 0.45);
+  --glass-quiet-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 8px 24px -8px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(.light) {
+    --background: #0b1020;
+    --surface: #0b1020;
+    --on-background: #e2e8f0;
+    --on-surface: #f8fafc;
+    --surface-container-lowest: #0f172a;
+    --surface-container-low: #0b1324;
+    --surface-container: #111827;
+    --surface-container-high: #1e293b;
+    --surface-container-highest: #334155;
+    --on-surface-variant: #94a3b8;
+    --outline: #475569;
+    --outline-variant: rgba(148, 163, 184, 0.16);
+    --surface-hover: rgba(255, 255, 255, 0.05);
+    --surface-selection: rgba(124, 58, 237, 0.14);
+    --primary-color: #7c3aed;
+    --on-primary-color: #ffffff;
+    --primary-container-color: rgba(124, 58, 237, 0.18);
+    --on-primary-container-color: #c4b5fd;
+    --secondary-color: #8b5cf6;
+    --secondary-container-color: rgba(139, 92, 246, 0.16);
+    --on-secondary-container-color: #ddd6fe;
+    --tertiary-color: #06b6d4;
+    --tertiary-container-color: rgba(6, 182, 212, 0.16);
+    --on-tertiary-container-color: #a5f3fc;
+    --warning-color: #f59e0b;
+    --success-color: #10b981;
+    --on-warning-container-color: #fde68a;
+    --on-success-container-color: #a7f3d0;
+    --field-border-color: rgba(148, 163, 184, 0.25);
+    --error-color: #f43f5e;
+    --on-error-color: #ffffff;
+    --error-container-color: rgba(244, 63, 94, 0.16);
+    --on-error-container-color: #fecdd3;
+  }
+}

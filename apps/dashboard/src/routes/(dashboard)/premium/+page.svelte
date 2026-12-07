@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { replaceState } from '$app/navigation';
+	import { Button, Callout, SectionCard } from '@kotbo/ui';
 	import PageHeader from '$lib/components/PageHeader.svelte';
 
 	let { data } = $props();
@@ -91,23 +92,20 @@
 		subtitle="Passez à la vitesse supérieure : fonctionnalités avancées, thèmes exclusifs et support prioritaire."
 	>
 		{#snippet actions()}
-			<a
-				href="/premium/configure"
-				class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white text-sm font-semibold shadow-lg shadow-violet-900/20 hover:shadow-violet-900/40 transition-all"
-			>
-				Configurer mon offre →
-			</a>
+			<Button href="/premium/configure" variant="primary" iconRight="arrow_forward">
+				Configurer mon offre
+			</Button>
 		{/snippet}
 	</PageHeader>
 
 	{#if paymentBanner === 'success'}
-		<div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm font-medium">
-			✅ Paiement réussi ! Vos limites ont été mises à jour.
-		</div>
+		<Callout variant="success" title="Paiement réussi !">
+			Vos limites ont été mises à jour.
+		</Callout>
 	{:else if paymentBanner === 'cancel'}
-		<div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-sm font-medium">
-			⚠️ Paiement annulé. Vous pouvez réessayer à tout moment.
-		</div>
+		<Callout variant="warning" title="Paiement annulé">
+			Vous pouvez réessayer à tout moment.
+		</Callout>
 	{/if}
 
 	<!-- Plans Grid -->
@@ -146,23 +144,15 @@
 					</ul>
 				</div>
 
-				<a
-					href="/premium/configure"
-					class="w-full py-2.5 rounded-xl text-center text-sm font-semibold transition-colors {plan.highlight
-						? 'bg-violet-600 hover:bg-violet-500 text-white'
-						: 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'}"
-				>
+				<Button href="/premium/configure" variant={plan.highlight ? 'primary' : 'secondary'} fullWidth>
 					Choisir {plan.name}
-				</a>
+				</Button>
 			</div>
 		{/each}
 	</div>
 
 	<!-- Comparison Table -->
-	<div class="bg-slate-900/60 border border-slate-800 rounded-3xl overflow-hidden">
-		<div class="p-6 border-b border-slate-800">
-			<h2 class="text-lg font-bold text-white">Comparatif des offres</h2>
-		</div>
+	<SectionCard title="Comparatif des offres" flush>
 		<div class="overflow-x-auto">
 			<table class="w-full text-left border-collapse">
 				<thead>
@@ -183,5 +173,5 @@
 				</tbody>
 			</table>
 		</div>
-	</div>
+	</SectionCard>
 </div>

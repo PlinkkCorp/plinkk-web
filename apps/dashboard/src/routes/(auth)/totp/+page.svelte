@@ -1,6 +1,7 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { onMount } from "svelte";
+  import { Button, Callout } from "@kotbo/ui";
   import type { ActionData, PageData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -104,25 +105,22 @@
         </div>
 
         {#if form?.error}
-          <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm">
-            {form.error}
-          </div>
+          <Callout variant="danger">{form.error}</Callout>
         {/if}
 
         <div class="flex gap-3 pt-1">
-          <a
-            href="/login"
-            class="flex-1 text-center py-3.5 rounded-xl border border-white/10 text-slate-300 hover:text-white hover:bg-slate-800/60 font-medium text-sm transition-colors"
-          >
+          <Button href="/login" variant="secondary" class="flex-1">
             Annuler
-          </a>
-          <button
+          </Button>
+          <Button
             type="submit"
+            variant="primary"
+            class="flex-1"
             disabled={loading || totp.length !== 6}
-            class="flex-1 bg-linear-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 active:scale-[0.98] py-3.5 rounded-xl text-white font-semibold text-sm shadow-lg shadow-violet-500/20 transition-all disabled:opacity-50"
+            {loading}
           >
             {loading ? "Vérification..." : "Confirmer"}
-          </button>
+          </Button>
         </div>
       </form>
     </div>

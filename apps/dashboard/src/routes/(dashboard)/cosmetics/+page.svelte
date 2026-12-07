@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button, FormInput, SectionCard, Tabs } from '@kotbo/ui';
 	import PageHeader from '$lib/components/PageHeader.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import Avatar from '@plinkk/shared/svelte/Avatar.svelte';
@@ -117,22 +118,12 @@
 		subtitle="Personnalisez les couleurs et effets de votre carte utilisateur."
 	>
 		{#snippet actions()}
-			<button
-				type="button"
-				onclick={handleReset}
-				disabled={saving}
-				class="px-4 py-2.5 text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors disabled:opacity-50"
-			>
+			<Button variant="secondary" onclick={handleReset} disabled={saving}>
 				Réinitialiser
-			</button>
-			<button
-				type="button"
-				onclick={handleSave}
-				disabled={saving}
-				class="px-6 py-2.5 text-sm font-semibold rounded-xl bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-900/20 transition-all disabled:opacity-50"
-			>
+			</Button>
+			<Button variant="primary" onclick={handleSave} loading={saving} disabled={saving}>
 				{saving ? 'Enregistrement...' : 'Enregistrer'}
-			</button>
+			</Button>
 		{/snippet}
 	</PageHeader>
 
@@ -140,10 +131,7 @@
 		<!-- Preview Column -->
 		<div class="xl:col-span-5 xl:order-2">
 			<div class="xl:sticky xl:top-20 space-y-6">
-				<div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl">
-					<h2 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4">
-						Aperçu en direct
-					</h2>
+				<SectionCard title="Aperçu en direct">
 
 					<div class="flex justify-center">
 						<div
@@ -244,44 +232,22 @@
 							</div>
 						</div>
 					</div>
-				</div>
+				</SectionCard>
 			</div>
 		</div>
 
 		<!-- Controls Column -->
 		<div class="xl:col-span-7 xl:order-1 space-y-6">
-			<div class="flex gap-2 overflow-x-auto pb-2 border-b border-slate-800">
-				<button
-					type="button"
-					onclick={() => (activeTab = 'theme')}
-					class="px-4 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap {activeTab ===
-					'theme'
-						? 'bg-violet-600 text-white'
-						: 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'}"
-				>
-					Thème & Couleurs
-				</button>
-				<button
-					type="button"
-					onclick={() => (activeTab = 'decoration')}
-					class="px-4 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap {activeTab ===
-					'decoration'
-						? 'bg-violet-600 text-white'
-						: 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'}"
-				>
-					Décorations
-				</button>
-				<button
-					type="button"
-					onclick={() => (activeTab = 'banner')}
-					class="px-4 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap {activeTab ===
-					'banner'
-						? 'bg-violet-600 text-white'
-						: 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'}"
-				>
-					Bannière
-				</button>
-			</div>
+			<Tabs
+				tabs={[
+					{ id: 'theme', label: 'Thème & Couleurs' },
+					{ id: 'decoration', label: 'Décorations' },
+					{ id: 'banner', label: 'Bannière' }
+				]}
+				active={activeTab}
+				onchange={(id) => (activeTab = id as typeof activeTab)}
+				label="Sections cosmétiques"
+			/>
 
 			{#if activeTab === 'theme'}
 				<div class="space-y-8">
@@ -299,11 +265,11 @@
 										bind:value={primaryColor}
 										class="h-10 w-10 rounded-lg cursor-pointer bg-transparent border-0 p-0 shrink-0"
 									/>
-									<input
+									<FormInput
 										type="text"
 										bind:value={primaryColor}
-										aria-label="Code hexadécimal couleur primaire"
-										class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white font-mono"
+										ariaLabel="Code hexadécimal couleur primaire"
+										className="flex-1 min-w-0 font-mono"
 									/>
 								</div>
 							</div>
@@ -319,11 +285,11 @@
 										bind:value={accentColor}
 										class="h-10 w-10 rounded-lg cursor-pointer bg-transparent border-0 p-0 shrink-0"
 									/>
-									<input
+									<FormInput
 										type="text"
 										bind:value={accentColor}
-										aria-label="Code hexadécimal couleur secondaire"
-										class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white font-mono"
+										ariaLabel="Code hexadécimal couleur secondaire"
+										className="flex-1 min-w-0 font-mono"
 									/>
 								</div>
 							</div>
@@ -450,13 +416,12 @@
 						<label for="bannerUrlInput" class="block text-lg font-semibold text-white">
 							URL de Bannière Personnalisée
 						</label>
-						<input
+						<FormInput
 							id="bannerUrlInput"
 							type="url"
 							bind:value={bannerUrl}
 							disabled={data.bannerLocked}
 							placeholder="https://exemple.com/image.gif"
-							class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:ring-2 focus:ring-violet-500 focus:border-transparent outline-none transition-all disabled:opacity-50"
 						/>
 						<p class="text-xs text-slate-500">
 							Supporte les images, GIFs et vidéos MP4.

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import Modal from '$lib/components/Modal.svelte';
+	import { Button, FormInput, FormSelect, Modal, Tabs } from '@kotbo/ui';
 	import AdminDataTable from '$lib/components/admin/AdminDataTable.svelte';
 	import AdminFilterBar from '$lib/components/admin/AdminFilterBar.svelte';
 	import AdminPagination from '$lib/components/admin/AdminPagination.svelte';
@@ -87,64 +87,46 @@
 		}}
 	>
 		{#snippet filters()}
-			<div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
-				<button
-					type="button"
-					onclick={() => {
-						tab = 'admin';
-						page = 1;
-						fetchLogs();
-					}}
-					class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors {tab === 'admin'
-						? 'bg-violet-600 text-white'
-						: 'text-slate-400 hover:text-white'}"
-				>
-					Admin
-				</button>
-				<button
-					type="button"
-					onclick={() => {
-						tab = 'user';
-						page = 1;
-						fetchLogs();
-					}}
-					class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors {tab === 'user'
-						? 'bg-violet-600 text-white'
-						: 'text-slate-400 hover:text-white'}"
-				>
-					Utilisateurs
-				</button>
-			</div>
-
-			<input
-				type="text"
-				bind:value={targetIdFilter}
-				placeholder="Target ID..."
-				class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200 w-36"
+			<Tabs
+				tabs={[
+					{ id: 'admin', label: 'Admin' },
+					{ id: 'user', label: 'Utilisateurs' }
+				]}
+				active={tab}
+				onchange={(id) => {
+					tab = id as 'admin' | 'user';
+					page = 1;
+					fetchLogs();
+				}}
+				label="Source des logs"
 			/>
 
-			<select
+			<div class="w-36">
+				<FormInput type="text" bind:value={targetIdFilter} placeholder="Target ID..." ariaLabel="Target ID" />
+			</div>
+
+			<FormSelect
 				bind:value={sort}
 				onchange={() => {
 					page = 1;
 					fetchLogs();
 				}}
-				class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200"
+				ariaLabel="Tri"
 			>
 				<option value="desc">Plus récents</option>
 				<option value="asc">Plus anciens</option>
-			</select>
+			</FormSelect>
 
-			<button
-				type="button"
+			<Button
+				variant="primary"
+				size="sm"
 				onclick={() => {
 					page = 1;
 					fetchLogs();
 				}}
-				class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold"
 			>
 				Filtrer
-			</button>
+			</Button>
 		{/snippet}
 	</AdminFilterBar>
 
@@ -194,13 +176,9 @@
 						{formatDate(log.createdAt)}
 					</td>
 					<td class="px-5 py-3.5 text-right whitespace-nowrap">
-						<button
-							type="button"
-							onclick={() => (selectedLog = log)}
-							class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium"
-						>
+						<Button variant="secondary" size="sm" onclick={() => (selectedLog = log)}>
 							JSON
-						</button>
+						</Button>
 					</td>
 				</tr>
 			{/each}
@@ -224,8 +202,8 @@
 <Modal
 	open={selectedLog !== null}
 	title={selectedLog ? `Log : ${selectedLog.action}` : ''}
-	maxWidth="max-w-xl"
-	onclose={() => (selectedLog = null)}
+	size="lg"
+	onClose={() => (selectedLog = null)}
 >
 	{#if selectedLog}
 		<pre class="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-xs text-slate-300 overflow-x-auto max-h-96">{JSON.stringify(selectedLog, null, 2)}</pre>

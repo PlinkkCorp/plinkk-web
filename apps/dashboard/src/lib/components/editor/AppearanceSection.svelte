@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { FormSelect, ToggleSwitch } from '@kotbo/ui';
+
 	export let plinkk: any;
 	export let themes: any = { builtIns: [], theme: [] };
 	export let onupdate: (field: string, value: any) => void = () => {};
@@ -74,15 +76,11 @@
 					<div class="text-sm font-medium text-slate-200">Badge Vérifié</div>
 					<p class="text-xs text-slate-500">Affiche le badge de vérification sous ton nom.</p>
 				</div>
-				<label class="relative inline-flex items-center cursor-pointer">
-					<input 
-						type="checkbox" 
-						checked={plinkk.showVerifiedBadge}
-						onchange={(e) => handleUpdate('showVerifiedBadge', e.currentTarget.checked)}
-						class="sr-only peer"
-					>
-					<div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-500"></div>
-				</label>
+				<ToggleSwitch
+					checked={!!plinkk.showVerifiedBadge}
+					onToggle={(v) => handleUpdate('showVerifiedBadge', v)}
+					ariaLabel="Badge Vérifié"
+				/>
 			</div>
 			
 			<div class="p-4 rounded-xl border border-slate-800 bg-slate-900/50 flex items-center justify-between gap-4">
@@ -90,15 +88,11 @@
 					<div class="text-sm font-medium text-slate-200">Badge Partenaire</div>
 					<p class="text-xs text-slate-500">Affiche le badge partenaire sous ton nom.</p>
 				</div>
-				<label class="relative inline-flex items-center cursor-pointer">
-					<input 
-						type="checkbox" 
-						checked={plinkk.showPartnerBadge}
-						onchange={(e) => handleUpdate('showPartnerBadge', e.currentTarget.checked)}
-						class="sr-only peer"
-					>
-					<div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-500"></div>
-				</label>
+				<ToggleSwitch
+					checked={!!plinkk.showPartnerBadge}
+					onToggle={(v) => handleUpdate('showPartnerBadge', v)}
+					ariaLabel="Badge Partenaire"
+				/>
 			</div>
 		</div>
 	</div>
@@ -129,27 +123,23 @@
 			<div class="text-sm font-medium text-slate-200">Thèmes de boutons</div>
 			<p class="text-xs text-slate-500">Permettre aux thèmes spécifiques (Amazon, Spotify, etc.) de s'appliquer aux liens.</p>
 		</div>
-		<label class="relative inline-flex items-center cursor-pointer">
-			<input 
-				type="checkbox" 
-				checked={plinkk.buttonThemeEnable !== 0}
-				onchange={(e) => handleUpdate('buttonThemeEnable', e.currentTarget.checked ? 1 : 0)}
-				class="sr-only peer"
-			>
-			<div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
-		</label>
+		<ToggleSwitch
+			checked={plinkk.buttonThemeEnable !== 0}
+			onToggle={(v) => handleUpdate('buttonThemeEnable', v ? 1 : 0)}
+			ariaLabel="Thèmes de boutons"
+		/>
 	</div>
 
 	<div class="pt-4 border-t border-slate-800">
-		<label class="block text-sm font-medium text-slate-300 mb-2">Police d'écriture</label>
-		<select 
+		<label for="font-family-select" class="block text-sm font-medium text-slate-300 mb-2">Police d'écriture</label>
+		<FormSelect
+			id="font-family-select"
 			value={plinkk.fontFamily || 'Inter'}
-			onchange={(e) => handleUpdate('fontFamily', e.currentTarget.value)}
-			class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition-all outline-none text-slate-200"
+			onchange={(e) => handleUpdate('fontFamily', (e.currentTarget as HTMLSelectElement).value)}
 		>
 			{#each fonts as f}
 				<option value={f}>{f}</option>
 			{/each}
-		</select>
+		</FormSelect>
 	</div>
 </div>

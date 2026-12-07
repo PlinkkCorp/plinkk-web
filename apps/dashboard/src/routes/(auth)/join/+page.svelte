@@ -1,6 +1,7 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { onMount } from "svelte";
+  import { Button, Callout, FormInput } from "@kotbo/ui";
   import type { ActionData, PageData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -117,12 +118,7 @@
       <p class="text-slate-400 text-sm mb-6">Entre ton email, on s'occupe du reste.</p>
 
       {#if displayError}
-        <div class="bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm rounded-xl px-4 py-3 mb-5 flex items-start gap-2">
-          <svg class="w-4 h-4 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span>{displayError}</span>
-        </div>
+        <Callout variant="danger" class="mb-5">{displayError}</Callout>
       {/if}
 
       <form
@@ -143,40 +139,24 @@
           };
         }}
       >
+        <input type="hidden" name="email" value={email} />
         <div class="mb-4">
-          <label for="email" class="block text-sm font-medium text-slate-300 mb-1.5">
-            Adresse email
-          </label>
-          <input
+          <FormInput
             type="email"
             id="email"
-            name="email"
+            label="Adresse email"
             bind:value={email}
             oninput={() => (clientError = null)}
             placeholder="toi@exemple.com"
             autocomplete="email"
             required
-            class="w-full bg-slate-800 border {clientError ? 'border-rose-500 focus:border-rose-500' : 'border-slate-700 focus:border-violet-500'} text-white placeholder-slate-500 rounded-xl px-4 py-3 text-sm focus:ring-1 focus:ring-violet-500 outline-none transition-colors"
+            className="w-full {clientError ? 'border-rose-500!' : ''}"
           />
         </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          class="w-full bg-violet-600 hover:bg-violet-500 active:bg-violet-700 disabled:opacity-60 text-white font-semibold rounded-xl py-3 text-sm transition-all duration-150 flex items-center justify-center gap-2"
-        >
-          <span>{loading ? "Envoi en cours…" : "Continuer"}</span>
-          {#if loading}
-            <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="white" stroke-width="4" />
-              <path class="opacity-75" fill="white" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-            </svg>
-          {:else}
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-          {/if}
-        </button>
+        <Button type="submit" variant="primary" fullWidth {loading} iconRight={loading ? "" : "arrow-right"}>
+          {loading ? "Envoi en cours…" : "Continuer"}
+        </Button>
       </form>
 
       <div class="flex items-center gap-3 my-5">
@@ -189,12 +169,9 @@
         <div bind:this={googleBtnContainer} class="mb-4 w-full min-h-[44px] flex justify-center"></div>
       {/if}
 
-      <a
-        href="/login"
-        class="block w-full text-center text-sm text-slate-400 hover:text-white transition-colors py-2.5 border border-slate-800 rounded-xl hover:border-slate-700"
-      >
+      <Button href="/login" variant="secondary" fullWidth>
         Se connecter avec un mot de passe
-      </a>
+      </Button>
     </div>
 
     <p class="text-center text-xs text-slate-500 mt-5">

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Button, FormInput, FormTextarea } from '@kotbo/ui';
+
 	export let plinkk: any;
 	export let user: any;
 	export let onupdate: (field: string, value: any) => void = () => {};
@@ -46,12 +48,11 @@
 				Lien du profil 
 				<span class="info-i" title="Lien externe vers ton profil principal">i</span>
 			</span>
-			<input 
+			<FormInput
 				type="url"
 				value={plinkk.profileLink || ''}
-				oninput={(e) => handleInput('profileLink', e.currentTarget.value)}
-				class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition-all outline-none text-slate-200 placeholder-slate-600"
-				placeholder="https://..." 
+				oninput={(e) => handleInput('profileLink', (e.currentTarget as HTMLInputElement).value)}
+				placeholder="https://..."
 			/>
 		</label>
 
@@ -90,11 +91,10 @@
 				Nom affiché 
 				<span class="info-i" title="Nom public visible sur ta page">i</span>
 			</span>
-			<input 
+			<FormInput
 				type="text"
 				value={plinkk.userName || user.userName || ''}
-				oninput={(e) => handleInput('userName', e.currentTarget.value)}
-				class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition-all outline-none text-slate-200" 
+				oninput={(e) => handleInput('userName', (e.currentTarget as HTMLInputElement).value)}
 			/>
 		</label>
 
@@ -134,25 +134,22 @@
 				<span class="info-i" title="URL d’une image carrée">i</span>
 			</span>
 			<div class="flex items-center gap-2">
-				<input 
-					type="url"
-					value={plinkk.profileImage || ''}
-					oninput={(e) => handleInput('profileImage', e.currentTarget.value)}
-					class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition-all outline-none text-slate-200" 
-				/>
+				<div class="flex-1">
+					<FormInput
+						type="url"
+						value={plinkk.profileImage || ''}
+						oninput={(e) => handleInput('profileImage', (e.currentTarget as HTMLInputElement).value)}
+					/>
+				</div>
 				<input type="file" id="upload-profileImage" accept="image/*" class="hidden" onchange={(e) => onFileChange(e, 'profileImage')} />
-				<button 
-					type="button" 
+				<Button
+					variant="primary"
+					size="md"
+					icon="upload"
 					onclick={() => triggerUpload('profileImage')}
-					class="shrink-0 px-3 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white transition-colors"
 					title="Uploader une image"
-				>
-					<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-						<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-						<polyline points="17 8 12 3 7 8" />
-						<line x1="12" y1="3" x2="12" y2="15" />
-					</svg>
-				</button>
+					aria-label="Uploader une image"
+				/>
 			</div>
 		</label>
 
@@ -186,18 +183,14 @@
 					</button>
 				</div>
 				<input type="file" id="upload-profileIcon" accept="image/*" class="hidden" onchange={(e) => onFileChange(e, 'profileIcon')} />
-				<button 
-					type="button" 
+				<Button
+					variant="primary"
+					size="md"
+					icon="upload"
 					onclick={() => triggerUpload('profileIcon')}
-					class="shrink-0 px-3 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white transition-colors"
 					title="Uploader une icône"
-				>
-					<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-						<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-						<polyline points="17 8 12 3 7 8" />
-						<line x1="12" y1="3" x2="12" y2="15" />
-					</svg>
-				</button>
+					aria-label="Uploader une icône"
+				/>
 			</div>
 		</label>
 
@@ -206,14 +199,12 @@
 				Description 
 				<span class="info-i" title="Courte bio affichée sur ta page">i</span>
 			</span>
-			<div class="relative">
-				<textarea 
-					value={plinkk.description || ''}
-					oninput={(e) => handleInput('description', e.currentTarget.value)}
-					rows="3"
-					class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/50 transition-all outline-none text-slate-200 resize-none"
-				></textarea>
-			</div>
+			<FormTextarea
+				value={plinkk.description || ''}
+				oninput={(e) => handleInput('description', (e.currentTarget as HTMLTextAreaElement).value)}
+				rows={3}
+				className="resize-none"
+			/>
 		</label>
 	</div>
 </div>

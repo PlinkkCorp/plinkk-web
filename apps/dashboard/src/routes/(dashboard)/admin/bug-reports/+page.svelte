@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import Modal from '$lib/components/Modal.svelte';
+	import { Button, FormSelect, FormTextarea, Modal } from '@kotbo/ui';
 	import AdminDataTable from '$lib/components/admin/AdminDataTable.svelte';
 	import AdminFilterBar from '$lib/components/admin/AdminFilterBar.svelte';
 	import AdminStatusBadge from '$lib/components/admin/AdminStatusBadge.svelte';
@@ -111,15 +111,12 @@
 
 	<AdminFilterBar bind:search searchPlaceholder="Rechercher par message ou utilisateur...">
 		{#snippet filters()}
-			<select
-				bind:value={statusFilter}
-				class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200"
-			>
+			<FormSelect bind:value={statusFilter} ariaLabel="Filtrer par statut">
 				<option value="ALL">Tous les statuts</option>
 				<option value="PENDING">En attente</option>
 				<option value="IN_PROGRESS">En cours</option>
 				<option value="RESOLVED">Résolus</option>
-			</select>
+			</FormSelect>
 		{/snippet}
 	</AdminFilterBar>
 
@@ -159,21 +156,13 @@
 					</td>
 					<td class="px-5 py-3.5 text-right whitespace-nowrap">
 						<div class="inline-flex items-center gap-2">
-							<button
-								type="button"
-								onclick={() => openThread(r.id, r.status)}
-								class="px-3 py-1.5 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 text-violet-300 text-xs font-medium border border-violet-500/30"
-							>
+							<Button variant="secondary" size="sm" onclick={() => openThread(r.id, r.status)}>
 								Ouvrir
-							</button>
+							</Button>
 							{#if r.status !== 'RESOLVED'}
-								<button
-									type="button"
-									onclick={() => updateStatus(r.id, 'RESOLVED')}
-									class="px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs font-medium border border-emerald-500/30"
-								>
+								<Button variant="primary" size="sm" onclick={() => updateStatus(r.id, 'RESOLVED')}>
 									Résoudre
-								</button>
+								</Button>
 							{/if}
 						</div>
 					</td>
@@ -186,28 +175,28 @@
 <Modal
 	open={selectedReport !== null}
 	title={selectedReport ? `Bug Report — ${selectedReport.user?.userName || 'Anonyme'}` : ''}
-	maxWidth="max-w-2xl"
-	onclose={() => (selectedId = null)}
+	size="lg"
+	onClose={() => (selectedId = null)}
 >
 	{#if selectedReport}
 		<div class="space-y-5">
 			<div class="flex items-center justify-between gap-3">
 				<AdminStatusBadge status={selectedReport.status} size="md" />
 				<div class="flex items-center gap-2">
-					<button
-						type="button"
+					<Button
+						variant="secondary"
+						size="sm"
 						onclick={() => updateStatus(selectedReport.id, 'IN_PROGRESS')}
-						class="px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20 text-xs font-medium"
 					>
 						En cours
-					</button>
-					<button
-						type="button"
+					</Button>
+					<Button
+						variant="primary"
+						size="sm"
 						onclick={() => updateStatus(selectedReport.id, 'RESOLVED')}
-						class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-medium"
 					>
 						Résolu
-					</button>
+					</Button>
 				</div>
 			</div>
 
@@ -229,29 +218,21 @@
 
 			{#if selectedReport.user}
 				<form onsubmit={sendReply} class="space-y-3 pt-3 border-t border-slate-800">
-					<textarea
+					<FormTextarea
 						bind:value={replyText}
-						rows="3"
-						required
+						rows={3}
 						placeholder="Écrire une réponse à l'utilisateur..."
-						class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder:text-slate-500"
-					></textarea>
+						ariaLabel="Réponse"
+					/>
 					<div class="flex items-center justify-between gap-3">
-						<select
-							bind:value={replyStatus}
-							class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200"
-						>
+						<FormSelect bind:value={replyStatus} ariaLabel="Statut après réponse">
 							<option value="IN_PROGRESS">Marquer En cours</option>
 							<option value="RESOLVED">Marquer Résolu</option>
 							<option value="PENDING">Laisser En attente</option>
-						</select>
-						<button
-							type="submit"
-							disabled={sending || !replyText.trim()}
-							class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold disabled:opacity-50"
-						>
+						</FormSelect>
+						<Button type="submit" variant="primary" size="sm" loading={sending} disabled={!replyText.trim()}>
 							{sending ? 'Envoi...' : 'Envoyer la réponse'}
-						</button>
+						</Button>
 					</div>
 				</form>
 			{/if}

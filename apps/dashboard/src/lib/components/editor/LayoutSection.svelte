@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Button } from '@kotbo/ui';
+
 	export let plinkk: any;
 	export let onupdate: (field: string, value: any) => void = () => {};
 
@@ -57,22 +59,22 @@
 				class="flex items-center gap-3 w-full rounded-xl border border-slate-800 bg-slate-900/50 px-3 py-3 select-none hover:border-slate-700 transition-colors {visible ? '' : 'opacity-50'}"
 			>
 				<div class="flex flex-col gap-1">
-					<button 
-						type="button" 
+					<Button
+						variant="ghost"
+						size="sm"
+						icon="chevron-up"
 						onclick={() => moveUp(i)}
 						disabled={i === 0}
-						class="text-slate-500 hover:text-white disabled:opacity-30"
-					>
-						<svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 15l-6-6-6 6"></path></svg>
-					</button>
-					<button 
-						type="button" 
+						aria-label="Monter"
+					/>
+					<Button
+						variant="ghost"
+						size="sm"
+						icon="chevron-down"
 						onclick={() => moveDown(i)}
 						disabled={i === order.length - 1}
-						class="text-slate-500 hover:text-white disabled:opacity-30"
-					>
-						<svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"></path></svg>
-					</button>
+						aria-label="Descendre"
+					/>
 				</div>
 
 				<div class="text-sm font-medium text-slate-200">

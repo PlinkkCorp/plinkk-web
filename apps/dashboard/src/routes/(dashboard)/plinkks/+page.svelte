@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto, invalidateAll } from '$app/navigation';
+	import { Button, Callout, ConfirmModal, EmptyState, InlineFeedback, Modal } from '@kotbo/ui';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import Modal from '$lib/components/Modal.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
 	let { data } = $props();
@@ -84,8 +84,7 @@
 		}
 	}
 
-	async function handleDelete(e: SubmitEvent) {
-		e.preventDefault();
+	async function handleDelete() {
 		if (!deleteTarget) return;
 
 		deleting = true;
@@ -156,51 +155,24 @@
 	<PageHeader title="Mes Plinkks" subtitle="Gérez vos pages et créez-en de nouvelles.">
 		{#snippet actions()}
 			{#if limitReached}
-				<a
-					href="/premium"
-					class="flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700/70 transition-colors"
-				>
-					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-						<path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-					</svg>
-					<span>Limite atteinte ({maxPages})</span>
-				</a>
+				<Button href="/premium" variant="secondary" icon="lock">
+					Limite atteinte ({maxPages})
+				</Button>
 			{:else}
-				<button
-					type="button"
-					onclick={openCreateModal}
-					class="flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-900/20 transition-all hover:scale-[1.02]"
-				>
-					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-						<line x1="12" y1="5" x2="12" y2="19" />
-						<line x1="5" y1="12" x2="19" y2="12" />
-					</svg>
-					<span>Créer un Plinkk</span>
-				</button>
+				<Button variant="primary" icon="add" onclick={openCreateModal}>
+					Créer un Plinkk
+				</Button>
 			{/if}
 		{/snippet}
 	</PageHeader>
 
 	{#if limitReached}
-		<div class="bg-gradient-to-r from-violet-900/40 to-fuchsia-900/40 border border-violet-500/30 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-			<div class="flex items-center gap-4 min-w-0">
-				<div class="p-3 bg-violet-600/20 rounded-xl text-violet-300 shrink-0">
-					<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-					</svg>
-				</div>
-				<div class="min-w-0">
-					<h3 class="font-bold text-white text-base sm:text-lg">Débloquez plus de pages Plinkk</h3>
-					<p class="text-slate-300 text-sm">Vous avez atteint la limite de votre plan ({maxPages}). Passez Premium pour créer plus de pages !</p>
-				</div>
-			</div>
-			<a
-				href="/premium"
-				class="px-6 py-2.5 bg-white text-violet-900 font-bold rounded-xl hover:bg-slate-200 transition-colors shadow-lg shadow-black/20 whitespace-nowrap text-sm text-center shrink-0"
-			>
-				Passer Premium
-			</a>
-		</div>
+		<Callout variant="info" title="Débloquez plus de pages Plinkk">
+			Vous avez atteint la limite de votre plan ({maxPages}). Passez Premium pour créer plus de pages !
+			{#snippet actions()}
+				<Button href="/premium" variant="primary" size="sm">Passer Premium</Button>
+			{/snippet}
+		</Callout>
 	{/if}
 
 	{#if plinkks.length > 0}
@@ -335,46 +307,37 @@
 							<span class="w-1 h-1 rounded-full bg-slate-700 shrink-0"></span>
 							<span class="truncate">{new Date(plinkk.createdAt).toLocaleDateString('fr-FR')}</span>
 						</div>
-						<a
+						<Button
 							href="/edit?plinkkId={encodeURIComponent(plinkk.id)}"
-							class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition-colors shrink-0"
+							variant="secondary"
+							size="sm"
 						>
 							Gérer
-						</a>
+						</Button>
 					</div>
 				</div>
 			{/each}
 		</div>
 	{:else}
-		<div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 sm:p-12 text-center">
-			<div class="w-20 h-20 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-6">
-				<svg class="w-10 h-10 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-					<path d="M12 5v14M5 12h14" />
-				</svg>
-			</div>
-			<h3 class="text-xl font-bold text-white mb-2">Aucun Plinkk</h3>
-			<p class="text-slate-400 mb-8 max-w-md mx-auto">
-				Vous n'avez pas encore créé de page Plinkk. Commencez dès maintenant pour partager vos liens !
-			</p>
-			<button
-				type="button"
-				onclick={openCreateModal}
-				class="px-6 py-3 text-sm font-medium rounded-xl bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-900/20 transition-all hover:scale-[1.02]"
-			>
-				Créer mon premier Plinkk
-			</button>
-		</div>
+		<EmptyState
+			icon="add"
+			title="Aucun Plinkk"
+			description="Vous n'avez pas encore créé de page Plinkk. Commencez dès maintenant pour partager vos liens !"
+			actionLabel="Créer mon premier Plinkk"
+			actionIcon="add"
+			onAction={openCreateModal}
+		/>
 	{/if}
 </div>
 
 <!-- Create Modal -->
-<Modal open={createOpen} title="Nouveau Plinkk" onclose={() => !creating && (createOpen = false)}>
+<Modal bind:open={createOpen} title="Nouveau Plinkk" onClose={() => !creating && (createOpen = false)}>
 	<form onsubmit={handleCreate} class="space-y-5">
 		{#if createError}
-			<div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-sm space-y-2">
-				<p>{createError}</p>
+			<div class="space-y-2">
+				<InlineFeedback error={createError} />
 				{#if showUpgradeHint}
-					<a href="/premium" class="inline-block font-semibold text-violet-300 hover:text-violet-200 underline">
+					<a href="/premium" class="inline-block text-sm font-semibold text-violet-300 hover:text-violet-200 underline">
 						Découvrir nos offres Premium →
 					</a>
 				{/if}
@@ -399,62 +362,35 @@
 		</div>
 
 		<div class="flex items-center justify-end gap-3 pt-2">
-			<button
-				type="button"
-				disabled={creating}
-				onclick={() => (createOpen = false)}
-				class="px-4 py-2.5 text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition-colors disabled:opacity-50"
-			>
+			<Button variant="secondary" disabled={creating} onclick={() => (createOpen = false)}>
 				Annuler
-			</button>
-			<button
-				type="submit"
-				disabled={creating}
-				class="px-4 py-2.5 text-sm font-medium rounded-xl bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-900/20 transition-colors disabled:opacity-50"
-			>
+			</Button>
+			<Button type="submit" variant="primary" loading={creating} disabled={creating}>
 				{creating ? 'Création...' : 'Créer'}
-			</button>
+			</Button>
 		</div>
 	</form>
 </Modal>
 
 <!-- Delete Modal -->
-<Modal
+<ConfirmModal
 	open={deleteTarget !== null}
 	title="Supprimer ce Plinkk ?"
-	subtitle="Cette action est irréversible."
-	onclose={() => !deleting && (deleteTarget = null)}
->
-	<form onsubmit={handleDelete} class="space-y-5">
-		<p class="text-slate-300 text-sm">
-			Êtes-vous sûr de vouloir supprimer <span class="font-bold text-white">{deleteTarget?.slug}</span> ? Toutes les données associées seront perdues.
-		</p>
-		<div class="flex items-center justify-end gap-3">
-			<button
-				type="button"
-				disabled={deleting}
-				onclick={() => (deleteTarget = null)}
-				class="px-4 py-2.5 text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition-colors disabled:opacity-50"
-			>
-				Annuler
-			</button>
-			<button
-				type="submit"
-				disabled={deleting}
-				class="px-4 py-2.5 text-sm font-medium rounded-xl bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-900/20 transition-colors disabled:opacity-50"
-			>
-				{deleting ? 'Suppression...' : 'Supprimer'}
-			</button>
-		</div>
-	</form>
-</Modal>
+	description="Êtes-vous sûr de vouloir supprimer « {deleteTarget?.slug ?? ''} » ? Toutes les données associées seront perdues."
+	variant="danger"
+	confirmLabel="Supprimer"
+	cancelLabel="Annuler"
+	loading={deleting}
+	onConfirm={handleDelete}
+	onCancel={() => !deleting && (deleteTarget = null)}
+/>
 
 <!-- Export Modal -->
 <Modal
 	open={exportTargetId !== null}
 	title="Exporter ce Plinkk"
 	subtitle="Choisissez les éléments à inclure."
-	onclose={() => !exporting && (exportTargetId = null)}
+	onClose={() => !exporting && (exportTargetId = null)}
 >
 	<form onsubmit={handleExport} class="space-y-4">
 		<div class="space-y-3">
@@ -473,24 +409,12 @@
 		</div>
 
 		<div class="flex items-center justify-end gap-3 pt-2">
-			<button
-				type="button"
-				disabled={exporting}
-				onclick={() => (exportTargetId = null)}
-				class="px-4 py-2.5 text-sm font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition-colors disabled:opacity-50"
-			>
+			<Button variant="secondary" disabled={exporting} onclick={() => (exportTargetId = null)}>
 				Annuler
-			</button>
-			<button
-				type="submit"
-				disabled={exporting}
-				class="px-4 py-2.5 text-sm font-medium rounded-xl bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/20 transition-colors flex items-center gap-2 disabled:opacity-50"
-			>
-				<span>{exporting ? 'Export...' : 'Télécharger'}</span>
-				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-				</svg>
-			</button>
+			</Button>
+			<Button type="submit" variant="primary" icon="cloud_download" loading={exporting} disabled={exporting}>
+				{exporting ? 'Export...' : 'Télécharger'}
+			</Button>
 		</div>
 	</form>
 </Modal>

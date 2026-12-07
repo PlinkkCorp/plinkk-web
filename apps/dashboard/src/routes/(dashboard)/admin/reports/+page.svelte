@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import PageHeader from '$lib/components/PageHeader.svelte';
+	import { Button, FormSelect } from '@kotbo/ui';
 	import AdminDataTable from '$lib/components/admin/AdminDataTable.svelte';
 	import AdminFilterBar from '$lib/components/admin/AdminFilterBar.svelte';
 	import AdminPagination from '$lib/components/admin/AdminPagination.svelte';
@@ -93,31 +94,31 @@
 
 	<AdminFilterBar>
 		{#snippet filters()}
-			<select
+			<FormSelect
 				bind:value={statusFilter}
 				onchange={() => {
 					page = 1;
 					fetchReports();
 				}}
-				class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200"
+				ariaLabel="Filtrer par statut"
 			>
 				<option value="ALL">Tous les statuts</option>
 				<option value="PENDING">En attente</option>
 				<option value="RESOLVED">Résolus</option>
 				<option value="DISMISSED">Ignorés</option>
-			</select>
+			</FormSelect>
 
-			<select
+			<FormSelect
 				bind:value={sort}
 				onchange={() => {
 					page = 1;
 					fetchReports();
 				}}
-				class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200"
+				ariaLabel="Tri"
 			>
 				<option value="desc">Plus récents</option>
 				<option value="asc">Plus anciens</option>
-			</select>
+			</FormSelect>
 		{/snippet}
 	</AdminFilterBar>
 
@@ -174,24 +175,24 @@
 					<td class="px-5 py-3.5 text-right whitespace-nowrap">
 						<div class="inline-flex items-center gap-1.5">
 							{#if r.status !== 'RESOLVED'}
-								<button
-									type="button"
+								<Button
+									variant="primary"
+									size="sm"
 									disabled={updatingId === r.id}
 									onclick={() => updateStatus(r.id, 'RESOLVED')}
-									class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs font-medium border border-emerald-500/30"
 								>
 									Résoudre
-								</button>
+								</Button>
 							{/if}
 							{#if r.status !== 'DISMISSED'}
-								<button
-									type="button"
+								<Button
+									variant="secondary"
+									size="sm"
 									disabled={updatingId === r.id}
 									onclick={() => updateStatus(r.id, 'DISMISSED')}
-									class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium"
 								>
 									Ignorer
-								</button>
+								</Button>
 							{/if}
 						</div>
 					</td>

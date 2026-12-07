@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button } from "@kotbo/ui";
   import Head from "$lib/components/Head.svelte";
 </script>
 
@@ -16,8 +17,8 @@
       disponible.
     </p>
     <div class="actions">
-      <a href="/" class="primary">Retour à l’accueil</a>
-      <a href="https://plinkk.fr" class="secondary">Aller sur Plinkk.fr</a>
+      <Button href="/" variant="primary">Retour à l’accueil</Button>
+      <Button href="https://plinkk.fr" variant="secondary">Aller sur Plinkk.fr</Button>
     </div>
   </section>
 </main>
@@ -72,31 +73,5 @@
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 1.5rem;
-  }
-
-  a {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    justify-content: center;
-    padding: 0.6rem 1.15rem;
-    border-radius: 0.75rem;
-    font-weight: 600;
-    text-decoration: none;
-    transition: opacity 0.2s ease;
-  }
-
-  a:hover {
-    opacity: 0.9;
-  }
-
-  .primary {
-    background: #8b5cf6;
-    color: #ffffff;
-  }
-
-  .secondary {
-    border: 1px solid rgb(148 163 184 / 25%);
-    color: #e2e8f0;
   }
 </style>

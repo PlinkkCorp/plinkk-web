@@ -1,6 +1,7 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { onMount } from "svelte";
+  import { Button, Callout, InlineFeedback } from "@kotbo/ui";
   import type { ActionData, PageData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -127,12 +128,7 @@
       </div>
 
       {#if displayError}
-        <div class="bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm rounded-xl px-4 py-3 mb-5 flex items-start gap-2">
-          <svg class="w-4 h-4 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span>{displayError}</span>
-        </div>
+        <Callout variant="danger" class="mb-5">{displayError}</Callout>
       {/if}
 
       <form
@@ -178,19 +174,9 @@
           {/each}
         </div>
 
-        <button
-          type="submit"
-          disabled={!isComplete || loading}
-          class="w-full bg-violet-600 hover:bg-violet-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-semibold rounded-xl py-3 text-sm transition-all duration-150 flex items-center justify-center gap-2"
-        >
-          <span>{loading ? "Vérification…" : "Vérifier"}</span>
-          {#if loading}
-            <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="white" stroke-width="4" />
-              <path class="opacity-75" fill="white" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-            </svg>
-          {/if}
-        </button>
+        <Button type="submit" variant="primary" fullWidth disabled={!isComplete || loading} {loading}>
+          {loading ? "Vérification…" : "Vérifier"}
+        </Button>
       </form>
 
       <form
@@ -220,7 +206,9 @@
       </form>
 
       {#if resentFlash}
-        <p class="text-emerald-400 text-xs text-center mt-3">✓ Email renvoyé !</p>
+        <div class="mt-3 flex justify-center">
+          <InlineFeedback message="Email renvoyé !" />
+        </div>
       {/if}
 
       <div class="mt-4 text-center">

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
+	import { Button, ConfirmModal, SectionCard } from '@kotbo/ui';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import Modal from '$lib/components/Modal.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
 	let { data } = $props();
@@ -105,20 +105,16 @@
 		subtitle="Choisissez votre formule et ajoutez des extensions à la carte."
 	>
 		{#snippet actions()}
-			<a
-				href="/premium"
-				class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium border border-slate-700"
-			>
-				← Retour aux offres
-			</a>
+			<Button href="/premium" variant="secondary" icon="arrow_back">
+				Retour aux offres
+			</Button>
 		{/snippet}
 	</PageHeader>
 
 	<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 		<div class="lg:col-span-8 space-y-6">
 			<!-- Plan selection -->
-			<div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
-				<h2 class="text-lg font-bold text-white">1. Formule de base</h2>
+			<SectionCard title="1. Formule de base">
 				<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 					{#each [
 						{ id: 'free', label: 'Gratuit', price: '0 €' },
@@ -138,11 +134,10 @@
 						</button>
 					{/each}
 				</div>
-			</div>
+			</SectionCard>
 
 			<!-- Extensions -->
-			<div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
-				<h2 class="text-lg font-bold text-white">2. Extensions modulables</h2>
+			<SectionCard title="2. Extensions modulables">
 				<div class="space-y-4">
 					<div class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-950/50 border border-slate-800">
 						<div>
@@ -150,21 +145,21 @@
 							<p class="text-xs text-slate-400">+1,99 €/mois par unité</p>
 						</div>
 						<div class="flex items-center gap-3">
-							<button
-								type="button"
+							<Button
+								variant="secondary"
+								size="sm"
 								onclick={() => (extraPlinkks = Math.max(0, extraPlinkks - 1))}
-								class="w-8 h-8 rounded-lg bg-slate-800 text-white hover:bg-slate-700"
 							>
 								-
-							</button>
+							</Button>
 							<span class="w-6 text-center font-bold text-white">{extraPlinkks}</span>
-							<button
-								type="button"
+							<Button
+								variant="secondary"
+								size="sm"
 								onclick={() => (extraPlinkks += 1)}
-								class="w-8 h-8 rounded-lg bg-slate-800 text-white hover:bg-slate-700"
 							>
 								+
-							</button>
+							</Button>
 						</div>
 					</div>
 
@@ -174,21 +169,21 @@
 							<p class="text-xs text-slate-400">+0,99 €/mois par pack</p>
 						</div>
 						<div class="flex items-center gap-3">
-							<button
-								type="button"
+							<Button
+								variant="secondary"
+								size="sm"
 								onclick={() => (extraRedirects = Math.max(0, extraRedirects - 1))}
-								class="w-8 h-8 rounded-lg bg-slate-800 text-white hover:bg-slate-700"
 							>
 								-
-							</button>
+							</Button>
 							<span class="w-6 text-center font-bold text-white">{extraRedirects}</span>
-							<button
-								type="button"
+							<Button
+								variant="secondary"
+								size="sm"
 								onclick={() => (extraRedirects += 1)}
-								class="w-8 h-8 rounded-lg bg-slate-800 text-white hover:bg-slate-700"
 							>
 								+
-							</button>
+							</Button>
 						</div>
 					</div>
 
@@ -198,94 +193,82 @@
 							<p class="text-xs text-slate-400">+0,99 €/mois par pack</p>
 						</div>
 						<div class="flex items-center gap-3">
-							<button
-								type="button"
+							<Button
+								variant="secondary"
+								size="sm"
 								onclick={() => (extraQrCodes = Math.max(0, extraQrCodes - 1))}
-								class="w-8 h-8 rounded-lg bg-slate-800 text-white hover:bg-slate-700"
 							>
 								-
-							</button>
+							</Button>
 							<span class="w-6 text-center font-bold text-white">{extraQrCodes}</span>
-							<button
-								type="button"
+							<Button
+								variant="secondary"
+								size="sm"
 								onclick={() => (extraQrCodes += 1)}
-								class="w-8 h-8 rounded-lg bg-slate-800 text-white hover:bg-slate-700"
 							>
 								+
-							</button>
+							</Button>
 						</div>
 					</div>
 				</div>
-			</div>
+			</SectionCard>
 		</div>
 
 		<!-- Summary -->
 		<div class="lg:col-span-4 space-y-4">
-			<div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-5">
-				<h2 class="text-lg font-bold text-white">Récapitulatif</h2>
-				<div class="space-y-2 text-sm">
-					<div class="flex justify-between text-slate-300">
-						<span>Formule</span>
-						<span class="font-semibold text-white capitalize">{selectedPlan}</span>
+			<SectionCard title="Récapitulatif">
+				<div class="space-y-5">
+					<div class="space-y-2 text-sm">
+						<div class="flex justify-between text-slate-300">
+							<span>Formule</span>
+							<span class="font-semibold text-white capitalize">{selectedPlan}</span>
+						</div>
+						<div class="flex justify-between text-slate-300">
+							<span>Extensions</span>
+							<span class="font-semibold text-white">
+								{extensionsMonthly.toFixed(2).replace('.', ',')} €/mois
+							</span>
+						</div>
+						<div class="pt-3 border-t border-slate-800 flex justify-between text-base font-bold text-white">
+							<span>Total estimé</span>
+							<span>{totalDisplay} €</span>
+						</div>
 					</div>
-					<div class="flex justify-between text-slate-300">
-						<span>Extensions</span>
-						<span class="font-semibold text-white">
-							{extensionsMonthly.toFixed(2).replace('.', ',')} €/mois
-						</span>
-					</div>
-					<div class="pt-3 border-t border-slate-800 flex justify-between text-base font-bold text-white">
-						<span>Total estimé</span>
-						<span>{totalDisplay} €</span>
-					</div>
-				</div>
 
-				<button
-					type="button"
-					disabled={submitting}
-					onclick={handleApply}
-					class="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-semibold text-sm shadow-lg hover:shadow-violet-900/40 transition-all disabled:opacity-50"
-				>
-					{submitting ? 'Traitement...' : 'Valider et continuer'}
-				</button>
-
-				{#if data.subscription.isPremium && data.subscription.premiumSource === 'STRIPE'}
-					<button
-						type="button"
-						onclick={() => (cancelModalOpen = true)}
-						class="w-full py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-semibold transition-colors"
+					<Button
+						variant="primary"
+						fullWidth
+						loading={submitting}
+						disabled={submitting}
+						onclick={handleApply}
 					>
-						Résilier mon abonnement
-					</button>
-				{/if}
-			</div>
+						{submitting ? 'Traitement...' : 'Valider et continuer'}
+					</Button>
+
+					{#if data.subscription.isPremium && data.subscription.premiumSource === 'STRIPE'}
+						<Button
+							variant="danger"
+							size="sm"
+							fullWidth
+							onclick={() => (cancelModalOpen = true)}
+						>
+							Résilier mon abonnement
+						</Button>
+					{/if}
+				</div>
+			</SectionCard>
 		</div>
 	</div>
 </div>
 
-<Modal
-	open={cancelModalOpen}
+<ConfirmModal
+	bind:open={cancelModalOpen}
 	title="Résilier l'abonnement"
-	onclose={() => (cancelModalOpen = false)}
->
-	<p class="text-sm text-slate-300">
-		Votre abonnement restera actif jusqu'à la fin de la période facturée en cours, puis ne sera pas renouvelé.
-	</p>
-	{#snippet footer()}
-		<button
-			type="button"
-			onclick={() => (cancelModalOpen = false)}
-			class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium"
-		>
-			Annuler
-		</button>
-		<button
-			type="button"
-			disabled={cancelling}
-			onclick={handleCancelSubscription}
-			class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold disabled:opacity-50"
-		>
-			{cancelling ? 'Résiliation...' : 'Confirmer la résiliation'}
-		</button>
-	{/snippet}
-</Modal>
+	description="Votre abonnement restera actif jusqu'à la fin de la période facturée en cours, puis ne sera pas renouvelé."
+	variant="danger"
+	confirmLabel="Confirmer la résiliation"
+	cancelLabel="Annuler"
+	loading={cancelling}
+	onConfirm={handleCancelSubscription}
+	onCancel={() => (cancelModalOpen = false)}
+/>

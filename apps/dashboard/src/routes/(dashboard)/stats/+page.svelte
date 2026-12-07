@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { Button, FormInput, FormSelect, SectionCard, StatTile, Tabs } from '@kotbo/ui';
 	import PageHeader from '$lib/components/PageHeader.svelte';
-	import StatCard from '$lib/components/StatCard.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 
 	let { data } = $props();
@@ -291,139 +291,127 @@
 	>
 		{#snippet actions()}
 			{#if pages.length > 1}
-				<select
+				<FormSelect
 					value={plinkk?.id || ''}
+					ariaLabel="Sélectionner un Plinkk"
 					onchange={(e) => {
 						const val = (e.currentTarget as HTMLSelectElement).value;
 						goto(val ? `/stats?plinkkId=${encodeURIComponent(val)}` : '/stats');
 					}}
-					class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 text-sm outline-none"
 				>
 					{#each pages as p (p.id)}
 						<option value={p.id}>{p.name || p.slug} ({p.slug})</option>
 					{/each}
-				</select>
+				</FormSelect>
 			{/if}
-			<button
-				type="button"
-				onclick={exportLinksCsv}
-				class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium border border-slate-700 transition-colors"
-			>
+			<Button variant="secondary" icon="cloud_download" onclick={exportLinksCsv}>
 				Exporter CSV
-			</button>
+			</Button>
 		{/snippet}
 	</PageHeader>
 
 	<!-- Tabs -->
-	<div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-1.5 overflow-x-auto no-scrollbar">
-		<div class="flex items-center gap-1 min-w-max">
-			{#each [
-				{ id: 'overview', label: 'Vue générale' },
-				{ id: 'trends', label: 'Tendances' },
-				{ id: 'links', label: 'Liens' },
-				{ id: 'redirects', label: 'Redirections' },
-				{ id: 'qrcodes', label: 'QR Codes' }
-			] as t (t.id)}
-				<button
-					type="button"
-					onclick={() => (activeTab = t.id as StatsTab)}
-					class="px-4 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap {activeTab === t.id
-						? 'bg-violet-600 text-white shadow-lg shadow-violet-900/20'
-						: 'text-slate-400 hover:text-white hover:bg-slate-800/60'}"
-				>
-					{t.label}
-				</button>
-			{/each}
-		</div>
-	</div>
+	<Tabs
+		tabs={[
+			{ id: 'overview', label: 'Vue générale' },
+			{ id: 'trends', label: 'Tendances' },
+			{ id: 'links', label: 'Liens' },
+			{ id: 'redirects', label: 'Redirections' },
+			{ id: 'qrcodes', label: 'QR Codes' }
+		]}
+		active={activeTab}
+		onchange={(id) => (activeTab = id as StatsTab)}
+		label="Sections statistiques"
+	/>
 
 	{#if activeTab === 'overview'}
 		<div class="space-y-6">
 			<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-				<StatCard label="Vues totales" value={fmt.format(data.totalViews)} />
-				<StatCard label="Clics totaux" value={fmt.format(data.totalClicks)} />
-				<StatCard label="Moyenne / lien" value={fmt.format(avgPerLink)} />
-				<StatCard
-					label="Top lien"
+				<StatTile icon="visibility" variant="primary" value={fmt.format(data.totalViews)} label="Vues totales" />
+				<StatTile icon="MousePointerClick" variant="success" value={fmt.format(data.totalClicks)} label="Clics totaux" />
+				<StatTile icon="chartlineup" variant="neutral" value={fmt.format(avgPerLink)} label="Moyenne / lien" />
+				<StatTile
+					icon="Award"
+					variant="warning"
 					value={topLink ? topLink.title || topLink.url : '—'}
-					subtext={topLink ? `${fmt.format(topLink.clicks)} clics` : 'Aucun lien'}
+					label={topLink ? `Top lien (${fmt.format(topLink.clicks)} clics)` : 'Top lien'}
 				/>
 			</div>
 
-			<div class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
-				<div class="flex items-center justify-between mb-4">
-					<h2 class="text-lg font-bold text-white">Vues des 30 derniers jours</h2>
+			<SectionCard title="Vues des 30 derniers jours">
+				{#snippet actions()}
 					<span class="text-xs text-slate-400">Rétention : {data.maxStatsDays}j</span>
-				</div>
+				{/snippet}
 				<div class="h-72 sm:h-80">
 					<canvas bind:this={overviewCanvas}></canvas>
 				</div>
-			</div>
+			</SectionCard>
 		</div>
 
 	{:else if activeTab === 'trends'}
 		<div class="space-y-6">
-			<div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-wrap items-end gap-4">
-				<div>
-					<label for="tr-from" class="block text-xs text-slate-400 mb-1">Du</label>
-					<input id="tr-from" type="date" bind:value={trendsFrom} class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-sm" />
+			<SectionCard>
+				<div class="flex flex-wrap items-end gap-4">
+					<div>
+						<label for="tr-from" class="block text-xs text-slate-400 mb-1">Du</label>
+						<FormInput id="tr-from" type="date" bind:value={trendsFrom} />
+					</div>
+					<div>
+						<label for="tr-to" class="block text-xs text-slate-400 mb-1">Au</label>
+						<FormInput id="tr-to" type="date" bind:value={trendsTo} />
+					</div>
+					<div>
+						<label for="tr-gran" class="block text-xs text-slate-400 mb-1">Granularité</label>
+						<FormSelect id="tr-gran" bind:value={trendsGranularity}>
+							<option value="day">Jour</option>
+							<option value="hour">Heure</option>
+						</FormSelect>
+					</div>
+					<Button
+						variant="primary"
+						loading={loadingTrends}
+						disabled={loadingTrends}
+						onclick={loadTrends}
+					>
+						{loadingTrends ? 'Chargement...' : 'Actualiser'}
+					</Button>
 				</div>
-				<div>
-					<label for="tr-to" class="block text-xs text-slate-400 mb-1">Au</label>
-					<input id="tr-to" type="date" bind:value={trendsTo} class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-sm" />
-				</div>
-				<div>
-					<label for="tr-gran" class="block text-xs text-slate-400 mb-1">Granularité</label>
-					<select id="tr-gran" bind:value={trendsGranularity} class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-sm">
-						<option value="day">Jour</option>
-						<option value="hour">Heure</option>
-					</select>
-				</div>
-				<button
-					type="button"
-					disabled={loadingTrends}
-					onclick={loadTrends}
-					class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium disabled:opacity-50"
-				>
-					{loadingTrends ? 'Chargement...' : 'Actualiser'}
-				</button>
-			</div>
+			</SectionCard>
 
 			<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-				<div class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
-					<h3 class="text-base font-bold text-white mb-4">Vues</h3>
+				<SectionCard title="Vues">
 					<div class="h-72"><canvas bind:this={trendsViewsCanvas}></canvas></div>
-				</div>
-				<div class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
-					<h3 class="text-base font-bold text-white mb-4">Clics</h3>
+				</SectionCard>
+				<SectionCard title="Clics">
 					<div class="h-72"><canvas bind:this={trendsClicksCanvas}></canvas></div>
-				</div>
+				</SectionCard>
 			</div>
 		</div>
 
 	{:else if activeTab === 'links'}
 		<div class="space-y-6">
-			<div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-				<div>
-					<label for="lk-search" class="block text-xs text-slate-400 mb-1">Rechercher</label>
-					<input id="lk-search" type="text" bind:value={linkSearch} placeholder="Titre ou URL..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-sm" />
+			<SectionCard>
+				<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+					<div>
+						<label for="lk-search" class="block text-xs text-slate-400 mb-1">Rechercher</label>
+						<FormInput id="lk-search" type="text" bind:value={linkSearch} placeholder="Titre ou URL..." icon="search" />
+					</div>
+					<div>
+						<label for="lk-min" class="block text-xs text-slate-400 mb-1">Clics minimum</label>
+						<FormInput id="lk-min" type="number" bind:value={linkMinClicks} />
+					</div>
+					<div>
+						<label for="lk-top" class="block text-xs text-slate-400 mb-1">Afficher top</label>
+						<FormInput id="lk-top" type="number" bind:value={linkTopN} />
+					</div>
 				</div>
-				<div>
-					<label for="lk-min" class="block text-xs text-slate-400 mb-1">Clics minimum</label>
-					<input id="lk-min" type="number" min="0" bind:value={linkMinClicks} class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-sm" />
-				</div>
-				<div>
-					<label for="lk-top" class="block text-xs text-slate-400 mb-1">Afficher top</label>
-					<input id="lk-top" type="number" min="1" max="100" bind:value={linkTopN} class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-sm" />
-				</div>
-			</div>
+			</SectionCard>
 
-			<div class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
-				<h3 class="text-base font-bold text-white mb-4">Performance des liens</h3>
+			<SectionCard title="Performance des liens">
 				<div class="h-72"><canvas bind:this={linksCanvas}></canvas></div>
-			</div>
+			</SectionCard>
 
-			<div class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden">
+			<SectionCard flush>
 				<div class="overflow-x-auto">
 					<table class="w-full text-left border-collapse">
 						<thead>
@@ -448,22 +436,21 @@
 						</tbody>
 					</table>
 				</div>
-			</div>
+			</SectionCard>
 		</div>
 
 	{:else if activeTab === 'redirects'}
 		<div class="space-y-6">
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-				<StatCard label="Clics sur redirections" value={fmt.format(data.totalRedirectClicks)} />
-				<StatCard label="Nombre de redirections" value={redirects.length} />
+				<StatTile icon="MousePointerClick" variant="primary" value={fmt.format(data.totalRedirectClicks)} label="Clics sur redirections" />
+				<StatTile icon="Link" variant="neutral" value={redirects.length} label="Nombre de redirections" />
 			</div>
 
-			<div class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
-				<h3 class="text-base font-bold text-white mb-4">Clics des 30 derniers jours</h3>
+			<SectionCard title="Clics des 30 derniers jours">
 				<div class="h-72"><canvas bind:this={redirectsCanvas}></canvas></div>
-			</div>
+			</SectionCard>
 
-			<div class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden">
+			<SectionCard flush>
 				<div class="overflow-x-auto">
 					<table class="w-full text-left border-collapse">
 						<thead>
@@ -488,26 +475,27 @@
 						</tbody>
 					</table>
 				</div>
-			</div>
+			</SectionCard>
 		</div>
 
 	{:else if activeTab === 'qrcodes'}
 		<div class="space-y-6">
 			<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-				<StatCard label="Scans totaux" value={fmt.format(data.totalQrScans)} />
-				<StatCard label="QR Codes" value={qrCodes.length} />
-				<StatCard
-					label="Moyenne / QR"
+				<StatTile icon="ScanLine" variant="primary" value={fmt.format(data.totalQrScans)} label="Scans totaux" />
+				<StatTile icon="QrCode" variant="neutral" value={qrCodes.length} label="QR Codes" />
+				<StatTile
+					icon="chartlineup"
+					variant="success"
 					value={qrCodes.length ? fmt.format(Math.round(data.totalQrScans / qrCodes.length)) : 0}
+					label="Moyenne / QR"
 				/>
 			</div>
 
-			<div class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
-				<h3 class="text-base font-bold text-white mb-4">Scans des 30 derniers jours</h3>
+			<SectionCard title="Scans des 30 derniers jours">
 				<div class="h-72"><canvas bind:this={qrCanvas}></canvas></div>
-			</div>
+			</SectionCard>
 
-			<div class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden">
+			<SectionCard flush>
 				<div class="overflow-x-auto">
 					<table class="w-full text-left border-collapse">
 						<thead>
@@ -538,7 +526,7 @@
 						</tbody>
 					</table>
 				</div>
-			</div>
+			</SectionCard>
 		</div>
 	{/if}
 </div>

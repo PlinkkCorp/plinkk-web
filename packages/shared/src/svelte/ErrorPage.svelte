@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Button } from "@kotbo/ui";
+
 	type Props = {
 		status: number;
 		message?: string;
@@ -33,7 +35,7 @@
 		<p class="error-code">{status}</p>
 		<h1 id="error-title">{title}</h1>
 		<p class="error-description">{description}</p>
-		<a class="home-link" href={homeHref}>Retour à l’accueil</a>
+		<Button href={homeHref} variant="primary">Retour à l’accueil</Button>
 	</section>
 </main>
 
@@ -82,29 +84,5 @@
 		color: #cbd5e1;
 		line-height: 1.65;
 		overflow-wrap: anywhere;
-	}
-
-	.home-link {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		justify-content: center;
-		padding: 0.7rem 1.25rem;
-		border-radius: 0.75rem;
-		color: #fff;
-		font-weight: 600;
-		text-decoration: none;
-		background: linear-gradient(110deg, #7c3aed, #c026d3);
-		transition: filter 150ms ease, transform 150ms ease;
-	}
-
-	.home-link:hover {
-		filter: brightness(1.12);
-		transform: translateY(-1px);
-	}
-
-	.home-link:focus-visible {
-		outline: 3px solid #c4b5fd;
-		outline-offset: 3px;
 	}
 </style>

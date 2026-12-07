@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button, EmptyState, FormInput, FormSelect } from '@kotbo/ui';
 	import Head from '$lib/components/Head.svelte';
 	import Avatar from '$lib/components/Avatar.svelte';
 	import type { PageData } from './$types';
@@ -61,24 +62,31 @@
 		</div>
 
 		<div class="w-full md:w-auto flex flex-col sm:flex-row gap-3">
-			<div class="relative flex-1 min-w-75">
-				<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-					<svg class="h-5 w-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-					</svg>
-				</div>
-				<input bind:value={searchQuery} type="text" placeholder="Rechercher (nom, @id, email)" class="block w-full pl-10 pr-12 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all sm:text-sm" />
+			<div class="flex-1 min-w-75">
+				<FormInput
+					bind:value={searchQuery}
+					type="text"
+					icon="search"
+					placeholder="Rechercher (nom, @id, email)"
+					className="w-full"
+				/>
 			</div>
 			<div class="flex gap-3">
-				<select bind:value={sortBy} class="bg-slate-900 border border-slate-800 text-slate-200 text-sm rounded-xl focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5">
+				<FormSelect bind:value={sortBy} ariaLabel="Trier par" className="w-full">
 					<option value="name-asc">Nom (A→Z)</option>
 					<option value="name-desc">Nom (Z→A)</option>
 					<option value="id-asc">@Id (A→Z)</option>
 					<option value="id-desc">@Id (Z→A)</option>
-				</select>
-				<button on:click={() => { searchQuery = ''; sortBy = 'name-asc'; }} class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium rounded-xl transition-colors border border-slate-700">
+				</FormSelect>
+				<Button
+					variant="secondary"
+					onclick={() => {
+						searchQuery = '';
+						sortBy = 'name-asc';
+					}}
+				>
 					Réinitialiser
-				</button>
+				</Button>
 			</div>
 		</div>
 	</div>
@@ -89,11 +97,11 @@
 	</div>
 
 	{#if sortedPlinkks.length === 0}
-		<div class="rounded-3xl border border-dashed border-slate-800 bg-slate-900/50 p-12 text-center space-y-3">
-			<div class="text-4xl mb-2">🫥</div>
-			<h3 class="text-lg font-medium text-slate-200">Aucun Plinkks pour le moment</h3>
-			<p class="text-sm text-slate-500">Les Plinkks publics s’afficheront ici.</p>
-		</div>
+		<EmptyState
+			title="Aucun Plinkks pour le moment"
+			description="Les Plinkks publics s’afficheront ici."
+			reason="nothing-matches"
+		/>
 	{:else}
 		<ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
 			{#each sortedPlinkks as plinkk}
@@ -120,14 +128,17 @@
 							</div>
 						</div>
 						<div class="mt-4 flex items-center gap-2">
-							<a href="/p/{plinkk.slug}" class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white text-slate-950 hover:bg-slate-200 text-xs font-bold transition-colors">
+							<Button href="/p/{plinkk.slug}" variant="primary" size="sm" class="flex-1">
 								Voir
-							</a>
-							<button type="button" aria-label="Copier le lien" on:click={() => copyToClipboard(plinkk.slug)} class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-white border border-white/10 transition-colors">
-								<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-								</svg>
-							</button>
+							</Button>
+							<Button
+								type="button"
+								variant="secondary"
+								size="sm"
+								aria-label="Copier le lien"
+								icon="copy"
+								onclick={() => copyToClipboard(plinkk.slug)}
+							/>
 						</div>
 					</div>
 				</li>

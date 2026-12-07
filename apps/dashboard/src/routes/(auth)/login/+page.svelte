@@ -13,6 +13,19 @@
   let email = $state("");
   let password = $state("");
   let googleBtnContainer = $state<HTMLDivElement | null>(null);
+  let isDark = $state(false);
+
+  function toggleTheme() {
+    isDark = !isDark;
+    const next = isDark ? "dark" : "light";
+    try {
+      localStorage.setItem("plinkk-theme", next);
+    } catch {
+      // ignore storage errors
+    }
+    document.documentElement.classList.toggle("dark", isDark);
+    document.documentElement.dataset.theme = next;
+  }
 
   $effect(() => {
     email = form?.email || data.email || "";
@@ -50,6 +63,7 @@
   }
 
   onMount(() => {
+    isDark = document.documentElement.classList.contains("dark");
     if (!data.googleClientId) return;
 
     const initGoogle = () => {
@@ -72,7 +86,7 @@
       g.accounts.id.renderButton(googleBtnContainer, {
         type: "standard",
         shape: "rectangular",
-        theme: "filled_black",
+        theme: "outline",
         text: "continue_with",
         size: "large",
         logo_alignment: "left",
@@ -98,17 +112,29 @@
   <title>Connexion — Plinkk</title>
 </svelte:head>
 
-<div class="fixed inset-0 overflow-hidden pointer-events-none">
-  <div class="absolute w-150 h-150 bg-violet-600/30 -top-48 -left-48 blur-[80px] rounded-full animate-float"></div>
-  <div class="absolute w-125 h-125 bg-indigo-600/20 top-1/4 right-0 blur-[80px] rounded-full animate-float-delayed"></div>
-  <div class="absolute w-100 h-100 bg-fuchsia-600/20 bottom-0 left-1/4 blur-[80px] rounded-full animate-pulse opacity-50"></div>
-</div>
+<main class="relative min-h-screen flex items-center justify-center p-4 sm:p-6 bg-[#F7F7F8] dark:bg-[#09090B] text-[#111113] dark:text-[#FAFAFA] font-sans overflow-x-clip">
+  <button
+    type="button"
+    onclick={toggleTheme}
+    aria-label={isDark ? "Passer en mode clair" : "Passer en mode sombre"}
+    class="fixed top-4 right-4 z-20 inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#E4E4E7] dark:border-[#27272D] bg-[#FFFFFF] dark:bg-[#16161A] text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#F1F1F4] dark:hover:bg-[#202026] hover:text-[#111113] dark:hover:text-[#FAFAFA] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6]"
+  >
+    {#if isDark}
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="4" />
+        <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+      </svg>
+    {:else}
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+      </svg>
+    {/if}
+  </button>
 
-<main class="relative min-h-screen flex items-center justify-center p-4 sm:p-6 bg-slate-950 text-white font-sans overflow-x-clip">
-  <div class="w-full max-w-md min-w-0">
+  <div class="relative w-full max-w-md min-w-0">
     <a
       href="https://plinkk.fr"
-      class="inline-flex items-center gap-2 text-slate-400 hover:text-white text-sm font-medium mb-6 transition-colors group"
+      class="inline-flex items-center gap-2 text-[#52525B] dark:text-[#A1A1AA] hover:text-[#111113] dark:hover:text-[#FAFAFA] text-sm font-medium mb-6 transition-colors group rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6]"
     >
       <svg
         class="h-4 w-4 transition-transform group-hover:-translate-x-1"
@@ -122,25 +148,25 @@
     </a>
 
     <div class="text-center mb-8">
-      <a href="/" class="inline-flex items-center gap-3 group">
-        <div class="relative">
-          <div class="absolute inset-0 bg-linear-to-r from-violet-600 to-indigo-600 rounded-2xl blur-lg opacity-50 group-hover:opacity-75 transition-opacity"></div>
-          <img
-            src="https://cdn.plinkk.fr/plinkk-image/logo.svg"
-            alt="Plinkk"
-            class="relative h-12 w-12 rounded-2xl shadow-2xl"
-          />
-        </div>
-        <span class="text-2xl font-bold bg-linear-to-r from-white to-slate-300 bg-clip-text text-transparent">
+      <a
+        href="/"
+        class="inline-flex items-center gap-3 group rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6]"
+      >
+        <img
+          src="https://cdn.plinkk.fr/plinkk-image/logo.svg"
+          alt="Plinkk"
+          class="h-11 w-11 rounded-lg border border-[#E4E4E7] dark:border-[#27272D] bg-[#FFFFFF] dark:bg-[#16161A] p-0.5 shadow-[0_1px_2px_rgba(17,17,19,0.04)] transition-colors group-hover:border-[#D4D4D8] dark:group-hover:border-[#3F3F46]"
+        />
+        <span class="text-2xl font-bold tracking-[-0.025em] text-[#111113] dark:text-[#FAFAFA]">
           Plinkk
         </span>
       </a>
-      <p class="mt-4 text-slate-400 text-sm">Créez votre page de liens personnalisée</p>
+      <p class="mt-3 text-[#52525B] dark:text-[#A1A1AA] text-sm">Créez votre page de liens personnalisée</p>
     </div>
 
-    <div class="bg-slate-900/80 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl overflow-hidden">
-      <div class="border-b border-white/10">
-        <div class="py-4 text-center text-sm font-semibold text-white border-b-2 border-violet-500">
+    <div class="bg-[#FFFFFF] dark:bg-[#16161A] border border-[#E4E4E7] dark:border-[#27272D] rounded-lg shadow-[0_1px_2px_rgba(17,17,19,0.04)] overflow-hidden">
+      <div class="border-b border-[#ECECEF] dark:border-[#1F1F24]">
+        <div class="py-4 text-center text-sm font-semibold text-[#111113] dark:text-[#FAFAFA] border-b-2 border-[#2563EB] dark:border-[#3B82F6]">
           Connexion
         </div>
       </div>
@@ -157,10 +183,10 @@
 
               <div class="relative py-1">
                 <div class="absolute inset-0 flex items-center">
-                  <div class="w-full border-t border-white/10"></div>
+                  <div class="w-full border-t border-[#ECECEF] dark:border-[#27272D]"></div>
                 </div>
-                <div class="relative flex justify-center text-xs uppercase">
-                  <span class="bg-slate-900 px-3 text-slate-500">ou</span>
+                <div class="relative flex justify-center text-xs">
+                  <span class="bg-[#FFFFFF] dark:bg-[#16161A] px-3 text-[#71717A]">ou</span>
                 </div>
               </div>
             {/if}
@@ -222,12 +248,12 @@
 
             <div class="space-y-5">
               <div class="space-y-1">
-                <p class="text-xs uppercase tracking-wider text-slate-500">Connexion par mot de passe</p>
-                <p class="text-sm text-slate-300 truncate">{email}</p>
+                <p class="text-xs font-medium text-[#71717A]">Connexion par mot de passe</p>
+                <p class="text-sm text-[#111113] dark:text-[#FAFAFA] truncate font-medium">{email}</p>
               </div>
 
               <div class="space-y-2">
-                <label for="password" class="block text-sm font-medium text-slate-300">
+                <label for="password" class="block text-sm font-medium text-[#52525B] dark:text-[#A1A1AA]">
                   Mot de passe
                 </label>
                 <div class="relative">
@@ -244,7 +270,7 @@
                     type="button"
                     aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                     onclick={() => (showPassword = !showPassword)}
-                    class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-500 hover:text-slate-300 transition-colors"
+                    class="absolute inset-y-0 right-0 pr-4 flex items-center text-[#71717A] hover:text-[#111113] dark:hover:text-[#FAFAFA] transition-colors focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6] rounded-r-md"
                   >
                     {#if showPassword}
                       <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -264,13 +290,13 @@
                 <button
                   type="button"
                   onclick={() => (stepOverride = "choice")}
-                  class="text-xs text-slate-400 hover:text-slate-300 transition-colors"
+                  class="text-xs text-[#52525B] dark:text-[#A1A1AA] hover:text-[#111113] dark:hover:text-[#FAFAFA] transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6]"
                 >
                   Changer d'email
                 </button>
                 <a
                   href="/auth/forgot-password"
-                  class="text-xs text-violet-400 hover:text-violet-300 transition-colors"
+                  class="text-xs text-[#1D4ED8] dark:text-[#60A5FA] hover:text-[#1E40AF] dark:hover:text-[#93C5FD] font-medium transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6]"
                 >
                   Mot de passe oublié ?
                 </a>
@@ -288,11 +314,11 @@
         {/if}
 
         <div class="text-center pt-2">
-          <p class="text-sm text-slate-400">
+          <p class="text-sm text-[#52525B] dark:text-[#A1A1AA]">
             Pas encore de compte ?
             <a
               href="/join"
-              class="text-violet-400 hover:text-violet-300 font-medium ml-1 transition-colors underline underline-offset-2"
+              class="text-[#1D4ED8] dark:text-[#60A5FA] hover:text-[#1E40AF] dark:hover:text-[#93C5FD] font-medium ml-1 transition-colors underline underline-offset-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6]"
             >
               Continuer avec Email (OTP)
             </a>
@@ -302,29 +328,16 @@
     </div>
 
     <div class="mt-8 text-center">
-      <p class="text-xs text-slate-500">© 2026 Plinkk. Tous droits réservés.</p>
+      <p class="text-xs text-[#71717A]">© 2026 Plinkk. Tous droits réservés.</p>
     </div>
   </div>
 </main>
 
 <style>
-  @keyframes float {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-20px) rotate(5deg); }
-  }
-  @keyframes float-delayed {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-15px) rotate(-5deg); }
-  }
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
-  }
-  .animate-float-delayed {
-    animation: float-delayed 7s ease-in-out infinite;
-    animation-delay: 1s;
-  }
-  :global(.animate-shake) {
-    animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.animate-shake) {
+      animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
   }
   @keyframes shake {
     0%, 100% { transform: translateX(0); }

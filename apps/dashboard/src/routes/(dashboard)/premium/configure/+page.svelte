@@ -125,12 +125,12 @@
 						<button
 							type="button"
 							onclick={() => (selectedPlan = opt.id as typeof selectedPlan)}
-							class="p-4 rounded-2xl border text-left transition-all {selectedPlan === opt.id
-								? 'bg-violet-500/15 border-violet-500 ring-1 ring-violet-500'
-								: 'bg-slate-950/50 border-slate-800 hover:border-slate-700'}"
+							class="p-4 rounded-md border text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6] {selectedPlan === opt.id
+								? 'bg-[#EFF6FF] dark:bg-[#3B82F6]/[0.14] border-[#2563EB] dark:border-[#3B82F6] ring-1 ring-[#2563EB]/20 dark:ring-[#3B82F6]/30'
+								: 'bg-[#F7F7F8] dark:bg-[#111114] border-[#E4E4E7] dark:border-[#27272D] hover:border-[#D4D4D8] dark:hover:border-[#3F3F46] hover:bg-[#F1F1F4] dark:hover:bg-[#202026]'}"
 						>
-							<div class="font-semibold text-white text-sm">{opt.label}</div>
-							<div class="text-xs text-slate-400 mt-1">{opt.price}</div>
+							<div class="font-semibold text-[#111113] dark:text-[#FAFAFA] text-sm">{opt.label}</div>
+							<div class="text-xs text-[#52525B] dark:text-[#A1A1AA] mt-1 tabular-nums">{opt.price}</div>
 						</button>
 					{/each}
 				</div>
@@ -138,11 +138,11 @@
 
 			<!-- Extensions -->
 			<SectionCard title="2. Extensions modulables">
-				<div class="space-y-4">
-					<div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 p-4 rounded-2xl bg-slate-950/50 border border-slate-800">
+				<div class="space-y-3">
+					<div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 p-4 rounded-md bg-[#F7F7F8] dark:bg-[#111114] border border-[#E4E4E7] dark:border-[#27272D]">
 						<div class="min-w-0">
-							<p class="font-semibold text-white text-sm">Pages Plinkk supplémentaires</p>
-							<p class="text-xs text-slate-400">+1,99 €/mois par unité</p>
+							<p class="font-semibold text-[#111113] dark:text-[#FAFAFA] text-sm">Pages Plinkk supplémentaires</p>
+							<p class="text-xs text-[#52525B] dark:text-[#A1A1AA] tabular-nums">+1,99 €/mois par unité</p>
 						</div>
 						<div class="flex items-center gap-3 shrink-0">
 							<Button
@@ -152,7 +152,7 @@
 							>
 								-
 							</Button>
-							<span class="w-6 text-center font-bold text-white">{extraPlinkks}</span>
+							<span class="w-6 text-center font-semibold tabular-nums text-[#111113] dark:text-[#FAFAFA]">{extraPlinkks}</span>
 							<Button
 								variant="secondary"
 								size="sm"
@@ -163,10 +163,10 @@
 						</div>
 					</div>
 
-					<div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 p-4 rounded-2xl bg-slate-950/50 border border-slate-800">
+					<div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 p-4 rounded-md bg-[#F7F7F8] dark:bg-[#111114] border border-[#E4E4E7] dark:border-[#27272D]">
 						<div class="min-w-0">
-							<p class="font-semibold text-white text-sm">Packs de redirections (+5)</p>
-							<p class="text-xs text-slate-400">+0,99 €/mois par pack</p>
+							<p class="font-semibold text-[#111113] dark:text-[#FAFAFA] text-sm">Packs de redirections (+5)</p>
+							<p class="text-xs text-[#52525B] dark:text-[#A1A1AA] tabular-nums">+0,99 €/mois par pack</p>
 						</div>
 						<div class="flex items-center gap-3 shrink-0">
 							<Button
@@ -176,7 +176,7 @@
 							>
 								-
 							</Button>
-							<span class="w-6 text-center font-bold text-white">{extraRedirects}</span>
+							<span class="w-6 text-center font-semibold tabular-nums text-[#111113] dark:text-[#FAFAFA]">{extraRedirects}</span>
 							<Button
 								variant="secondary"
 								size="sm"
@@ -187,10 +187,10 @@
 						</div>
 					</div>
 
-					<div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 p-4 rounded-2xl bg-slate-950/50 border border-slate-800">
+					<div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 p-4 rounded-md bg-[#F7F7F8] dark:bg-[#111114] border border-[#E4E4E7] dark:border-[#27272D]">
 						<div class="min-w-0">
-							<p class="font-semibold text-white text-sm">Packs de QR Codes (+10)</p>
-							<p class="text-xs text-slate-400">+0,99 €/mois par pack</p>
+							<p class="font-semibold text-[#111113] dark:text-[#FAFAFA] text-sm">Packs de QR Codes (+10)</p>
+							<p class="text-xs text-[#52525B] dark:text-[#A1A1AA] tabular-nums">+0,99 €/mois par pack</p>
 						</div>
 						<div class="flex items-center gap-3 shrink-0">
 							<Button
@@ -200,7 +200,7 @@
 							>
 								-
 							</Button>
-							<span class="w-6 text-center font-bold text-white">{extraQrCodes}</span>
+							<span class="w-6 text-center font-semibold tabular-nums text-[#111113] dark:text-[#FAFAFA]">{extraQrCodes}</span>
 							<Button
 								variant="secondary"
 								size="sm"
@@ -219,19 +219,19 @@
 			<SectionCard title="Récapitulatif">
 				<div class="space-y-5">
 					<div class="space-y-2 text-sm">
-						<div class="flex justify-between text-slate-300">
+						<div class="flex justify-between text-[#52525B] dark:text-[#A1A1AA]">
 							<span>Formule</span>
-							<span class="font-semibold text-white capitalize">{selectedPlan}</span>
+							<span class="font-semibold text-[#111113] dark:text-[#FAFAFA] capitalize">{selectedPlan}</span>
 						</div>
-						<div class="flex justify-between text-slate-300">
+						<div class="flex justify-between text-[#52525B] dark:text-[#A1A1AA]">
 							<span>Extensions</span>
-							<span class="font-semibold text-white">
+							<span class="font-semibold text-[#111113] dark:text-[#FAFAFA] tabular-nums">
 								{extensionsMonthly.toFixed(2).replace('.', ',')} €/mois
 							</span>
 						</div>
-						<div class="pt-3 border-t border-slate-800 flex justify-between text-base font-bold text-white">
+						<div class="pt-3 border-t border-[#E4E4E7] dark:border-[#27272D] flex justify-between text-base font-semibold text-[#111113] dark:text-[#FAFAFA]">
 							<span>Total estimé</span>
-							<span>{totalDisplay} €</span>
+							<span class="tabular-nums text-[#1D4ED8] dark:text-[#60A5FA]">{totalDisplay} €</span>
 						</div>
 					</div>
 

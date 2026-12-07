@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Head from '$lib/components/Head.svelte';
-	import SvelteMarkdown from "@humanspeak/svelte-markdown"
+	import SvelteMarkdown from '@humanspeak/svelte-markdown';
 	import type { PageData } from './$types';
 
 	export let data: PageData;
@@ -15,43 +15,46 @@
 	}
 </script>
 
-<Head 
-	title="{patchNote.title} - Patch Notes - Plinkk" 
+<Head
+	title="{patchNote.title} - Patch Notes - Plinkk"
 	description="Détails de la mise à jour Plinkk v{patchNote.version}."
 />
 
-<main class="relative isolate overflow-hidden min-h-screen">
-	<div class="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
-		<div class="absolute left-[50%] top-0 -translate-x-1/2 blur-3xl opacity-20" aria-hidden="true">
-			<div class="aspect-1155/678 w-288.75 bg-linear-to-tr from-[#ff80b5] to-[#9089fc]"
-				style="clip-path: polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)">
-			</div>
-		</div>
-	</div>
-
-	<div class="mx-auto max-w-4xl px-4 sm:px-6 py-16 sm:py-24 md:py-32">
-		<a href="/patch-notes" class="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 transition-colors mb-6 sm:mb-8">
-			<span>←</span> Retour aux patch notes
+<div class="min-h-screen bg-[#FFFFFF] dark:bg-[#09090B] text-[#111113] dark:text-[#FAFAFA]">
+	<div class="mx-auto max-w-4xl px-4 sm:px-6 py-16 sm:py-24">
+		<a
+			href="/patch-notes"
+			class="inline-flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-[#52525B] dark:text-[#A1A1AA] hover:text-[#111113] dark:hover:text-[#FAFAFA] hover:bg-[#F7F7F8] dark:hover:bg-[#16161A] transition-colors mb-6 sm:mb-8"
+		>
+			<span aria-hidden="true">←</span> Retour aux patch notes
 		</a>
 
-		<div class="bg-slate-900/40 backdrop-blur-md rounded-2xl sm:rounded-3xl border border-white/5 p-5 sm:p-8 md:p-12 shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-500">
-			<div class="mb-6 sm:mb-8 pb-6 sm:pb-8 border-b border-white/5">
-				<div class="flex items-center gap-3 mb-4 sm:mb-6">
-					<span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">v{patchNote.version}</span>
+		<article class="bg-[#FFFFFF] dark:bg-[#16161A] rounded-lg border border-[#E4E4E7] dark:border-[#27272D] shadow-[0_1px_2px_rgba(17,17,19,0.04)] p-6 sm:p-10 md:p-12">
+			<header class="mb-8 pb-8 border-b border-[#ECECEF] dark:border-[#1F1F24]">
+				<div class="flex items-center gap-3 mb-4">
+					<span class="inline-block px-2.5 py-1 rounded-md text-xs font-semibold tabular-nums bg-[#EFF6FF] dark:bg-[#3B82F6]/14 text-[#1D4ED8] dark:text-[#60A5FA] border border-[#BFDBFE] dark:border-[#3B82F6]/30">
+						v{patchNote.version}
+					</span>
 				</div>
-				<h1 class="break-words text-2xl sm:text-4xl font-bold tracking-tight text-white mb-4 sm:mb-6">{patchNote.title}</h1>
+				<h1 class="break-words text-2xl sm:text-4xl font-extrabold tracking-[-0.025em] text-[#111113] dark:text-[#FAFAFA] mb-5">
+					{patchNote.title}
+				</h1>
 
-				<div class="flex flex-col gap-4 text-sm text-slate-400 sm:flex-row sm:items-center sm:gap-6">
-					<div class="flex min-w-0 items-center gap-2">
-						<time datetime={patchNote.publishedAt}>{formatDate(patchNote.publishedAt)}</time>
-					</div>
+				<div class="flex flex-col gap-3 text-sm text-[#71717A] sm:flex-row sm:items-center sm:gap-6">
+					<time datetime={patchNote.publishedAt}>
+						{formatDate(patchNote.publishedAt)}
+					</time>
 
 					{#if patchNote.createdBy}
-						<div class="flex items-center gap-2">
+						<div class="flex items-center gap-2 text-[#52525B] dark:text-[#A1A1AA]">
 							{#if patchNote.createdBy.image}
-								<img src={patchNote.createdBy.image} alt={patchNote.createdBy.name} class="w-6 h-6 rounded-full object-cover">
+								<img
+									src={patchNote.createdBy.image}
+									alt={patchNote.createdBy.name}
+									class="w-6 h-6 rounded-full object-cover border border-[#E2E2E6] dark:border-[#27272D]"
+								/>
 							{:else}
-								<div class="w-6 h-6 rounded-full bg-violet-500/20 flex items-center justify-center text-xs font-bold text-violet-300">
+								<div class="w-6 h-6 rounded-full bg-[#EFF6FF] dark:bg-[#3B82F6]/14 border border-[#BFDBFE] dark:border-[#3B82F6]/30 flex items-center justify-center text-xs font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">
 									{patchNote.createdBy.name.charAt(0).toUpperCase()}
 								</div>
 							{/if}
@@ -59,32 +62,48 @@
 						</div>
 					{/if}
 				</div>
-			</div>
+			</header>
 
-			<div class="prose prose-invert max-w-none">
-				<div class="patch-note-content overflow-x-auto break-words text-slate-300 leading-relaxed">
+			<div class="prose dark:prose-invert max-w-none prose-p:text-[#52525B] dark:prose-p:text-[#A1A1AA] prose-strong:text-[#111113] dark:prose-strong:text-[#FAFAFA] prose-a:text-[#1D4ED8] dark:prose-a:text-[#60A5FA] prose-li:text-[#52525B] dark:prose-li:text-[#A1A1AA]">
+				<div class="patch-note-content overflow-x-auto break-words text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
 					<SvelteMarkdown source={patchNote.content} />
 				</div>
 			</div>
 
-			<div class="mt-12 pt-8 border-t border-white/5 text-center">
-				<p class="text-slate-400 mb-6">✨ Merci de votre soutien ! ❤️</p>
-				<a href="/patch-notes" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-linear-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-medium transition-all active:scale-[0.97]">
+			<footer class="mt-12 pt-8 border-t border-[#ECECEF] dark:border-[#1F1F24] text-center">
+				<p class="text-sm text-[#52525B] dark:text-[#A1A1AA] mb-6">Merci de votre soutien !</p>
+				<a
+					href="/patch-notes"
+					class="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-[#111113] dark:bg-[#FAFAFA] hover:bg-[#27272A] dark:hover:bg-[#E4E4E7] text-[#FFFFFF] dark:text-[#09090B] text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+				>
 					Voir tous les patchs
 				</a>
-			</div>
-		</div>
+			</footer>
+		</article>
 	</div>
-</main>
+</div>
 
 <style>
-	/* Add original styles for content rendering if needed */
 	:global(.patch-note-content h2) {
-		font-size: 1.5rem;
+		font-size: 1.375rem;
 		font-weight: 700;
-		color: rgb(196 181 253);
+		color: #111113;
 		margin-top: 2rem;
-		margin-bottom: 1rem;
+		margin-bottom: 0.75rem;
+		letter-spacing: -0.02em;
+	}
+	:global(.dark .patch-note-content h2) {
+		color: #fafafa;
+	}
+	:global(.patch-note-content h3) {
+		font-size: 1.125rem;
+		font-weight: 600;
+		color: #1d4ed8;
+		margin-top: 1.5rem;
+		margin-bottom: 0.5rem;
+	}
+	:global(.dark .patch-note-content h3) {
+		color: #60a5fa;
 	}
 	:global(.patch-note-content p) {
 		margin-bottom: 1rem;
@@ -92,5 +111,6 @@
 	:global(.patch-note-content img) {
 		max-width: 100%;
 		height: auto;
+		border-radius: 0.5rem;
 	}
 </style>

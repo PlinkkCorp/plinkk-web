@@ -27,16 +27,11 @@
   <title>Mot de passe oublié — Plinkk</title>
 </svelte:head>
 
-<div class="fixed inset-0 overflow-hidden pointer-events-none">
-  <div class="orb w-150 h-150 bg-violet-600/30 -top-48 -left-48 animate-float"></div>
-  <div class="orb w-125 h-125 bg-indigo-600/20 top-1/4 right-0 animate-float-delayed"></div>
-</div>
-
-<main class="relative min-h-screen bg-slate-950 text-white flex items-center justify-center p-4 sm:p-6 overflow-x-clip">
-  <div class="w-full max-w-md min-w-0">
+<main class="relative min-h-screen bg-[#F7F7F8] dark:bg-[#09090B] text-[#111113] dark:text-[#FAFAFA] flex items-center justify-center p-4 sm:p-6 overflow-x-clip">
+  <div class="relative w-full max-w-md min-w-0">
     <a
       href="/login"
-      class="inline-flex items-center gap-2 text-slate-400 hover:text-white text-sm font-medium mb-6 transition-colors group"
+      class="inline-flex items-center gap-2 text-[#52525B] dark:text-[#A1A1AA] hover:text-[#111113] dark:hover:text-[#FAFAFA] text-sm font-medium mb-6 transition-colors group rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6]"
     >
       <svg
         class="h-4 w-4 transition-transform group-hover:-translate-x-1"
@@ -51,34 +46,31 @@
 
     <div class="text-center mb-8">
       <div class="inline-flex items-center gap-3">
-        <div class="relative">
-          <div class="absolute inset-0 bg-linear-to-r from-violet-600 to-indigo-600 rounded-2xl blur-lg opacity-50"></div>
-          <img
-            src="https://cdn.plinkk.fr/plinkk-image/logo.svg"
-            alt="Plinkk"
-            class="relative h-12 w-12 rounded-2xl"
-          />
-        </div>
-        <span class="text-2xl font-bold bg-linear-to-r from-white to-slate-300 bg-clip-text text-transparent">
+        <img
+          src="https://cdn.plinkk.fr/plinkk-image/logo.svg"
+          alt="Plinkk"
+          class="h-11 w-11 rounded-lg border border-[#E4E4E7] dark:border-[#27272D] bg-[#FFFFFF] dark:bg-[#16161A] p-0.5 shadow-[0_1px_2px_rgba(17,17,19,0.04)]"
+        />
+        <span class="text-2xl font-bold tracking-[-0.025em] text-[#111113] dark:text-[#FAFAFA]">
           Plinkk
         </span>
       </div>
-      <h1 class="mt-6 text-xl font-bold text-white">Mot de passe oublié ?</h1>
-      <p class="mt-2 text-slate-400 text-sm">
+      <h1 class="mt-6 text-xl font-semibold text-[#111113] dark:text-[#FAFAFA] tracking-[-0.02em]">Mot de passe oublié ?</h1>
+      <p class="mt-2 text-[#52525B] dark:text-[#A1A1AA] text-sm">
         Entrez votre e-mail pour recevoir un lien de réinitialisation.
       </p>
     </div>
 
-    <div class="bg-slate-900/80 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl p-5 sm:p-8">
+    <div class="bg-[#FFFFFF] dark:bg-[#16161A] border border-[#E4E4E7] dark:border-[#27272D] rounded-lg shadow-[0_1px_2px_rgba(17,17,19,0.04)] p-5 sm:p-8">
       {#if isSuccess}
         <div class="text-center space-y-4">
-          <div class="w-16 h-16 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto text-emerald-400">
-            <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div class="w-14 h-14 bg-[#F0FDF4] dark:bg-[#22C55E]/[0.12] border border-[#BBF7D0] dark:border-[#22C55E]/[0.28] rounded-lg flex items-center justify-center mx-auto text-[#15803D] dark:text-[#4ADE80]">
+            <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h2 class="text-lg font-semibold text-white">Lien envoyé !</h2>
-          <p class="text-sm text-slate-400">
+          <h2 class="text-lg font-semibold text-[#111113] dark:text-[#FAFAFA]">Lien envoyé !</h2>
+          <p class="text-sm text-[#52525B] dark:text-[#A1A1AA]">
             Si un compte existe avec cet e-mail, vous recevrez un lien de réinitialisation d'ici quelques instants.
           </p>
           <Button href="/login" variant="secondary" fullWidth>
@@ -130,24 +122,3 @@
     </div>
   </div>
 </main>
-
-<style>
-  @keyframes float {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-20px) rotate(5deg); }
-  }
-  .orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.5;
-    pointer-events: none;
-  }
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
-  }
-  .animate-float-delayed {
-    animation: float 7s ease-in-out infinite;
-    animation-delay: 1s;
-  }
-</style>

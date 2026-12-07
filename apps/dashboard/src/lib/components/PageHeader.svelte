@@ -10,16 +10,15 @@
 	let { title, subtitle = '', actions }: Props = $props();
 </script>
 
-<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-slate-900 to-slate-800 p-5 sm:p-8 rounded-3xl border border-slate-800 relative overflow-hidden">
-	<div class="absolute top-0 right-0 w-64 h-64 bg-violet-600/20 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
-	<div class="relative z-10 min-w-0">
-		<h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-1 sm:mb-2 break-words">{title}</h1>
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#FFFFFF] dark:bg-[#16161A] p-5 sm:p-7 rounded-lg border border-[#E4E4E7] dark:border-[#27272D] shadow-[0_1px_2px_rgba(17,17,19,0.04)]">
+	<div class="min-w-0">
+		<h1 class="font-['Plus_Jakarta_Sans','Inter',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight text-[#111113] dark:text-[#FAFAFA] mb-1 break-words">{title}</h1>
 		{#if subtitle}
-			<p class="text-slate-400 text-sm sm:text-base md:text-lg">{subtitle}</p>
+			<p class="text-[#52525B] dark:text-[#A1A1AA] text-sm sm:text-base">{subtitle}</p>
 		{/if}
 	</div>
 	{#if actions}
-		<div class="relative z-10 flex flex-wrap items-center gap-3 min-w-0 max-w-full">
+		<div class="flex flex-wrap items-center gap-3 min-w-0 max-w-full">
 			{@render actions()}
 		</div>
 	{/if}

@@ -1,72 +1,65 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 @import "@kotbo/ui/styles";
 @import "@plinkk/shared/styles/kotbo-plinkk-theme.css";
 
 :root {
-	--ease-out-quad: cubic-bezier(.22, 1, .36, 1);
-	--brand-1: #4338CA;
-	--brand-2: #A21CAF;
-	--brand-3: #E11D48;
-	--brand-sky-1: #0EA5E9;
-	--brand-sky-2: #22D3EE;
-	--brand-emerald: #34D399;
-	--brand-violet: #8B5CF6;
-	--brand-fuchsia: #D946EF;
-	--brand-amber: #F59E0B;
-	--brand-rose: #F43F5E;
-	--surface-950: #0B1020;
-	--surface-900: #0b1324;
-	--surface-850: #111827;
-	--surface-800: #1e293b;
-	--stroke-800: #1f2937;
-	--stroke-700: #334155;
-	--accent-cyan: #06B6D4;
-	--accent-purple: #A855F7;
-	--accent-pink: #EC4899;
-	--accent-orange: #F97316;
+	--ease-out-quad: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-	display: none;
+html,
+body {
+	margin: 0;
+	padding: 0;
+	background-color: var(--bg-canvas, #FFFFFF);
+	color: var(--text-primary, #111113);
+	font-family: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+	overflow-x: clip;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	scrollbar-color: var(--border-strong, #D4D4D8) transparent;
 }
 
-html, body {
-	font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-  overflow-x: clip;
+.font-display {
+	font-family: var(--font-display, 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+	letter-spacing: -0.025em;
 }
 
-
-.brand-gradient {
-	@apply bg-clip-text text-transparent;
-	background-image: linear-gradient(135deg, var(--brand-1), var(--brand-2), var(--brand-3));
+.surface-card {
+	background-color: var(--bg-surface-elevated, #FFFFFF);
+	border: 1px solid var(--border-default, #E2E2E6);
+	border-radius: 0.5rem;
+	box-shadow: var(--shadow-card, 0 1px 2px rgba(17, 17, 19, 0.04));
 }
 
-.brand-gradient-sky {
-	@apply bg-clip-text text-transparent;
-	background-image: linear-gradient(120deg, var(--brand-sky-1), var(--brand-sky-2), var(--brand-emerald));
+@media (prefers-reduced-motion: no-preference) {
+	.surface-card {
+		transition: border-color 180ms var(--ease-out-quad), box-shadow 180ms var(--ease-out-quad);
+	}
 }
 
-.brand-gradient-vibrant {
-	@apply bg-clip-text text-transparent;
-	background-image: linear-gradient(135deg, #F59E0B, #F43F5E, #D946EF, #8B5CF6, #0EA5E9);
-	background-size: 200% 200%;
-	animation: gradient-shift 8s ease infinite;
+.surface-card:hover {
+	border-color: var(--border-strong, #D4D4D8);
 }
 
-@keyframes gradient-shift {
-	0%, 100% { background-position: 0% 50%; }
-	50% { background-position: 100% 50%; }
+.btn {
+	border-radius: 0.375rem;
 }
 
-.card-surface {
-	@apply rounded-xl border border-[rgba(139,92,246,0.2)] bg-linear-to-br from-[rgba(11,19,36,0.95)] to-[rgba(15,23,42,0.9)] backdrop-blur-xl transition-all duration-300 ease-(--ease-out-quad);
+:focus-visible {
+	outline: 2px solid var(--accent, #2563EB);
+	outline-offset: 2px;
 }
 
-.card-surface:hover {
-	@apply -translate-y-0.5 border-[rgba(139,92,246,0.4)] shadow-[0_8px_32px_rgba(139,92,246,0.15)];
+@media (forced-colors: active) {
+	.surface-card {
+		border: 1px solid CanvasText;
+	}
+
+	:focus-visible {
+		outline: 2px solid Highlight;
+		outline-offset: 2px;
+	}
 }

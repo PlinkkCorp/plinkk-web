@@ -1,242 +1,268 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button, FormInput } from '@kotbo/ui';
+	import { env } from '$env/dynamic/public';
 	import Head from '$lib/components/Head.svelte';
 	import type { PageData } from './$types.js';
 
 	export let data: PageData;
 
-	let scrollProgress = 0;
-	let cursorGlow: HTMLDivElement;
-	let counters: HTMLParagraphElement[] = [];
+	const dashboardUrl = env.PUBLIC_DASHBOARD_URL || 'https://dash.plinkk.fr';
+	let email = '';
+
+	const previewLinks = [
+		{ title: 'Mon portfolio', subtitle: 'exemple.fr' },
+		{ title: 'Dernier article', subtitle: 'blog.exemple.fr' },
+		{ title: 'Prendre rendez-vous', subtitle: 'cal.exemple.fr' },
+		{ title: 'Code & Open Source', subtitle: 'github.com/PlinkkCorp' }
+	];
+
+	const valueProps = [
+		{
+			title: 'Open Source',
+			description: 'Code transparent, auditable et développé avec la communauté. Vos données restent les vôtres.'
+		},
+		{
+			title: 'Rapide & Léger',
+			description: 'Des pages livrées en quelques millisecondes, pensées pour convertir dès le premier clic sur mobile.'
+		},
+		{
+			title: 'Sans Publicité',
+			description: 'Aucun bandeau tiers, aucun traqueur intrusif. Uniquement vos liens, votre univers et vos visiteurs.'
+		}
+	];
+
+	function handleSignup() {
+		const target = email.trim()
+			? `${dashboardUrl}/login?email=${encodeURIComponent(email.trim())}#signup`
+			: `${dashboardUrl}/login#signup`;
+		window.location.href = target;
+	}
 
 	onMount(() => {
-		// Scroll progress
-		const handleScroll = () => {
-			const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
-			const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-			scrollProgress = (winScroll / height) * 100;
-		};
-		window.addEventListener('scroll', handleScroll);
+		const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const counters = document.querySelectorAll<HTMLElement>('.counter');
 
-		// Cursor glow
-		const handleMouseMove = (e: MouseEvent) => {
-			if (cursorGlow) {
-				cursorGlow.style.left = e.clientX + 'px';
-				cursorGlow.style.top = e.clientY + 'px';
-			}
-		};
-		window.addEventListener('mousemove', handleMouseMove);
-
-		// Reveal on scroll
-		const observer = new IntersectionObserver((entries) => {
-			entries.forEach(entry => {
-				if (entry.isIntersecting) {
-					entry.target.classList.add('visible');
-				}
+		if (prefersReduced) {
+			counters.forEach((el) => {
+				const target = parseInt(el.getAttribute('data-target') || '0', 10);
+				el.textContent = target.toLocaleString('fr-FR');
 			});
-		}, { threshold: 0.1 });
+			return;
+		}
 
-		document.querySelectorAll('.reveal, .reveal-scale, .reveal-left, .reveal-right').forEach(el => {
-			observer.observe(el);
-		});
+		const countObserver = new IntersectionObserver(
+			(entries) => {
+				entries.forEach((entry) => {
+					if (!entry.isIntersecting) return;
+					const el = entry.target as HTMLElement;
+					const target = parseInt(el.getAttribute('data-target') || '0', 10);
+					const duration = 900;
+					const start = performance.now();
 
-		// Counters
-		const countObserver = new IntersectionObserver((entries) => {
-			entries.forEach(entry => {
-				if (entry.isIntersecting) {
-					const target = parseInt(entry.target.getAttribute('data-target') || '0');
-					let count = 0;
-					const speed = 2000 / target;
-					const updateCount = () => {
-						count += Math.ceil(target / 100);
-						if (count < target) {
-							entry.target.innerHTML = count.toLocaleString();
-							setTimeout(updateCount, 1);
+					const step = (now: number) => {
+						const progress = Math.min((now - start) / duration, 1);
+						const eased = 1 - Math.pow(1 - progress, 3);
+						el.textContent = Math.round(target * eased).toLocaleString('fr-FR');
+						if (progress < 1) {
+							requestAnimationFrame(step);
 						} else {
-							entry.target.innerHTML = target.toLocaleString();
+							el.textContent = target.toLocaleString('fr-FR');
 						}
 					};
-					updateCount();
-					countObserver.unobserve(entry.target);
-				}
-			});
-		}, { threshold: 0.5 });
 
-		document.querySelectorAll('.counter').forEach(el => countObserver.observe(el));
+					requestAnimationFrame(step);
+					countObserver.unobserve(el);
+				});
+			},
+			{ threshold: 0.4 }
+		);
 
-		return () => {
-			window.removeEventListener('scroll', handleScroll);
-			window.removeEventListener('mousemove', handleMouseMove);
-		};
+		counters.forEach((el) => countObserver.observe(el));
+
+		return () => countObserver.disconnect();
 	});
 </script>
 
-<Head 
-	title="Plinkk | Vos liens sur une seule page" 
+<Head
+	title="Plinkk | Vos liens sur une seule page"
 	description="Votre page de liens open source, prête en deux minutes et sans publicité."
 />
 
-<div class="scroll-progress">
-	<div class="scroll-progress-bar" style="width: {scrollProgress}%"></div>
+<div class="bg-[#FFFFFF] dark:bg-[#09090B] text-[#111113] dark:text-[#FAFAFA]">
+	<!-- Asymmetric Swiss Hero -->
+	<section class="border-b border-[#ECECEF] dark:border-[#1F1F24]">
+		<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
+			<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+				<!-- Left Column: Copy & Signup -->
+				<div class="lg:col-span-7 space-y-6">
+					<h1 class="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-[-0.03em] leading-[1.08] text-[#111113] dark:text-[#FAFAFA]">
+						Tous vos liens sur une seule page.
+						<span class="block mt-1 text-[#2563EB] dark:text-[#3B82F6]">
+							Rapide et à votre image.
+						</span>
+					</h1>
+
+					<p class="max-w-xl text-base sm:text-lg leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
+						Rassemblez vos réseaux, vos créations et vos projets sur une page légère, élégante et simple à personnaliser — prête en deux minutes.
+					</p>
+
+					<!-- Clean Signup Form -->
+					<form on:submit|preventDefault={handleSignup} class="max-w-lg pt-2">
+						<div class="flex flex-col sm:flex-row gap-2 p-1.5 rounded-lg bg-[#FFFFFF] dark:bg-[#16161A] border border-[#D4D4D8] dark:border-[#3F3F46] shadow-[0_1px_2px_rgba(17,17,19,0.04)] focus-within:border-[#2563EB] dark:focus-within:border-[#3B82F6] focus-within:ring-2 focus-within:ring-[#EFF6FF] dark:focus-within:ring-[#3B82F6]/20 transition-all">
+							<label for="hero-email" class="sr-only">Adresse e-mail</label>
+							<input
+								id="hero-email"
+								type="email"
+								bind:value={email}
+								required
+								placeholder="vous@exemple.com"
+								class="flex-1 min-w-0 rounded-md bg-transparent px-3.5 py-2.5 text-sm text-[#111113] dark:text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none"
+							/>
+							<button
+								type="submit"
+								class="shrink-0 rounded-md bg-[#111113] dark:bg-[#FAFAFA] px-5 py-2.5 text-sm font-semibold text-[#FFFFFF] dark:text-[#09090B] transition-colors hover:bg-[#27272A] dark:hover:bg-[#E4E4E7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6] cursor-pointer"
+							>
+								Créer mon Plinkk
+							</button>
+						</div>
+					</form>
+
+					<!-- Clean Inter Sans Trust Items -->
+					<div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-sm text-[#52525B] dark:text-[#A1A1AA]">
+						<span class="inline-flex items-center gap-2">
+							<svg class="h-4 w-4 text-[#15803D] dark:text-[#4ADE80]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+								<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+							</svg>
+							Gratuit pour commencer
+						</span>
+						<span class="inline-flex items-center gap-2">
+							<svg class="h-4 w-4 text-[#15803D] dark:text-[#4ADE80]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+								<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+							</svg>
+							Prêt en 2 minutes
+						</span>
+						<span class="inline-flex items-center gap-2">
+							<svg class="h-4 w-4 text-[#15803D] dark:text-[#4ADE80]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+								<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+							</svg>
+							Open source
+						</span>
+					</div>
+				</div>
+
+				<!-- Right Column: Clean Floating Mobile Creator Card on Soft Neutral Surface -->
+				<div class="lg:col-span-5">
+					<div class="rounded-lg bg-[#F7F7F8] dark:bg-[#111114] border border-[#ECECEF] dark:border-[#1F1F24] p-5 sm:p-8">
+						<div class="mx-auto max-w-sm rounded-lg bg-[#FFFFFF] dark:bg-[#16161A] border border-[#E4E4E7] dark:border-[#27272D] shadow-[0_8px_30px_rgba(17,17,19,0.06)] dark:shadow-none p-6">
+							<div class="flex flex-col items-center text-center">
+								<div class="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF6FF] dark:bg-[#3B82F6]/14 border border-[#BFDBFE] dark:border-[#3B82F6]/30 text-lg font-bold text-[#1D4ED8] dark:text-[#60A5FA]">
+									PD
+								</div>
+								<h2 class="mt-3.5 text-lg font-bold tracking-tight text-[#111113] dark:text-[#FAFAFA]">Plinkk Démo</h2>
+								<p class="text-xs font-medium text-[#71717A]">plinkk.fr/demo</p>
+								<p class="mt-2.5 text-sm leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
+									Page de démonstration — tous vos liens au même endroit.
+								</p>
+							</div>
+
+							<div class="mt-6 space-y-2.5">
+								{#each previewLinks as item (item.title)}
+									<div class="preview-row flex items-center justify-between gap-3 rounded-md bg-[#F7F7F8] dark:bg-[#111114] border border-[#ECECEF] dark:border-[#27272D] px-4 py-3 hover:bg-[#F1F1F4] dark:hover:bg-[#202026] hover:border-[#D4D4D8] dark:hover:border-[#3F3F46]">
+										<div class="min-w-0 text-left">
+											<p class="text-sm font-semibold text-[#111113] dark:text-[#FAFAFA] truncate">{item.title}</p>
+											<p class="text-xs text-[#71717A] truncate">{item.subtitle}</p>
+										</div>
+										<svg class="h-4 w-4 shrink-0 text-[#71717A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+											<path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7v9" />
+										</svg>
+									</div>
+								{/each}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Architectural Stats Strip -->
+	<section class="border-b border-[#ECECEF] dark:border-[#1F1F24] bg-[#F7F7F8] dark:bg-[#111114]">
+		<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+			<div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E2E2E6] dark:divide-[#1F1F24]">
+				<div class="py-10 sm:py-12 md:pr-8">
+					<p class="text-xs font-semibold uppercase tracking-wider text-[#71717A]">Communauté</p>
+					<p
+						class="mt-2.5 text-4xl sm:text-5xl font-bold tracking-tight tabular-nums text-[#111113] dark:text-[#FAFAFA] counter"
+						data-target={data.userCount}
+					>
+						{(data.userCount ?? 0).toLocaleString('fr-FR')}
+					</p>
+					<p class="mt-2 text-sm text-[#52525B] dark:text-[#A1A1AA]">Créateurs actifs</p>
+				</div>
+
+				<div class="py-10 sm:py-12 md:px-8">
+					<p class="text-xs font-semibold uppercase tracking-wider text-[#71717A]">Contenu</p>
+					<p
+						class="mt-2.5 text-4xl sm:text-5xl font-bold tracking-tight tabular-nums text-[#111113] dark:text-[#FAFAFA] counter"
+						data-target={data.linkCount}
+					>
+						{(data.linkCount ?? 0).toLocaleString('fr-FR')}
+					</p>
+					<p class="mt-2 text-sm text-[#52525B] dark:text-[#A1A1AA]">Liens partagés</p>
+				</div>
+
+				<div class="py-10 sm:py-12 md:pl-8">
+					<p class="text-xs font-semibold uppercase tracking-wider text-[#71717A]">Audience</p>
+					<p
+						class="mt-2.5 text-4xl sm:text-5xl font-bold tracking-tight tabular-nums text-[#111113] dark:text-[#FAFAFA] counter"
+						data-target={data.totalViews}
+					>
+						{(data.totalViews ?? 0).toLocaleString('fr-FR')}
+					</p>
+					<p class="mt-2 text-sm text-[#52525B] dark:text-[#A1A1AA]">Vues totales</p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- 3-Card Value Proposition Strip -->
+	<section class="py-16 sm:py-24 bg-[#FFFFFF] dark:bg-[#09090B]">
+		<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+			<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+				<div>
+					<p class="text-sm font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">Pourquoi Plinkk</p>
+					<h2 class="mt-1.5 text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#111113] dark:text-[#FAFAFA]">
+						Conçu pour durer, pensé pour la vitesse.
+					</h2>
+				</div>
+				<a
+					href="/features"
+					class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4ED8] dark:text-[#60A5FA] hover:text-[#111113] dark:hover:text-[#FAFAFA] transition-colors"
+				>
+					<span>Explorer les fonctionnalités</span>
+					<span aria-hidden="true">→</span>
+				</a>
+			</div>
+
+			<div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+				{#each valueProps as item (item.title)}
+					<div class="rounded-lg bg-[#FFFFFF] dark:bg-[#16161A] border border-[#E4E4E7] dark:border-[#27272D] shadow-[0_1px_2px_rgba(17,17,19,0.04)] p-6 sm:p-8 hover:border-[#D4D4D8] dark:hover:border-[#3F3F46] transition-colors">
+						<h3 class="text-lg font-bold tracking-tight text-[#111113] dark:text-[#FAFAFA]">{item.title}</h3>
+						<p class="mt-2.5 text-sm leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">{item.description}</p>
+					</div>
+				{/each}
+			</div>
+		</div>
+	</section>
 </div>
 
-<div class="cursor-glow hidden lg:block" bind:this={cursorGlow}></div>
-
-<main class="relative overflow-hidden">
-	<!-- Hero Section -->
-	<section class="hero-shell relative min-h-screen flex items-center px-4 sm:px-6 py-20 sm:py-24 lg:py-14 overflow-hidden">
-		<div class="hero-grid absolute inset-0 pointer-events-none" aria-hidden="true"></div>
-		<div class="hero-layout relative z-10 w-full min-w-0 text-center">
-			<h1 class="reveal hero-title">
-				Tous vos liens sur une page.
-				<span class="hero-title-accent">Rapide et à votre image.</span>
-			</h1>
-			<p class="reveal reveal-delay-2 hero-subtitle">
-				Rassemblez vos réseaux et vos projets sur une page légère, simple à personnaliser.
-			</p>
-			<div class="reveal hero-input-stack mx-auto max-w-2xl px-0 sm:px-4">
-				<form on:submit|preventDefault={() => {}}>
-					<div class="hero-input-wrap flex flex-col sm:flex-row items-stretch gap-2">
-						<div class="flex-1 min-w-0">
-							<FormInput
-								type="email"
-								required
-								icon="mail"
-								className="hero-input w-full"
-								placeholder="vous@exemple.com"
-							/>
-						</div>
-						<Button type="submit" variant="primary" class="whitespace-nowrap">
-							Créer mon Plinkk
-						</Button>
-					</div>
-				</form>
-				<div class="hero-strip mt-4 flex justify-center gap-2 sm:gap-4 flex-wrap text-xs text-slate-400">
-					<span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/10 bg-white/5">
-						<svg class="w-3.5 h-3.5 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-						Gratuit pour commencer
-					</span>
-					<span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/10 bg-white/5">
-						<svg class="w-3.5 h-3.5 text-sky-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-						Prêt en 2 minutes
-					</span>
-					<span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/10 bg-white/5">
-						<svg class="w-3.5 h-3.5 text-orange-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-						Open source
-					</span>
-				</div>
-			</div>
-		</div>
-	</section>
-
-	<!-- Stats Section -->
-	<section class="py-16 sm:py-24 lg:py-32 px-4 sm:px-6 lg:px-12 border-y border-white/5">
-		<div class="max-w-7xl mx-auto">
-			<div class="grid grid-cols-1 md:grid-cols-3 gap-12 lg:gap-24">
-				<div class="reveal text-center md:text-left">
-					<p class="big-number gradient-text counter" data-target={data.userCount}>0</p>
-					<p class="text-slate-400 text-lg mt-2">Créateurs actifs</p>
-				</div>
-				<div class="reveal reveal-delay-1 text-center md:text-left">
-					<p class="big-number gradient-text counter" data-target={data.linkCount}>0</p>
-					<p class="text-slate-400 text-lg mt-2">Liens partagés</p>
-				</div>
-				<div class="reveal reveal-delay-2 text-center md:text-left">
-					<p class="big-number gradient-text counter" data-target={data.totalViews}>0</p>
-					<p class="text-slate-400 text-lg mt-2">Vues totales</p>
-				</div>
-			</div>
-		</div>
-	</section>
-</main>
-
 <style>
-	.hero-shell {
-		background:
-			radial-gradient(1200px 520px at 10% 0%, rgba(0, 194, 168, 0.14), transparent 60%),
-			radial-gradient(980px 480px at 92% 12%, rgba(255, 122, 89, 0.16), transparent 60%),
-			linear-gradient(180deg, #07080d 0%, #0b1020 55%, #0a0f1a 100%);
-	}
-	.hero-grid {
-		background-image:
-			linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-			linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-		background-size: 52px 52px;
-		mask-image: radial-gradient(ellipse 82% 70% at 50% 40%, black 28%, transparent 100%);
-	}
-	.hero-title {
-		font-family: "Sora", sans-serif;
-		font-size: clamp(2.3rem, 5.2vw, 4.5rem);
-		line-height: 1.03;
-		letter-spacing: -0.035em;
-		font-weight: 700;
-		color: #f8fafc;
-		margin-bottom: 16px;
-	}
-	.hero-title-accent {
-		background: linear-gradient(92deg, #8af9ef 0%, #63d8ff 42%, #ffd3a7 100%);
-		-webkit-background-clip: text;
-		background-clip: text;
-		-webkit-text-fill-color: transparent;
-	}
-	.hero-subtitle {
-		color: rgba(226, 232, 240, 0.78);
-		max-width: 640px;
-		margin: 0 auto 30px;
-		font-size: clamp(0.98rem, 1.7vw, 1.16rem);
-		line-height: 1.65;
-	}
-	.hero-input-wrap {
-		background: rgba(8, 12, 20, 0.66);
-		border: 1px solid rgba(255, 255, 255, 0.16);
-		border-radius: 18px;
-		padding: 6px;
-		backdrop-filter: blur(10px);
-	}
-	:global(.hero-input) {
-		background: rgba(255, 255, 255, 0.05);
-		border: 1px solid transparent;
-		transition: border-color .2s;
-	}
-	:global(.hero-input:focus) {
-		outline: none;
-		border-color: rgba(99, 216, 255, 0.75);
-	}
-	.big-number {
-		font-size: clamp(3rem, 8vw, 6rem);
-		font-weight: 700;
-		line-height: 1;
-	}
-	.scroll-progress {
-		position: fixed;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 3px;
-		z-index: 100;
-	}
-	.scroll-progress-bar {
-		height: 100%;
-		background: linear-gradient(90deg, #818cf8, #c084fc, #f472b6);
-	}
-	.cursor-glow {
-		position: fixed;
-		width: 400px;
-		height: 400px;
-		background: radial-gradient(circle, rgba(139, 92, 246, 0.08) 0%, transparent 70%);
-		transform: translate(-50%, -50%);
-		pointer-events: none;
-		z-index: 0;
-	}
-	
-	:global(.reveal) {
-		opacity: 0;
-		transform: translateY(30px);
-		transition: all 0.8s ease-out;
-	}
-	:global(.reveal.visible) {
-		opacity: 1;
-		transform: translateY(0);
+	@media (prefers-reduced-motion: no-preference) {
+		.preview-row {
+			transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+		}
+		.preview-row:hover {
+			transform: translateY(-1px);
+		}
 	}
 </style>

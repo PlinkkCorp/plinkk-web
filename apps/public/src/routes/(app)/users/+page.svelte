@@ -21,11 +21,16 @@
 		const slugB = (b.slug || '').toLowerCase();
 
 		switch (sortBy) {
-			case 'name-asc': return nameA.localeCompare(nameB);
-			case 'name-desc': return nameB.localeCompare(nameA);
-			case 'id-asc': return slugA.localeCompare(slugB);
-			case 'id-desc': return slugB.localeCompare(slugA);
-			default: return 0;
+			case 'name-asc':
+				return nameA.localeCompare(nameB);
+			case 'name-desc':
+				return nameB.localeCompare(nameA);
+			case 'id-asc':
+				return slugA.localeCompare(slugB);
+			case 'id-desc':
+				return slugB.localeCompare(slugA);
+			default:
+				return 0;
 		}
 	});
 
@@ -41,24 +46,28 @@
 		if (cosmetics.banner === 'gradient-emerald') return 'background: linear-gradient(135deg, #064e3b, #10b981)';
 		if (cosmetics.banner === 'gradient-fuchsia') return 'background: linear-gradient(135deg, #701a75, #d946ef)';
 		if (cosmetics.banner === 'cosmos') return 'background: linear-gradient(to right, #0f172a, #312e81)';
-		return `background: linear-gradient(to right, ${data.primaryColor || '#1e293b'}, ${data.accentColor || '#0f172a'})`;
+		return `background: linear-gradient(to right, ${data.primaryColor || '#f1f1f4'}, ${data.accentColor || '#e4e4e7'})`;
 	}
 
 	function getFrameStyle(frame: string) {
-		if (frame === 'neon') return 'box-shadow: 0 0 0 2px rgba(139,92,246,0.8), 0 0 15px rgba(139,92,246,0.6), inset 0 0 10px rgba(139,92,246,0.4); border-radius: 12px;';
-		if (frame === 'glow') return 'box-shadow: 0 0 0 2px rgba(16,185,129,0.8), 0 0 15px rgba(16,185,129,0.6); border-radius: 12px;';
-		if (frame === 'gold') return 'box-shadow: 0 0 0 2px rgba(234,179,8,0.8), 0 0 15px rgba(234,179,8,0.4); border-radius: 12px;';
+		if (frame === 'neon')
+			return 'box-shadow: 0 0 0 2px rgba(139,92,246,0.8), 0 0 15px rgba(139,92,246,0.6), inset 0 0 10px rgba(139,92,246,0.4); border-radius: 8px;';
+		if (frame === 'glow')
+			return 'box-shadow: 0 0 0 2px rgba(16,185,129,0.8), 0 0 15px rgba(16,185,129,0.6); border-radius: 8px;';
+		if (frame === 'gold')
+			return 'box-shadow: 0 0 0 2px rgba(234,179,8,0.8), 0 0 15px rgba(234,179,8,0.4); border-radius: 8px;';
 		return '';
 	}
 </script>
 
 <Head title="Utilisateurs" description="Tous les profils hébergés sur Plinkk." />
 
-<main class="max-w-[1600px] mx-auto px-4 sm:px-6 pb-12 pt-20 sm:pt-24 space-y-6 sm:space-y-8">
-	<div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+<div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-16 pt-14 sm:pt-20 space-y-6 sm:space-y-8">
+	<div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b border-[#ECECEF] dark:border-[#1F1F24] pb-6">
 		<div class="space-y-1 min-w-0">
-			<h1 class="text-2xl font-bold tracking-tight text-white">Tous les profils hébergés</h1>
-			<p class="text-sm text-slate-400">Découvrez les comptes publics Plinkk.</p>
+			<p class="text-sm font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">Annuaire public</p>
+			<h1 class="text-2xl sm:text-3xl font-extrabold tracking-[-0.025em] text-[#111113] dark:text-[#FAFAFA]">Tous les profils hébergés</h1>
+			<p class="text-sm text-[#52525B] dark:text-[#A1A1AA]">Découvrez les comptes publics Plinkk.</p>
 		</div>
 
 		<div class="w-full md:w-auto flex flex-col sm:flex-row gap-3 min-w-0">
@@ -91,9 +100,9 @@
 		</div>
 	</div>
 
-	<div class="flex items-center justify-between px-1 text-xs font-medium text-slate-500">
-		<p>Total: <span class="text-slate-300">{data.plinkks.length}</span></p>
-		<p class="hidden sm:block"><span class="text-slate-300">{sortedPlinkks.length}</span> affiché(s)</p>
+	<div class="flex items-center justify-between px-1 text-xs font-medium text-[#71717A]">
+		<p>Total : <span class="text-[#111113] dark:text-[#FAFAFA] font-semibold tabular-nums">{data.plinkks.length}</span></p>
+		<p class="hidden sm:block"><span class="text-[#111113] dark:text-[#FAFAFA] font-semibold tabular-nums">{sortedPlinkks.length}</span> affiché(s)</p>
 	</div>
 
 	{#if sortedPlinkks.length === 0}
@@ -109,22 +118,25 @@
 				{@const cosmetics = user.cosmetics || {}}
 				{@const data_cosm = cosmetics.data || {}}
 				{@const isBanned = user.email && data.bannedEmails[user.email]}
-				<li class="min-w-0 group relative flex flex-col h-full rounded-3xl overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] bg-slate-950 border border-slate-800/50 hover:border-violet-500/50">
-					<div class="absolute inset-x-0 top-0 h-32 bg-cover bg-center opacity-50" style={getBannerStyle(cosmetics, data_cosm)}></div>
+				<li class="user-card min-w-0 group relative flex flex-col h-full rounded-lg overflow-hidden bg-[#FFFFFF] dark:bg-[#16161A] border border-[#E4E4E7] dark:border-[#27272D] shadow-[0_1px_2px_rgba(17,17,19,0.04)] hover:border-[#D4D4D8] dark:hover:border-[#3F3F46]">
+					<div class="absolute inset-x-0 top-0 h-28 bg-cover bg-center opacity-70" style={getBannerStyle(cosmetics, data_cosm)}></div>
+					<div class="absolute inset-x-0 top-0 h-28 bg-gradient-to-t from-[#FFFFFF] via-[#FFFFFF]/40 dark:from-[#16161A] dark:via-[#16161A]/45 to-transparent"></div>
 					<div class="relative z-10 p-5 flex flex-col h-full min-w-0">
-						<div class="flex justify-between items-start mb-2">
-							<div class="relative h-16 w-16 shrink-0 rounded-2xl overflow-hidden ring-2 ring-white/10" style={getFrameStyle(cosmetics.frame)}>
+						<div class="flex justify-between items-start mb-3">
+							<div class="relative h-14 w-14 shrink-0 rounded-lg overflow-hidden ring-1 ring-[#E4E4E7] dark:ring-[#27272D] bg-[#FFFFFF] dark:bg-[#09090B]" style={getFrameStyle(cosmetics.frame)}>
 								<Avatar user={{ ...user, userName: plinkk.name, id: plinkk.slug, profileImage: plinkk.settings?.profileImage }} />
 							</div>
 							{#if isBanned}
-								<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-rose-500/15 border border-rose-500/30 text-rose-400">Banni</span>
+								<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-semibold tracking-wider uppercase bg-[#FEF2F2] dark:bg-[#EF4444]/12 border border-[#FECACA] dark:border-[#EF4444]/28 text-[#B91C1C] dark:text-[#F87171]">
+									Banni
+								</span>
 							{/if}
 						</div>
 						<div class="mt-auto pt-2 min-w-0">
-							<h3 class="text-lg font-bold text-white truncate">{plinkk.name}</h3>
-							<div class="flex items-center justify-between gap-2 text-xs text-slate-500">
+							<h3 class="text-base font-bold text-[#111113] dark:text-[#FAFAFA] truncate">{plinkk.name}</h3>
+							<div class="mt-1 flex items-center justify-between gap-2 text-xs text-[#71717A]">
 								<span class="truncate">@{user.userName || plinkk.slug}</span>
-								<span class="shrink-0">/{plinkk.slug}</span>
+								<span class="shrink-0 text-[#52525B] dark:text-[#A1A1AA]">/{plinkk.slug}</span>
 							</div>
 						</div>
 						<div class="mt-4 flex items-center gap-2">
@@ -145,4 +157,15 @@
 			{/each}
 		</ul>
 	{/if}
-</main>
+</div>
+
+<style>
+	@media (prefers-reduced-motion: no-preference) {
+		.user-card {
+			transition: transform 200ms ease, border-color 200ms ease;
+		}
+		.user-card:hover {
+			transform: translateY(-2px);
+		}
+	}
+</style>

@@ -46,43 +46,53 @@
 		display: grid;
 		place-items: center;
 		padding: clamp(1rem, 5vw, 3rem);
-		color: #f8fafc;
-		background:
-			radial-gradient(ellipse at 50% 0%, rgb(139 92 246 / 16%), transparent 58%),
-			#0b1020;
+		color: var(--text-primary, #111113);
+		background-color: var(--bg-surface, #F7F7F8);
 	}
 
 	.error-card {
 		box-sizing: border-box;
-		width: min(100%, 38rem);
-		padding: clamp(1.5rem, 6vw, 3.5rem);
+		width: min(100%, 34rem);
+		padding: clamp(2rem, 6vw, 3.5rem);
 		text-align: center;
-		border: 1px solid rgb(148 163 184 / 20%);
-		border-radius: 1.5rem;
-		background: rgb(15 23 42 / 82%);
-		box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 28%);
+		border: 1px solid var(--border-default, #E2E2E6);
+		border-radius: 0.5rem;
+		background-color: var(--bg-surface-elevated, #FFFFFF);
+		box-shadow: var(--shadow-card, 0 1px 2px rgba(17, 17, 19, 0.04));
 	}
 
 	.error-code {
-		margin: 0 0 1rem;
-		color: #c4b5fd;
-		font-size: clamp(4rem, 20vw, 7rem);
+		margin: 0 0 0.75rem;
+		color: var(--accent-text, #1D4ED8);
+		font-family: var(--font-display, 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+		font-size: clamp(3.75rem, 15vw, 5.5rem);
 		font-weight: 800;
-		line-height: 0.9;
-		letter-spacing: -0.07em;
+		font-variant-numeric: tabular-nums;
+		line-height: 0.95;
+		letter-spacing: -0.04em;
 	}
 
 	h1 {
 		margin: 0;
-		font-size: clamp(1.5rem, 5vw, 2rem);
+		color: var(--text-primary, #111113);
+		font-family: var(--font-display, 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+		font-size: clamp(1.35rem, 4vw, 1.75rem);
 		font-weight: 700;
+		letter-spacing: -0.025em;
 	}
 
 	.error-description {
-		max-width: 32rem;
-		margin: 1rem auto 1.75rem;
-		color: #cbd5e1;
+		max-width: 28rem;
+		margin: 0.85rem auto 2rem;
+		color: var(--text-secondary, #52525B);
+		font-size: 0.95rem;
 		line-height: 1.65;
 		overflow-wrap: anywhere;
+	}
+
+	@media (forced-colors: active) {
+		.error-card {
+			border: 1px solid CanvasText;
+		}
 	}
 </style>

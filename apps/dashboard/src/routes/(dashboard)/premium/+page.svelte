@@ -112,32 +112,34 @@
 	<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
 		{#each plans as plan (plan.name)}
 			<div
-				class="rounded-3xl p-6 flex flex-col justify-between border transition-all min-w-0 {plan.highlight
-					? 'bg-gradient-to-b from-violet-950/60 to-slate-900 border-violet-500/50 shadow-xl shadow-violet-950/30'
-					: 'bg-slate-900/70 border-slate-800'}"
+				class="rounded-lg p-6 flex flex-col justify-between border transition-colors min-w-0 {plan.highlight
+					? 'bg-[#FFFFFF] dark:bg-[#16161A] border-[#2563EB] dark:border-[#3B82F6] shadow-[0_2px_8px_rgba(37,99,235,0.08)] ring-1 ring-[#2563EB]/15 dark:ring-[#3B82F6]/20'
+					: 'bg-[#FFFFFF] dark:bg-[#16161A] border-[#E4E4E7] dark:border-[#27272D] shadow-[0_1px_2px_rgba(17,17,19,0.04)] hover:border-[#D4D4D8] dark:hover:border-[#3F3F46]'}"
 			>
 				<div>
 					<div class="flex items-center justify-between gap-2 mb-4">
-						<h2 class="text-lg font-bold text-white">{plan.name}</h2>
+						<h2 class="text-lg font-semibold text-[#111113] dark:text-[#FAFAFA] tracking-[-0.015em]">{plan.name}</h2>
 						{#if plan.badge}
-							<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-violet-500/20 text-violet-300 border border-violet-500/30">
+							<span class="px-2 py-0.5 rounded-md text-[11px] font-medium {plan.highlight
+								? 'bg-[#EFF6FF] dark:bg-[#3B82F6]/[0.14] text-[#1D4ED8] dark:text-[#60A5FA] border border-[#BFDBFE] dark:border-[#3B82F6]/30'
+								: 'bg-[#FFFBEB] dark:bg-[#F59E0B]/[0.12] text-[#B45309] dark:text-[#FBBF24] border border-[#FDE68A] dark:border-[#F59E0B]/[0.28]'}">
 								{plan.badge}
 							</span>
 						{/if}
 					</div>
 
 					<div class="mb-4">
-						<span class="text-3xl font-extrabold text-white">{plan.price}</span>
-						<span class="text-xs text-slate-400"> / {plan.period}</span>
+						<span class="text-3xl font-bold text-[#111113] dark:text-[#FAFAFA] tabular-nums tracking-[-0.025em]">{plan.price}</span>
+						<span class="text-xs text-[#71717A]"> / {plan.period}</span>
 						{#if plan.note}
-							<p class="text-xs text-slate-400 mt-1">{plan.note}</p>
+							<p class="text-xs text-[#52525B] dark:text-[#A1A1AA] mt-1">{plan.note}</p>
 						{/if}
 					</div>
 
-					<ul class="space-y-2.5 text-sm text-slate-300 mb-6">
+					<ul class="space-y-2.5 text-sm text-[#52525B] dark:text-[#A1A1AA] mb-6">
 						{#each plan.features as feat (feat)}
 							<li class="flex items-start gap-2">
-								<span class="text-emerald-400 mt-0.5">✓</span>
+								<span class="text-[#15803D] dark:text-[#4ADE80] mt-0.5 shrink-0 font-semibold">✓</span>
 								<span>{feat}</span>
 							</li>
 						{/each}
@@ -156,18 +158,18 @@
 		<div class="overflow-x-auto">
 			<table class="w-full text-left border-collapse">
 				<thead>
-					<tr class="border-b border-slate-800 text-xs uppercase text-slate-500 bg-slate-950/40">
+					<tr class="border-b border-[#E4E4E7] dark:border-[#27272D] text-xs font-medium text-[#71717A] bg-[#F7F7F8] dark:bg-[#111114]">
 						<th class="p-4 font-semibold">Fonctionnalité</th>
 						<th class="p-4 font-semibold text-center">Gratuit</th>
-						<th class="p-4 font-semibold text-center text-violet-300">Premium</th>
+						<th class="p-4 font-semibold text-center text-[#1D4ED8] dark:text-[#60A5FA]">Premium</th>
 					</tr>
 				</thead>
-				<tbody class="divide-y divide-slate-800/60 text-sm">
+				<tbody class="divide-y divide-[#ECECEF] dark:divide-[#1F1F24] text-sm">
 					{#each comparison as row (row.feature)}
-						<tr class="hover:bg-slate-800/20">
-							<td class="p-4 text-slate-200">{row.feature}</td>
-							<td class="p-4 text-center text-slate-400">{row.free}</td>
-							<td class="p-4 text-center text-violet-300 font-semibold">{row.premium}</td>
+						<tr class="hover:bg-[#F7F7F8] dark:hover:bg-[#202026] transition-colors">
+							<td class="p-4 text-[#111113] dark:text-[#FAFAFA]">{row.feature}</td>
+							<td class="p-4 text-center text-[#52525B] dark:text-[#A1A1AA] tabular-nums">{row.free}</td>
+							<td class="p-4 text-center text-[#1D4ED8] dark:text-[#60A5FA] font-semibold tabular-nums">{row.premium}</td>
 						</tr>
 					{/each}
 				</tbody>

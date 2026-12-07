@@ -168,7 +168,7 @@ export function createProfileContainer(profileData) {
         profileIcon.src = safeProfileIcon;
     }
     else {
-        profileIcon.src = "https://cdn.plinkk.fr/default_profile.png";
+        profileIcon.src = "https://cdn.plinkk.fr/plinkk-image/default_profile.png";
     }
     // Single-attempt fallback for the icon, then stop retrying
     profileIcon.onerror = function () {
@@ -176,7 +176,7 @@ export function createProfileContainer(profileData) {
         try {
             if (!this._triedFallback) {
                 this._triedFallback = true;
-                this.src = "https://cdn.plinkk.fr/default_profile.png";
+                this.src = "https://cdn.plinkk.fr/plinkk-image/default_profile.png";
                 return;
             }
         }

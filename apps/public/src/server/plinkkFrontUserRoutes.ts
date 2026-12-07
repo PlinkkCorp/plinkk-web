@@ -358,7 +358,7 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
       request,
     );
     if (resolved.status !== 200) {
-      return reply.redirect("https://cdn.plinkk.fr/default_profile.png");
+      return reply.redirect("https://cdn.plinkk.fr/plinkk-image/default_profile.png");
     }
 
     const user = await prisma.user.findUnique({
@@ -379,7 +379,7 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
       return reply.redirect(userIcon);
     }
 
-    return reply.redirect("https://cdn.plinkk.fr/default_profile.png");
+    return reply.redirect("https://cdn.plinkk.fr/plinkk-image/default_profile.png");
   });
 
   fastify.get<{ Params: { "*": string } }>(
@@ -905,7 +905,7 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
       // on renvoie une image statique par défaut pour débloquer le dev.
       try {
         return reply.redirect(
-          "https://cdn.plinkk.fr/default_profile.png",
+          "https://cdn.plinkk.fr/plinkk-image/default_profile.png",
         );
       } catch {
         return reply.code(501).send({
@@ -938,7 +938,7 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
     if (!page) return reply.code(404).send({ error: "Plinkk introuvable" });
     const profileSettings = page.settings;
     if (!profileSettings) {
-      return reply.redirect("https://cdn.plinkk.fr/default_profile.png");
+      return reply.redirect("https://cdn.plinkk.fr/plinkk-image/default_profile.png");
     }
     const width = 1200;
     const height = 630;
@@ -976,13 +976,13 @@ export function plinkkFrontUserRoutes(fastify: FastifyInstance) {
       const profileImage = profileSettings.profileImage || "";
       const image = profileImage.startsWith("/public/")
         ? request.protocol + "://" + request.host + profileImage
-        : profileImage || "https://cdn.plinkk.fr/default_profile.png";
+        : profileImage || "https://cdn.plinkk.fr/plinkk-image/default_profile.png";
 
       /* const image = page.settings.profileImage.startsWith("/public/")
         ? request.protocol + "://" + request.host + page.settings.profileImage
         : "https://plinkk.fr/" + page.settings.slug + ".png" ||
           request.host +
-            "https://cdn.plinkk.fr/default_profile.png"; */
+            "https://cdn.plinkk.fr/plinkk-image/default_profile.png"; */
 
       const avatar = await loadImage(image.replace("webp", "png"));
 

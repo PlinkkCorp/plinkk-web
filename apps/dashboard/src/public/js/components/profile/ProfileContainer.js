@@ -59,7 +59,7 @@ export function createProfileContainer(profileData) {
     const profileLinkSpan = el('span');
     
     const profileIcon = el('img', {
-        src: isSafeUrl(profileData.profileIcon) ? profileData.profileIcon : 'https://cdn.plinkk.fr/default_profile.png',
+        src: isSafeUrl(profileData.profileIcon) ? profileData.profileIcon : 'https://cdn.plinkk.fr/plinkk-image/default_profile.png',
         alt: 'globe',
         class: 'profile-icon',
         loading: 'lazy'
@@ -69,7 +69,7 @@ export function createProfileContainer(profileData) {
         try {
             if (!this._triedFallback) {
                 this._triedFallback = true;
-                this.src = "https://cdn.plinkk.fr/default_profile.png";
+                this.src = "https://cdn.plinkk.fr/plinkk-image/default_profile.png";
                 return;
             }
         } catch (e) { console.error('Caught error', e); }

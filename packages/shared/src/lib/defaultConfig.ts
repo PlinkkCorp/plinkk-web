@@ -1,6 +1,6 @@
 export const profileData = {
     profileLink: "https://plinkk.fr", // Lien du profil 
-    profileImage: "https://cdn.plinkk.fr/default_profile.png", // Image de profil
+    profileImage: "https://cdn.plinkk.fr/plinkk-image/default_profile.png", // Image de profil
     profileIcon: "https://cdn.plinkk.fr/plinkk-image/logo.svg", // Icone derrière le profil
     profileSiteText: "Plinkk", // Nom derrière le profil
     userName: "Plinkk User", // Nom affiché sur la page et dans le titre de l'onglet

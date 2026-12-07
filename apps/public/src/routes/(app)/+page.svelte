@@ -74,7 +74,7 @@
 
 <Head 
 	title="Plinkk | Vos liens sur une seule page" 
-	description="Créez votre page de liens open source en deux minutes. Rapide, sans publicité et personnalisable."
+	description="Votre page de liens open source, prête en deux minutes et sans publicité."
 />
 
 <div class="scroll-progress">
@@ -90,10 +90,10 @@
 		<div class="hero-layout relative z-10 w-full min-w-0 text-center">
 			<h1 class="reveal hero-title">
 				Tous vos liens sur une page.
-				<span class="hero-title-accent">Rapide, claire, à votre image.</span>
+				<span class="hero-title-accent">Rapide et à votre image.</span>
 			</h1>
 			<p class="reveal reveal-delay-2 hero-subtitle">
-				Rassemblez vos réseaux, vos projets et vos offres sur une page rapide à charger et simple à personnaliser.
+				Rassemblez vos réseaux et vos projets sur une page légère, simple à personnaliser.
 			</p>
 			<div class="reveal hero-input-stack mx-auto max-w-2xl px-0 sm:px-4">
 				<form on:submit|preventDefault={() => {}}>

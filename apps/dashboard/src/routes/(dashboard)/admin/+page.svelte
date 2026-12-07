@@ -595,7 +595,7 @@
 	open={deleteUserTarget !== null}
 	title="Supprimer l'utilisateur ?"
 	message={deleteUserTarget
-		? `Voulez-vous vraiment supprimer définitivement le compte ${deleteUserTarget.userName} ? Cette action est irréversible.`
+		? `Supprimer le compte ${deleteUserTarget.userName} ? Vous ne pourrez pas annuler cette action.`
 		: ''}
 	confirmLabel="Supprimer"
 	loading={deletingUser}

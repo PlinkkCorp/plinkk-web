@@ -6,7 +6,7 @@
 
 <Head 
 	title="Documentation - Plinkk" 
-	description="Documentation complète de Plinkk : guides de démarrage, tutoriels, API, thèmes personnalisés, et bien plus."
+	description="Guides de démarrage, tutoriels, API et thèmes personnalisés pour Plinkk."
 />
 
 <section class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-32">
@@ -20,7 +20,7 @@
 		</div>
 		<h1 class="text-2xl sm:text-4xl font-black text-white mb-4 tracking-tight">Documentation en construction</h1>
 		<p class="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed mb-8 sm:mb-10">
-			Nous préparons une documentation claire et complète pour vous aider à maîtriser Plinkk. Elle sera disponible très bientôt !
+			Nous rédigeons les guides de démarrage, tutoriels et références API de Plinkk.
 		</p>
 		<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
 			<a href="/" class="px-6 sm:px-8 py-3 rounded-xl bg-slate-800 text-white font-semibold hover:bg-slate-700 transition-all">

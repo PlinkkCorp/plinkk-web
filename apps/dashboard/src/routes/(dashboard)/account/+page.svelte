@@ -979,7 +979,7 @@
 <ConfirmModal
 	bind:open={regenModalOpen}
 	title="Générer une nouvelle clé API"
-	description="Générer une nouvelle clé invalidera immédiatement l'ancienne."
+	description="Générer une nouvelle clé invalidera l'ancienne."
 	variant="warning"
 	confirmLabel={regeneratingKey ? 'Génération...' : 'Confirmer'}
 	cancelLabel="Annuler"
@@ -1055,7 +1055,7 @@
 />
 
 <!-- Delete Account Modal -->
-<Modal bind:open={deleteModalOpen} title="Supprimer le compte" subtitle="Cette action est définitive et irréversible." onClose={() => !deletingAccount && (deleteModalOpen = false)}>
+<Modal bind:open={deleteModalOpen} title="Supprimer le compte" subtitle="Cette action est irréversible." onClose={() => !deletingAccount && (deleteModalOpen = false)}>
 	<form onsubmit={handleDeleteAccount} class="space-y-4">
 		{#if deleteError}
 			<InlineFeedback error={deleteError} />

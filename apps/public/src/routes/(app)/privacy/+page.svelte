@@ -4,12 +4,12 @@
 
 <LegalLayout 
 	title="Politique de confidentialité" 
-	description="Découvrez comment nous protégeons vos données personnelles."
+	description="Comment Plinkk traite et protège vos données personnelles."
 	lastUpdated="29 septembre 2025"
 	activePage="privacy"
 >
 	<h2 id="responsable">Responsable de traitement</h2>
-	<p>Plinkk — Klaynight (Elouan Passereau). <br>Contact : <a href="mailto:contact@plinkk.fr">contact@plinkk.fr</a>.</p>
+	<p>Plinkk, édité par Klaynight (Elouan Passereau). <br>Contact : <a href="mailto:contact@plinkk.fr">contact@plinkk.fr</a>.</p>
 
 	<h2 id="donnees">Données traitées</h2>
 	<ul class="grid sm:grid-cols-2 gap-4 list-none pl-0">

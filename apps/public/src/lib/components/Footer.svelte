@@ -11,7 +11,7 @@
 					<span class="text-lg font-bold text-white">Plinkk</span>
 				</a>
 				<p class="mt-4 text-sm leading-relaxed text-slate-400">
-					Créez une page de liens unique pour votre bio. Simple, rapide et élégant.
+					Créez votre page de liens pour votre bio. Simple et rapide.
 				</p>
 			</div>
 

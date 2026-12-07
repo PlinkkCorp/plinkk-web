@@ -167,8 +167,8 @@
 	</PageHeader>
 
 	{#if limitReached}
-		<Callout variant="info" title="Débloquez plus de pages Plinkk">
-			Vous avez atteint la limite de votre plan ({maxPages}). Passez Premium pour créer plus de pages !
+		<Callout variant="info" title="Limite de pages atteinte">
+			Vous avez atteint la limite de votre plan ({maxPages}). Passez à Premium pour en créer davantage.
 			{#snippet actions()}
 				<Button href="/premium" variant="primary" size="sm">Passer Premium</Button>
 			{/snippet}
@@ -322,7 +322,7 @@
 		<EmptyState
 			icon="add"
 			title="Aucun Plinkk"
-			description="Vous n'avez pas encore créé de page Plinkk. Commencez dès maintenant pour partager vos liens !"
+			description="Vous n'avez pas encore de page Plinkk. Créez-en une pour partager vos liens."
 			actionLabel="Créer mon premier Plinkk"
 			actionIcon="add"
 			onAction={openCreateModal}

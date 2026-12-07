@@ -7,7 +7,7 @@ import { getPendingThemesPreview } from '../../../services/themeService';
 export const load: PageServerLoad = async ({ parent, url }) => {
 	const { permissions } = await parent();
 	if (!permissions.includes('VIEW_ADMIN')) {
-		throw error(403, 'Accès refusé — permission VIEW_ADMIN requise.');
+		throw error(403, 'Accès refusé : permission VIEW_ADMIN requise.');
 	}
 
 	const [usersRaw, totals, pendingThemes, roles, pendingBugReports] = await Promise.all([

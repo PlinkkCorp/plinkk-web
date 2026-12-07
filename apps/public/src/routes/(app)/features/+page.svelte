@@ -43,7 +43,7 @@
 				Tout ce qu'il faut pour<br class="hidden sm:inline"> votre page de liens.
 			</h1>
 			<p class="mt-6 text-base sm:text-lg leading-7 sm:leading-8 text-slate-400 max-w-2xl mx-auto">
-				Personnalisez votre thème, suivez vos clics en direct et gérez vos redirections depuis un seul tableau de bord.
+				Personnalisez votre thème, puis suivez vos clics et redirections depuis votre tableau de bord.
 			</p>
 			<div class="mt-8 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 sm:gap-4">
 				<a href="{dashboardUrl}/login#signup" class="rounded-xl bg-violet-600 px-6 py-3 text-center text-sm font-semibold text-white shadow-lg shadow-violet-500/25 hover:bg-violet-500 transition-all hover:scale-105 hover:shadow-violet-500/40">
@@ -59,7 +59,7 @@
 		<section class="mt-16 sm:mt-24 lg:mt-32 feat-reveal">
 			<div class="flex flex-col items-center text-center mb-12">
 				<h2 class="text-3xl font-bold text-white sm:text-4xl">Votre page, votre identité</h2>
-				<p class="mt-3 text-slate-400 max-w-xl">Adaptez la mise en page, les couleurs et les polices à votre projet.</p>
+				<p class="mt-3 text-slate-400 max-w-xl">Adaptez les couleurs et la mise en page à votre projet.</p>
 			</div>
 			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 				<!-- Features would be mapped here, simplified for brevity -->

@@ -22,8 +22,8 @@
 			<div class="col-span-full">
 				<EmptyState
 					icon="usersfour"
-					title="Plus de partenaires arrivent bientôt"
-					description="Nous sélectionnons les meilleurs partenaires pour vous offrir les récompenses les plus exclusives."
+					title="Aucun partenaire pour le moment"
+					description="Les nouveaux partenaires et leurs quêtes apparaîtront ici."
 				/>
 			</div>
 		{:else}

@@ -5,7 +5,7 @@ import { prisma } from '@plinkk/prisma';
 export const load: PageServerLoad = async ({ parent }) => {
 	const { permissions } = await parent();
 	if (!permissions.includes('MANAGE_ROLES')) {
-		throw error(403, 'Accès refusé — permission MANAGE_ROLES requise.');
+		throw error(403, 'Accès refusé : permission MANAGE_ROLES requise.');
 	}
 
 	const [roles, perms] = await Promise.all([

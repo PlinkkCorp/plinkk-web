@@ -9,7 +9,7 @@
 	activePage="cookies"
 >
 	<h2 id="definition">Qu’est-ce qu’un cookie ?</h2>
-	<p>Un cookie est un petit fichier texte déposé sur votre appareil. Il permet au site de fonctionner correctement ou de mémoriser certaines informations.</p>
+	<p>Un cookie est un petit fichier texte enregistré sur votre appareil pour faire fonctionner le site ou mémoriser vos préférences.</p>
 
 	<h2 id="usage">Quels cookies utilisons‑nous ?</h2>
 	<ul>

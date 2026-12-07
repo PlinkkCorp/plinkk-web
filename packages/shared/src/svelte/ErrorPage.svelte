@@ -18,7 +18,7 @@
 	);
 	let description = $derived(
 		status === 404
-			? "La page demandée n'existe pas ou a été déplacée."
+			? "Cette page n'existe pas ou n'est plus à cette adresse."
 			: status >= 500
 				? "Le serveur ne répond pas comme prévu. Réessayez dans un instant."
 				: message || "La page demandée n'est pas disponible."

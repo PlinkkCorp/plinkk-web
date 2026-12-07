@@ -58,7 +58,7 @@
 			note: "Paiement unique, accès à vie",
 			badge: "À vie",
 			tone: "lifetime",
-			features: ["Tout inclus, pour toujours", "Futures fonctionnalités", "Aucun renouvellement"]
+			features: ["Tout inclus à vie", "Futures fonctionnalités", "Aucun renouvellement"]
 		}
 	];
 
@@ -84,7 +84,7 @@
 			detail: "Ajoutez autant de pages que vous voulez.",
 			price: "1 €",
 			unit: "par page et par mois",
-			description: "Gérez plusieurs projets, marques ou identités avec des pages supplémentaires."
+			description: "Gérez plusieurs projets ou marques avec des pages supplémentaires."
 		},
 		{
 			title: "Packs de redirections",
@@ -98,7 +98,7 @@
 			detail: "Par packs de 5 QR codes.",
 			price: "1 €",
 			unit: "par pack et par mois",
-			description: "Générez des QR codes personnalisés pour vos cartes, affiches et partages."
+			description: "Générez des QR codes personnalisés pour vos cartes et affiches."
 		}
 	];
 
@@ -111,7 +111,7 @@
 		{
 			question: "Que se passe-t-il si je dépasse les limites après résiliation ?",
 			answer:
-				"Vos pages et redirections existantes ne seront pas supprimées. Vous ne pourrez simplement plus en créer de nouvelles jusqu'à repasser sous les limites du plan gratuit."
+				"Nous conservons vos pages et redirections existantes. Vous ne pourrez plus en créer de nouvelles tant que vous dépassez les limites du plan gratuit."
 		},
 		{
 			question: "Quels moyens de paiement acceptez-vous ?",
@@ -125,7 +125,7 @@
 		<header class="section-heading">
 			<p class="eyebrow">Tarifs</p>
 			<h2 id="plans-title">Choisissez votre formule</h2>
-			<p>Un plan gratuit pour démarrer, des options Premium pour aller plus loin.</p>
+			<p>Un plan gratuit pour démarrer, des formules Premium selon vos besoins.</p>
 		</header>
 
 		<div class="plan-grid">

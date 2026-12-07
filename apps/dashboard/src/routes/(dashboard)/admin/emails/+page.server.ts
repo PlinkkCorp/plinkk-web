@@ -12,7 +12,7 @@ function currentMonth() {
 export const load: PageServerLoad = async ({ parent }) => {
 	const { permissions } = await parent();
 	if (!permissions.includes('SEND_EMAILS')) {
-		throw error(403, 'Accès refusé — permission SEND_EMAILS requise.');
+		throw error(403, 'Accès refusé : permission SEND_EMAILS requise.');
 	}
 
 	const [quota, history, queue, queueStats, roles, emailEnabledSetting] = await Promise.all([

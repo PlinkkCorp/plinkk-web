@@ -32,7 +32,7 @@
     <div class="space-y-3">
       <h1 class="text-2xl sm:text-3xl font-bold text-white">Email vérifié !</h1>
       <p class="text-slate-400 leading-relaxed">
-        Votre adresse email a bien été vérifiée. Vous pouvez maintenant fermer cette page ou continuer vers votre compte.
+        Votre adresse email est vérifiée. Fermez cette page ou accédez à votre compte.
       </p>
     </div>
 

@@ -60,13 +60,13 @@
     {
       target: "#field-category",
       title: "Catégorie",
-      body: "La catégorie contextualise ton profil. Elle s'affiche sous ton nom comme un badge coloré avec la couleur accent choisie.",
+      body: "Ta catégorie s'affiche en badge sous ton nom, dans ta couleur d'accent.",
       stepTo: 1
     },
     {
       target: "#field-avatar",
       title: "Ton avatar",
-      body: "Upload une photo depuis ton appareil ou colle une URL d'image. L'aperçu se met à jour instantanément.",
+      body: "Envoie une photo depuis ton appareil ou colle une URL d'image. L'aperçu se met à jour en direct.",
       stepTo: 2
     },
     {
@@ -227,7 +227,7 @@
           too_short: "Trop court",
           too_long: "Trop long (max 30)",
           reserved: "URL réservée",
-          taken: "Déjà pris — essaie une variante"
+          taken: "Déjà pris. Essaie une variante"
         };
         slugMsg = msgs[d.reason] || "Indisponible";
       }

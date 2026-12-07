@@ -160,8 +160,8 @@
 	</PageHeader>
 
 	{#if limitReached}
-		<Callout variant="info" title="Débloquez plus de redirections">
-			Vous avez atteint la limite de votre plan actuel. Passez Premium pour en créer davantage !
+		<Callout variant="info" title="Limite de redirections atteinte">
+			Vous avez atteint la limite de votre plan actuel. Passez à Premium pour en créer davantage.
 			{#snippet actions()}
 				<Button href="/premium" variant="primary" size="sm">Passer Premium</Button>
 			{/snippet}

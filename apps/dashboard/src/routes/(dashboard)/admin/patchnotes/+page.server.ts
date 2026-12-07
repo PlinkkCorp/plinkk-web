@@ -12,7 +12,7 @@ const PATCHNOTE_PERMS = [
 export const load: PageServerLoad = async ({ parent }) => {
 	const { permissions } = await parent();
 	if (!PATCHNOTE_PERMS.some((p) => permissions.includes(p))) {
-		throw error(403, 'Accès refusé — permissions patchnotes requises.');
+		throw error(403, 'Accès refusé : permissions patchnotes requises.');
 	}
 
 	const patchNotes = await prisma.patchNote.findMany({

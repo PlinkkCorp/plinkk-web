@@ -226,7 +226,7 @@
 <AdminConfirmModal
 	open={deleteTarget !== null}
 	title="Supprimer le thème ?"
-	message={deleteTarget ? `Supprimer définitivement le thème "${deleteTarget.name}" ?` : ''}
+	message={deleteTarget ? `Supprimer le thème "${deleteTarget.name}" ?` : ''}
 	confirmLabel="Supprimer"
 	loading={deleting}
 	onconfirm={confirmDelete}

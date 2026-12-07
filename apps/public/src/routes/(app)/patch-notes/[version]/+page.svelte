@@ -17,7 +17,7 @@
 
 <Head 
 	title="{patchNote.title} - Patch Notes - Plinkk" 
-	description="Découvrez les détails de cette mise à jour Plinkk."
+	description="Détails de la mise à jour Plinkk v{patchNote.version}."
 />
 
 <main class="relative isolate overflow-hidden min-h-screen">

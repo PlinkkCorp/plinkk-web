@@ -11,7 +11,7 @@
 </script>
 
 <svelte:head>
-  <title>Page protégée — Plinkk</title>
+  <title>Page protégée - Plinkk</title>
 </svelte:head>
 
 <main class="access-page">

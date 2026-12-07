@@ -54,7 +54,7 @@
 			Soutenez nos <span class="text-transparent bg-clip-text bg-linear-to-r from-violet-400 to-fuchsia-400">partenaires</span>
 		</h1>
 		<p class="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
-			Accomplissez des quêtes en interagissant avec nos partenaires et gagnez des <strong class="text-violet-400 font-semibold">Plinkk Gems</strong>.
+			Remplissez des quêtes avec nos partenaires pour gagner des <strong class="text-violet-400 font-semibold">Plinkk Gems</strong>.
 		</p>
 	</div>
 

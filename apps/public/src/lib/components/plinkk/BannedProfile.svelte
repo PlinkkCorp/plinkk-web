@@ -12,13 +12,13 @@
 </script>
 
 <svelte:head>
-  <title>Profil indisponible — Plinkk</title>
+  <title>Profil indisponible - Plinkk</title>
 </svelte:head>
 
 <main class="banned-page">
   <section class="banned-card" aria-labelledby="banned-title">
     <h1 id="banned-title">Profil indisponible</h1>
-    <p>Ce profil n’est actuellement pas accessible.</p>
+    <p>Ce profil n’est pas accessible.</p>
     <p><strong>Motif :</strong> {reason}</p>
     {#if formattedUntil}
       <p><strong>Fin de la suspension :</strong> {formattedUntil}</p>

@@ -19,5 +19,5 @@
 	</ul>
 
 	<h2 id="paiement">Paiement</h2>
-	<p>Le paiement est effectué via un prestataire sécurisé (Stripe). La transaction est définitive à la validation du paiement.</p>
+	<p>Stripe traite votre paiement. La transaction devient définitive à sa validation.</p>
 </LegalLayout>

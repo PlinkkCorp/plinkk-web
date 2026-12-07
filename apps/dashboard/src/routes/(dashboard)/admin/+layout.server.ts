@@ -31,7 +31,7 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 	const hasAnyAdmin = ADMIN_PERMISSIONS.some((p) => permSet.has(p));
 
 	if (!hasAnyAdmin) {
-		throw error(403, 'Accès refusé — permissions administrateur requises.');
+		throw error(403, 'Accès refusé : permissions administrateur requises.');
 	}
 
 	return {

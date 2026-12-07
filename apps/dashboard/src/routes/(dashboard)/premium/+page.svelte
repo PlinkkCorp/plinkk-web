@@ -55,7 +55,7 @@
 			price: '49,90 €',
 			period: 'an',
 			badge: '-17 %',
-			note: 'Environ 4,16 €/mois — 2 mois offerts',
+			note: 'Environ 4,16 €/mois, soit 2 mois offerts',
 			highlight: false,
 			features: ['Tout le plan Mensuel', 'Extensions incluses', 'Support prioritaire']
 		},
@@ -89,7 +89,7 @@
 <div class="space-y-8 min-w-0">
 	<PageHeader
 		title="Plinkk Premium"
-		subtitle="Passez à la vitesse supérieure : fonctionnalités avancées, thèmes exclusifs et support prioritaire."
+		subtitle="Fonctionnalités avancées, thèmes exclusifs et support prioritaire."
 	>
 		{#snippet actions()}
 			<Button href="/premium/configure" variant="primary" iconRight="arrow_forward">
@@ -99,7 +99,7 @@
 	</PageHeader>
 
 	{#if paymentBanner === 'success'}
-		<Callout variant="success" title="Paiement réussi !">
+		<Callout variant="success" title="Paiement confirmé">
 			Vos limites ont été mises à jour.
 		</Callout>
 	{:else if paymentBanner === 'cancel'}

@@ -25,8 +25,8 @@
 						</svg>
 					</div>
 					<div>
-						<p class="text-sm font-semibold text-white">Débloquez tout le potentiel de Plinkk</p>
-						<p class="text-xs text-slate-400 mt-0.5">Plus de pages, thèmes exclusifs, stats avancées — à partir de 4,99€/mois</p>
+						<p class="text-sm font-semibold text-white">Passez à Plinkk Premium</p>
+						<p class="text-xs text-slate-400 mt-0.5">Plus de pages, des thèmes exclusifs et des stats avancées dès 4,99 €/mois.</p>
 					</div>
 				</div>
 				<div class="flex items-center gap-3 shrink-0">
@@ -42,7 +42,7 @@
 		<div class="absolute top-0 right-0 w-64 h-64 bg-violet-600/20 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
 		<div class="relative z-10 min-w-0">
 			<h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2 break-words">Bonjour, <span class="text-transparent bg-clip-text bg-linear-to-r from-violet-400 to-fuchsia-400">{user?.userName || 'Créateur'}</span> 👋</h1>
-			<p class="text-slate-400 text-base sm:text-lg">Prêt à développer votre audience aujourd'hui ?</p>
+			<p class="text-slate-400 text-base sm:text-lg">Consultez vos statistiques et gérez vos liens.</p>
 		</div>
 		<div class="flex flex-wrap gap-3 relative z-10">
 			<a href="/p/{plinkk?.slug || user?.id}" target="_blank" class="px-5 py-3 bg-slate-700/50 hover:bg-slate-700 text-white rounded-xl border border-slate-600 transition-all flex items-center gap-2">

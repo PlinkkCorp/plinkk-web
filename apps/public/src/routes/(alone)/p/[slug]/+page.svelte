@@ -23,7 +23,7 @@
 
   const pageTitle = $derived(
     profileConfig?.page?.name || profileConfig?.user?.name
-      ? `${profileConfig?.page?.name || profileConfig?.user?.name} — Plinkk`
+      ? `${profileConfig?.page?.name || profileConfig?.user?.name} - Plinkk`
       : "Plinkk By PlinkkCorp",
   );
 

@@ -37,7 +37,7 @@
 				L'alternative open-source <br class="hidden sm:inline"> à Linktree.
 			</h1>
 			<p class="mt-6 text-base sm:text-lg leading-7 sm:leading-8 text-slate-300">
-				Une page de liens rapide, personnalisable et respectueuse de vos données.
+				Une page de liens rapide et respectueuse de vos données.
 			</p>
 			
 			<div class="mt-8 sm:mt-10 flex flex-col items-center justify-center gap-6">
@@ -90,13 +90,13 @@
 								class="mt-2"
 								onclick={() => pclUsageVisible = !pclUsageVisible}
 							>
-								Découvrir les usages autorisés
+								Voir les usages autorisés
 								<span class="transition-transform duration-200" style:transform={pclUsageVisible ? 'rotate(180deg)' : ''}>▼</span>
 							</Button>
 						</p>
 						{#if pclUsageVisible}
 							<Callout variant="info" class="mt-3">
-								<strong>Usages autorisés :</strong> consultation, apprentissage, contribution, usage strictement privé.<br>
+								<strong>Usages autorisés :</strong> consultation, apprentissage, contribution, usage privé.<br>
 								<strong>Interdit :</strong> tout usage commercial ou auto-hébergement sans accord écrit.
 							</Callout>
 						{/if}

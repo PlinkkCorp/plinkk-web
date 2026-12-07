@@ -112,7 +112,7 @@
 				})
 			});
 			if (res.ok) {
-				toast.show('Email banni avec succès', 'success');
+				toast.show('Email banni', 'success');
 				addEmailOpen = false;
 				newEmail = '';
 				newEmailReason = '';
@@ -146,7 +146,7 @@
 				})
 			});
 			if (res.ok) {
-				toast.show('Slug banni avec succès', 'success');
+				toast.show('Slug banni', 'success');
 				addSlugOpen = false;
 				newSlug = '';
 				newSlugReason = '';

@@ -5,7 +5,7 @@ import { prisma } from '@plinkk/prisma';
 export const load: PageServerLoad = async ({ parent }) => {
 	const { permissions } = await parent();
 	if (!permissions.includes('MANAGE_SITE_SETTINGS')) {
-		throw error(403, 'Accès refusé — permission MANAGE_SITE_SETTINGS requise.');
+		throw error(403, 'Accès refusé : permission MANAGE_SITE_SETTINGS requise.');
 	}
 
 	const rows = await prisma.siteSetting.findMany({

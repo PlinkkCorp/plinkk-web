@@ -31,7 +31,7 @@
 	let clickLimit: number | null = null;
 	let buttonTheme = 'system';
 	let formBtnText = 'Envoyer';
-	let formSuccessMsg = 'Message envoyé avec succès !';
+	let formSuccessMsg = 'Message envoyé.';
 
 	let scheme = 'https://';
 
@@ -62,7 +62,7 @@
 
 		if (type === 'FORM' && link.formData) {
 			formBtnText = link.formData.buttonText || 'Envoyer';
-			formSuccessMsg = link.formData.successMessage || 'Message envoyé avec succès !';
+			formSuccessMsg = link.formData.successMessage || 'Message envoyé.';
 		}
 	} else if (show && !link) {
 		resetForm();
@@ -83,7 +83,7 @@
 		clickLimit = null;
 		buttonTheme = 'system';
 		formBtnText = 'Envoyer';
-		formSuccessMsg = 'Message envoyé avec succès !';
+		formSuccessMsg = 'Message envoyé.';
 	}
 
 	function handleSave() {

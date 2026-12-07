@@ -58,12 +58,12 @@
       });
 
       if (!response.ok) {
-        statusMessage = 'Une erreur est survenue lors de l’envoi.';
+        statusMessage = 'Erreur lors de l’envoi.';
         return;
       }
 
       formValues = {};
-      statusMessage = 'Message envoyé avec succès !';
+      statusMessage = 'Message envoyé.';
     } catch {
       statusMessage = 'Impossible de contacter le serveur.';
     } finally {

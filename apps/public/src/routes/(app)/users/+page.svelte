@@ -98,7 +98,7 @@
 
 	{#if sortedPlinkks.length === 0}
 		<EmptyState
-			title="Aucun Plinkks pour le moment"
+			title="Aucun Plinkk pour le moment"
 			description="Les Plinkks publics s’afficheront ici."
 			reason="nothing-matches"
 		/>

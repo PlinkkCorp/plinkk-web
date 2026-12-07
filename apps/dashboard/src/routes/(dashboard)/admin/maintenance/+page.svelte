@@ -90,7 +90,7 @@
 						id="m-msg"
 						rows={3}
 						bind:value={message}
-						placeholder="Maintenance en cours, nous revenons très vite !"
+						placeholder="Maintenance en cours, nous revenons vite !"
 					/>
 				</div>
 

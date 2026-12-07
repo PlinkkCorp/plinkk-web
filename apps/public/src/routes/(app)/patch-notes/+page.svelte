@@ -20,7 +20,7 @@
 
 <Head 
 	title="Patch Notes - Plinkk" 
-	description="Découvrez toutes les mises à jour et améliorations de Plinkk."
+	description="Historique des mises à jour et nouveautés de Plinkk."
 />
 
 <main class="relative isolate overflow-hidden min-h-screen">
@@ -38,7 +38,7 @@
 			<h1 class="text-3xl font-bold tracking-tight text-white sm:text-5xl">
 				Patch Notes Plinkk
 			</h1>
-			<p class="mt-4 text-slate-400">Découvrez toutes les mises à jour et améliorations</p>
+			<p class="mt-4 text-slate-400">Historique des mises à jour de Plinkk</p>
 		</div>
 
 		{#if data.patchNotes && data.patchNotes.length > 0}

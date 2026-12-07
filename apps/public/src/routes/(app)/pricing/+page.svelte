@@ -7,7 +7,7 @@
 
 <Head 
 	title="Tarifs" 
-	description="Découvrez les offres Plinkk : un plan gratuit pour démarrer et un plan Premium pour aller plus loin."
+	description="Comparez les offres Plinkk : un plan gratuit pour démarrer et les formules Premium."
 />
 
 <main class="max-w-7xl mx-auto px-4 py-16 sm:py-24 sm:px-6 lg:px-8">

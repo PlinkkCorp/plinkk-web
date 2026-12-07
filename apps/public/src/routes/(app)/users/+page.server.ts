@@ -1,17 +1,50 @@
 import { prisma } from '@plinkk/prisma';
 import type { PageServerLoad } from './$types.js';
 
-export const load: PageServerLoad = async () => {
+const USERS_CACHE_TTL_MS = 60_000;
+let usersDirectoryCache: {
+	value: { plinkks: unknown[]; bannedEmails: Record<string, { reason: string; until: string | null }> };
+	expiresAt: number;
+} | null = null;
+
+export const load: PageServerLoad = async ({ setHeaders }) => {
+	const nowMs = Date.now();
+	setHeaders({ 'cache-control': 'public, max-age=30, stale-while-revalidate=120' });
+
+	if (usersDirectoryCache && usersDirectoryCache.expiresAt > nowMs) {
+		return usersDirectoryCache.value;
+	}
+
 	try {
 		const [plinkks, bannedEmailRows] = await Promise.all([
 			prisma.plinkk.findMany({
 				where: { isPublic: true },
-				include: {
-					settings: true,
+				select: {
+					id: true,
+					name: true,
+					slug: true,
+					views: true,
+					isDefault: true,
+					createdAt: true,
+					settings: {
+						select: {
+							description: true
+						}
+					},
 					user: {
-						include: {
+						select: {
+							id: true,
+							userName: true,
+							name: true,
+							email: true,
+							image: true,
+							isVerified: true,
+							isPartner: true,
+							isPremium: true,
+							premiumUntil: true,
+							showPremiumUi: true,
 							cosmetics: true,
-							role: true
+							role: { select: { id: true, name: true } }
 						}
 					}
 				},
@@ -38,10 +71,12 @@ export const load: PageServerLoad = async () => {
 			}
 		}
 
-		return {
-			plinkks: JSON.parse(JSON.stringify(plinkks)), // Ensure serialization
+		const payload = {
+			plinkks: JSON.parse(JSON.stringify(plinkks)),
 			bannedEmails: Object.fromEntries(bannedEmailsMap)
 		};
+		usersDirectoryCache = { value: payload, expiresAt: nowMs + USERS_CACHE_TTL_MS };
+		return payload;
 	} catch (e) {
 		console.error('Failed to fetch public users, using fallback', e);
 		return {

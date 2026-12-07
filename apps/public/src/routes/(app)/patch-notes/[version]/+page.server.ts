@@ -2,7 +2,8 @@ import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types.js';
 import { prisma } from '@plinkk/prisma';
 
-export const load: PageServerLoad = async ({ params }) => {
+export const load: PageServerLoad = async ({ params, setHeaders }) => {
+    setHeaders({ 'cache-control': 'public, max-age=60, stale-while-revalidate=300' });
     const { version } = params;
 
     const patchNote = await prisma.patchNote.findFirst({

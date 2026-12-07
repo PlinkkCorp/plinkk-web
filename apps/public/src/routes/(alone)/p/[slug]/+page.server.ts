@@ -7,9 +7,35 @@ import {
   resolvePublicProfile,
 } from "$lib/server/resolvePublicProfile";
 
-export const load: PageServerLoad = async ({ params, url, cookies, locals }) => {
+const PROFILE_CACHE_TTL_MS = 30_000;
+const profileCache = new Map<string, { value: any; expiresAt: number }>();
+
+export const load: PageServerLoad = async ({ params, url, cookies, locals, setHeaders }) => {
   const { slug } = params;
   const identifier = url.searchParams.get("identifier") || undefined;
+  const isPreview = Boolean(url.searchParams.get("preview"));
+  const cacheKey = `${slug}:${identifier ?? ""}`;
+  const nowMs = Date.now();
+
+  if (!locals.user && !isPreview) {
+    const cached = profileCache.get(cacheKey);
+    if (cached && cached.expiresAt > nowMs) {
+      setHeaders({ "cache-control": "public, max-age=30, stale-while-revalidate=120" });
+      return cached.value as typeof commonData & {
+        links: any[];
+        labels: any[];
+        bgColor: any[];
+        neonColor: any[];
+        socialIcon: any[];
+        cosmetics: any;
+        statusBar: any;
+        category: any[];
+        settings: any;
+        theme: any;
+      };
+    }
+  }
+
   const requestContext = {
     query: { preview: url.searchParams.get("preview") ?? undefined },
     session: {
@@ -48,10 +74,40 @@ export const load: PageServerLoad = async ({ params, url, cookies, locals }) => 
     formIdentifier,
   };
 
-  const account = await prisma.user.findUnique({
-    where: { id: resolved.user.id },
-    select: { email: true },
-  });
+  const unlocked =
+    cookies.get(`plinkk_unlocked_${resolved.page.id}`) === "1";
+  const needsPassword =
+    resolved.isPasswordProtected && !resolved.isOwner && !unlocked;
+
+  // Fetch account email (for ban check) and, if unlocked, full profile in parallel
+  const [account, fullPage, cosmetics, themesPayload] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: resolved.user.id },
+      select: { email: true },
+    }),
+    needsPassword
+      ? Promise.resolve(null)
+      : prisma.plinkk.findUnique({
+          where: { id: resolved.page.id },
+          include: {
+            links: { orderBy: { index: "asc" } },
+            labels: true,
+            background: true,
+            neonColors: true,
+            socialIcons: true,
+            statusbar: true,
+            categories: { orderBy: { order: "asc" } },
+            settings: true,
+          },
+        }),
+    needsPassword
+      ? Promise.resolve(null)
+      : prisma.cosmetic.findUnique({
+          where: { userId: resolved.user.id },
+        }),
+    needsPassword ? Promise.resolve(null) : generateTheme(resolved.user.id),
+  ]);
+
   if (account?.email) {
     const ban = await prisma.bannedEmail.findFirst({
       where: { email: account.email, revoquedAt: null },
@@ -80,9 +136,7 @@ export const load: PageServerLoad = async ({ params, url, cookies, locals }) => 
     }
   }
 
-  const unlocked =
-    cookies.get(`plinkk_unlocked_${resolved.page.id}`) === "1";
-  if (resolved.isPasswordProtected && !resolved.isOwner && !unlocked) {
+  if (needsPassword) {
     const passwordErrorCode = url.searchParams.get("passwordError");
     const passwordError =
       passwordErrorCode === "required"
@@ -98,49 +152,14 @@ export const load: PageServerLoad = async ({ params, url, cookies, locals }) => 
     };
   }
 
-  const [
-    allLinks,
-    labels,
-    bgColor,
-    neonColor,
-    socialIcon,
-    statusBar,
-    category,
-    settings,
-    themesPayload,
-    cosmetics,
-  ] = await Promise.all([
-    prisma.link.findMany({
-      where: { plinkkId: resolved.page.id, userId: resolved.user.id },
-      orderBy: { index: "asc" },
-    }),
-    prisma.label.findMany({
-      where: { userId: resolved.user.id, plinkkId: resolved.page.id },
-    }),
-    prisma.backgroundColor.findMany({
-      where: { userId: resolved.user.id, plinkkId: resolved.page.id },
-    }),
-    prisma.neonColor.findMany({
-      where: { userId: resolved.user.id, plinkkId: resolved.page.id },
-    }),
-    prisma.socialIcon.findMany({
-      where: { userId: resolved.user.id, plinkkId: resolved.page.id },
-    }),
-    prisma.plinkkStatusbar.findUnique({
-      where: { plinkkId: resolved.page.id },
-    }),
-    prisma.category.findMany({
-      where: { plinkkId: resolved.page.id },
-      orderBy: { order: "asc" },
-    }),
-    prisma.plinkkSettings.findUnique({
-      where: { plinkkId: resolved.page.id },
-    }),
-    generateTheme(resolved.user.id),
-    prisma.cosmetic.findUnique({
-      where: { userId: resolved.user.id },
-    }),
-  ]);
+  const allLinks = fullPage?.links ?? [];
+  const labels = fullPage?.labels ?? [];
+  const bgColor = fullPage?.background ?? [];
+  const neonColor = fullPage?.neonColors ?? [];
+  const socialIcon = fullPage?.socialIcons ?? [];
+  const statusBar = fullPage?.statusbar ?? null;
+  const category = fullPage?.categories ?? [];
+  const settings = fullPage?.settings ?? null;
 
   const activeCategoryIds = new Set(
     category.filter((item) => item.isActive !== false).map((item) => item.id),
@@ -148,10 +167,12 @@ export const load: PageServerLoad = async ({ params, url, cookies, locals }) => 
   const links = filterScheduledLinks(allLinks).filter(
     (link) => !link.categoryId || activeCategoryIds.has(link.categoryId),
   );
-  const themes = [...themesPayload.builtIns, ...themesPayload.theme];
+  const themes = themesPayload
+    ? [...themesPayload.builtIns, ...themesPayload.theme]
+    : [];
   const theme = themes[settings?.selectedThemeIndex ?? 0] ?? null;
 
-  return {
+  const payload = {
     ...commonData,
     links,
     labels,
@@ -164,4 +185,15 @@ export const load: PageServerLoad = async ({ params, url, cookies, locals }) => 
     settings,
     theme,
   };
+
+  if (!resolved.isOwner && !resolved.isPasswordProtected && !isPreview) {
+    if (profileCache.size >= 500) {
+      const firstKey = profileCache.keys().next().value;
+      if (firstKey) profileCache.delete(firstKey);
+    }
+    profileCache.set(cacheKey, { value: payload, expiresAt: nowMs + PROFILE_CACHE_TTL_MS });
+    setHeaders({ "cache-control": "public, max-age=30, stale-while-revalidate=120" });
+  }
+
+  return payload;
 };

@@ -42,10 +42,15 @@ async function getPublicMetrics() {
 	}
 }
 
-export const load: PageServerLoad = async ({ locals }) => {
-	const metrics = await getPublicMetrics();
+const ANNOUNCEMENTS_TTL_MS = 30_000;
+let globalAnnouncementsCache: { value: any[]; expiresAt: number } | null = null;
 
-	let announcements: any[] = [];
+async function getActiveAnnouncements(currentUser: App.Locals['user']) {
+	const nowMs = Date.now();
+	if (!currentUser && globalAnnouncementsCache && globalAnnouncementsCache.expiresAt > nowMs) {
+		return globalAnnouncementsCache.value;
+	}
+
 	try {
 		const now = new Date();
 		const anns = await prisma.announcement.findMany({
@@ -59,20 +64,32 @@ export const load: PageServerLoad = async ({ locals }) => {
 			orderBy: { createdAt: 'desc' }
 		});
 
-		const currentUser = locals.user;
-		if (currentUser) {
-			for (const a of anns) {
-				const toUser =
-					a.global ||
-					a.targets.some((t: any) => t.userId === currentUser.id) ||
-					a.roleTargets.some((rt: any) => rt.role.name === currentUser.role?.name);
-				if (toUser) announcements.push(a);
-			}
-		} else {
-			announcements = anns.filter((a) => a.global);
+		if (!currentUser) {
+			const globals = anns.filter((a) => a.global);
+			globalAnnouncementsCache = { value: globals, expiresAt: nowMs + ANNOUNCEMENTS_TTL_MS };
+			return globals;
 		}
+
+		return anns.filter(
+			(a) =>
+				a.global ||
+				a.targets.some((t: any) => t.userId === currentUser.id) ||
+				a.roleTargets.some((rt: any) => rt.role.name === currentUser.role?.name)
+		);
 	} catch (e) {
 		console.error('Failed to fetch announcements', e);
+		return [];
+	}
+}
+
+export const load: PageServerLoad = async ({ locals, setHeaders }) => {
+	const [metrics, announcements] = await Promise.all([
+		getPublicMetrics(),
+		getActiveAnnouncements(locals.user)
+	]);
+
+	if (!locals.user) {
+		setHeaders({ 'cache-control': 'public, max-age=30, stale-while-revalidate=120' });
 	}
 
 	return {

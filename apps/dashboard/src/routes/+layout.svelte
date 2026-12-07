@@ -24,14 +24,7 @@
 	$: isAuthPage = authPrefixes.some((prefix) => $page.url.pathname.startsWith(prefix));
 </script>
 
-<svelte:head>
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
-	<!-- <link rel="stylesheet" href="style.css"> -->
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-</svelte:head>
-
-<div class="min-h-screen overflow-x-clip bg-[#0B1020] font-['Inter',sans-serif] text-slate-200 selection:bg-violet-500/30">
+<div class="min-h-screen overflow-x-clip bg-[#F7F7F8] dark:bg-[#09090B] font-['Inter',sans-serif] text-[#111113] dark:text-[#FAFAFA] antialiased selection:bg-[#2563EB]/15 dark:selection:bg-[#3B82F6]/25 selection:text-[#111113] dark:selection:text-[#FAFAFA]">
 	{#if isAuthPage}
 		<slot />
 	{:else}
@@ -54,7 +47,12 @@
 	:global(body) {
 		margin: 0;
 		padding: 0;
-		background-color: #0B1020;
+		background-color: var(--bg-subtle, #F7F7F8);
+		color: var(--text-primary, #111113);
+	}
+	:global(html.dark body) {
+		background-color: #09090B;
+		color: #FAFAFA;
 	}
 	
 	:global(.no-scrollbar::-webkit-scrollbar) {

@@ -97,33 +97,28 @@
   <title>Vérifie ton email — Plinkk</title>
 </svelte:head>
 
-<div class="fixed inset-0 pointer-events-none overflow-hidden">
-  <div class="blob absolute -top-32 -left-32 w-96 h-96 bg-violet-600/15 rounded-full blur-3xl"></div>
-  <div class="blob-delayed absolute -bottom-32 -right-32 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl"></div>
-</div>
-
-<main class="relative min-h-screen bg-slate-950 flex flex-col items-center justify-center px-4 py-10 sm:py-12 overflow-x-clip">
+<main class="relative min-h-screen bg-[#F7F7F8] dark:bg-[#09090B] text-[#111113] dark:text-[#FAFAFA] flex flex-col items-center justify-center px-4 py-10 sm:py-12 overflow-x-clip">
   <div class="relative w-full max-w-sm min-w-0 fade-up">
     <div class="flex flex-col items-center mb-8">
       <img
         src="https://cdn.plinkk.fr/plinkk-image/logo.svg"
         alt="Plinkk"
-        class="w-12 h-12 rounded-2xl mb-3 shadow-lg"
+        class="w-11 h-11 rounded-lg border border-[#E4E4E7] dark:border-[#27272D] bg-[#FFFFFF] dark:bg-[#16161A] p-0.5 mb-3 shadow-[0_1px_2px_rgba(17,17,19,0.04)]"
       />
-      <span class="text-xl font-bold text-white tracking-tight">Plinkk</span>
+      <span class="text-xl font-bold text-[#111113] dark:text-[#FAFAFA] tracking-[-0.025em]">Plinkk</span>
     </div>
 
-    <div class="bg-slate-900/90 backdrop-blur border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+    <div class="bg-[#FFFFFF] dark:bg-[#16161A] border border-[#E4E4E7] dark:border-[#27272D] rounded-lg p-5 sm:p-6 shadow-[0_1px_2px_rgba(17,17,19,0.04)]">
       <div class="flex flex-col items-center mb-6">
-        <div class="w-14 h-14 bg-violet-500/10 rounded-2xl flex items-center justify-center mb-3">
-          <svg class="w-7 h-7 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div class="w-14 h-14 bg-[#EFF6FF] dark:bg-[#3B82F6]/[0.14] border border-[#BFDBFE] dark:border-[#3B82F6]/30 rounded-lg flex items-center justify-center mb-3">
+          <svg class="w-7 h-7 text-[#2563EB] dark:text-[#60A5FA]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
         </div>
-        <h1 class="text-lg font-semibold text-white mb-1">Vérifie ton email</h1>
-        <p class="text-slate-400 text-sm text-center">
+        <h1 class="text-lg font-semibold text-[#111113] dark:text-[#FAFAFA] tracking-[-0.02em] mb-1">Vérifie ton email</h1>
+        <p class="text-[#52525B] dark:text-[#A1A1AA] text-sm text-center">
           On a envoyé un code à<br />
-          <span class="text-violet-400 font-medium break-all">{data.email}</span>
+          <span class="text-[#1D4ED8] dark:text-[#60A5FA] font-medium break-all">{data.email}</span>
         </p>
       </div>
 
@@ -165,11 +160,11 @@
               oninput={(e) => handleInput(i, e)}
               onkeydown={(e) => handleKeydown(i, e)}
               onpaste={handlePaste}
-              class="otp-digit flex-1 min-w-0 max-w-11 h-12 sm:h-14 text-center text-lg sm:text-xl font-bold text-white bg-slate-800 border rounded-xl outline-none transition-all {shakeError
-                ? 'border-rose-500 ring-1 ring-rose-500 animate-shake'
+              class="otp-digit flex-1 min-w-0 max-w-11 h-12 sm:h-14 text-center text-lg sm:text-xl font-bold tabular-nums text-[#111113] dark:text-[#FAFAFA] bg-[#FFFFFF] dark:bg-[#111114] border rounded-md outline-none transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6] {shakeError
+                ? 'border-[#B91C1C] dark:border-[#F87171] ring-1 ring-[#B91C1C] dark:ring-[#F87171] animate-shake'
                 : digit
-                  ? 'border-violet-600'
-                  : 'border-slate-700 focus:border-violet-500 focus:ring-1 focus:ring-violet-500'}"
+                  ? 'border-[#2563EB] dark:border-[#3B82F6] bg-[#EFF6FF]/40 dark:bg-[#3B82F6]/[0.14]'
+                  : 'border-[#D4D4D8] dark:border-[#3F3F46] focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:ring-2 focus:ring-[#2563EB]/15 dark:focus:ring-[#3B82F6]/20'}"
             />
           {/each}
         </div>
@@ -192,15 +187,15 @@
         }}
       >
         <input type="hidden" name="email" value={data.email} />
-        <span class="text-slate-500 text-sm">Tu n'as pas reçu le code ?</span>
+        <span class="text-[#71717A] text-sm">Tu n'as pas reçu le code ?</span>
         <button
           type="submit"
           disabled={countdown > 0 || resending}
-          class="text-sm font-medium text-violet-400 hover:text-violet-300 disabled:text-slate-600 disabled:cursor-not-allowed transition-colors"
+          class="text-sm font-medium text-[#1D4ED8] dark:text-[#60A5FA] hover:text-[#1E40AF] dark:hover:text-[#93C5FD] disabled:text-[#71717A] disabled:cursor-not-allowed transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6]"
         >
           {resending ? "Envoi…" : "Renvoyer"}
           {#if countdown > 0 && !resending}
-            <span class="text-slate-600">({countdown}s)</span>
+            <span class="text-[#71717A] tabular-nums">({countdown}s)</span>
           {/if}
         </button>
       </form>
@@ -214,7 +209,7 @@
       <div class="mt-4 text-center">
         <a
           href="/join?email={encodeURIComponent(data.email)}"
-          class="text-xs text-slate-500 hover:text-slate-400 transition-colors"
+          class="text-xs text-[#71717A] hover:text-[#111113] dark:hover:text-[#FAFAFA] transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6]"
         >
           ← Changer d'email
         </a>
@@ -224,30 +219,21 @@
 </main>
 
 <style>
+  @media (prefers-reduced-motion: no-preference) {
+    .fade-up {
+      animation: fade-up 0.35s ease forwards;
+    }
+    .animate-shake {
+      animation: shake 0.3s ease;
+    }
+  }
   @keyframes fade-up {
-    from { opacity: 0; transform: translateY(16px); }
+    from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: translateY(0); }
-  }
-  .fade-up {
-    animation: fade-up 0.4s ease forwards;
-  }
-  @keyframes blob {
-    0%, 100% { border-radius: 60% 40% 30% 70%/60% 30% 70% 40%; }
-    50% { border-radius: 30% 60% 70% 40%/50% 60% 30% 60%; }
-  }
-  .blob {
-    animation: blob 8s ease-in-out infinite;
-  }
-  .blob-delayed {
-    animation: blob 8s ease-in-out infinite;
-    animation-delay: 4s;
   }
   @keyframes shake {
     0%, 100% { transform: translateX(0); }
     25% { transform: translateX(-4px); }
     75% { transform: translateX(4px); }
-  }
-  .animate-shake {
-    animation: shake 0.3s ease;
   }
 </style>

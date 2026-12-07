@@ -86,7 +86,7 @@
 			value: fmt.format(overviewViewsValues.reduce((sum, v) => sum + v, 0)),
 			values: overviewViewsValues,
 			spark: overviewViewsValues,
-			color: '#8b5cf6',
+			color: '#2563EB',
 			format: (v) => fmt.format(v)
 		},
 		{
@@ -95,7 +95,7 @@
 			value: fmt.format(overviewRedirectsValues.reduce((sum, v) => sum + v, 0)),
 			values: overviewRedirectsValues,
 			spark: overviewRedirectsValues,
-			color: '#06b6d4',
+			color: '#15803D',
 			format: (v) => fmt.format(v)
 		},
 		{
@@ -104,7 +104,7 @@
 			value: fmt.format(overviewQrValues.reduce((sum, v) => sum + v, 0)),
 			values: overviewQrValues,
 			spark: overviewQrValues,
-			color: '#ec4899',
+			color: '#B45309',
 			format: (v) => fmt.format(v)
 		}
 	]);
@@ -117,9 +117,9 @@
 	];
 
 	const overviewStacks = $derived([
-		{ label: 'Vues', values: overviewViewsValues, color: '#8b5cf6' },
-		{ label: 'Redirections', values: overviewRedirectsValues, color: '#06b6d4' },
-		{ label: 'Scans QR', values: overviewQrValues, color: '#ec4899' }
+		{ label: 'Vues', values: overviewViewsValues, color: '#2563EB' },
+		{ label: 'Redirections', values: overviewRedirectsValues, color: '#15803D' },
+		{ label: 'Scans QR', values: overviewQrValues, color: '#B45309' }
 	]);
 
 	// Links BarList items
@@ -258,7 +258,7 @@
 					height={300}
 				>
 					{#snippet toolbarExtra()}
-						<span class="text-xs text-slate-400">Rétention : {data.maxStatsDays}j</span>
+						<span class="text-xs text-[#71717A] tabular-nums">Rétention : {data.maxStatsDays}j</span>
 					{/snippet}
 					{#snippet customPlot(currentView)}
 						{#if currentView === 'lines'}
@@ -280,15 +280,15 @@
 			<SectionCard>
 				<div class="flex flex-wrap items-end gap-4">
 					<div class="w-full sm:w-auto">
-						<label for="tr-from" class="block text-xs text-slate-400 mb-1">Du</label>
+						<label for="tr-from" class="block text-xs text-[#52525B] dark:text-[#A1A1AA] mb-1">Du</label>
 						<FormInput id="tr-from" type="date" bind:value={trendsFrom} />
 					</div>
 					<div class="w-full sm:w-auto">
-						<label for="tr-to" class="block text-xs text-slate-400 mb-1">Au</label>
+						<label for="tr-to" class="block text-xs text-[#52525B] dark:text-[#A1A1AA] mb-1">Au</label>
 						<FormInput id="tr-to" type="date" bind:value={trendsTo} />
 					</div>
 					<div class="w-full sm:w-auto">
-						<label for="tr-gran" class="block text-xs text-slate-400 mb-1">Granularité</label>
+						<label for="tr-gran" class="block text-xs text-[#52525B] dark:text-[#A1A1AA] mb-1">Granularité</label>
 						<FormSelect id="tr-gran" bind:value={trendsGranularity}>
 							<option value="day">Jour</option>
 							<option value="hour">Heure</option>
@@ -314,7 +314,7 @@
 								values={trendsViews.map((d) => d.count)}
 								label="Vues"
 								previousLabel="Période précédente"
-								color="#8b5cf6"
+								color="#2563EB"
 								height={280}
 								format={(v) => fmt.format(v)}
 							/>
@@ -322,7 +322,7 @@
 							<TimeSeriesChart
 								labels={trendsViews.map((d) => d.date)}
 								mode="line"
-								main={{ label: 'Vues', values: trendsViews.map((d) => d.count), color: '#8b5cf6' }}
+								main={{ label: 'Vues', values: trendsViews.map((d) => d.count), color: '#2563EB' }}
 								height={280}
 								format={(v) => fmt.format(v)}
 							/>
@@ -337,7 +337,7 @@
 								values={trendsClicks.map((d) => d.count)}
 								label="Clics"
 								previousLabel="Période précédente"
-								color="#ec4899"
+								color="#15803D"
 								height={280}
 								format={(v) => fmt.format(v)}
 							/>
@@ -345,7 +345,7 @@
 							<TimeSeriesChart
 								labels={trendsClicks.map((d) => d.date)}
 								mode="line"
-								main={{ label: 'Clics', values: trendsClicks.map((d) => d.count), color: '#ec4899' }}
+								main={{ label: 'Clics', values: trendsClicks.map((d) => d.count), color: '#15803D' }}
 								height={280}
 								format={(v) => fmt.format(v)}
 							/>
@@ -360,43 +360,43 @@
 			<SectionCard>
 				<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 					<div>
-						<label for="lk-search" class="block text-xs text-slate-400 mb-1">Rechercher</label>
+						<label for="lk-search" class="block text-xs text-[#52525B] dark:text-[#A1A1AA] mb-1">Rechercher</label>
 						<FormInput id="lk-search" type="text" bind:value={linkSearch} placeholder="Titre ou URL..." icon="search" />
 					</div>
 					<div>
-						<label for="lk-min" class="block text-xs text-slate-400 mb-1">Clics minimum</label>
+						<label for="lk-min" class="block text-xs text-[#52525B] dark:text-[#A1A1AA] mb-1">Clics minimum</label>
 						<FormInput id="lk-min" type="number" bind:value={linkMinClicks} />
 					</div>
 					<div>
-						<label for="lk-top" class="block text-xs text-slate-400 mb-1">Afficher top</label>
+						<label for="lk-top" class="block text-xs text-[#52525B] dark:text-[#A1A1AA] mb-1">Afficher top</label>
 						<FormInput id="lk-top" type="number" bind:value={linkTopN} />
 					</div>
 				</div>
 			</SectionCard>
 
 			<SectionCard title="Performance des liens">
-				<BarList items={linkBarItems} color="#8b5cf6" empty="Aucun lien correspondant." />
+				<BarList items={linkBarItems} color="#2563EB" empty="Aucun lien correspondant." />
 			</SectionCard>
 
 			<SectionCard flush>
 				<div class="overflow-x-auto">
 					<table class="w-full text-left border-collapse">
 						<thead>
-							<tr class="border-b border-slate-800 text-xs uppercase text-slate-500 bg-slate-950/50">
-								<th class="p-4 font-medium">Lien</th>
-								<th class="p-4 font-medium">URL</th>
-								<th class="p-4 font-medium text-right">Clics</th>
+							<tr class="border-b border-[#E4E4E7] dark:border-[#27272D] text-xs font-medium text-[#71717A] bg-[#F7F7F8] dark:bg-[#111114]">
+								<th class="p-4 font-semibold">Lien</th>
+								<th class="p-4 font-semibold">URL</th>
+								<th class="p-4 font-semibold text-right">Clics</th>
 							</tr>
 						</thead>
-						<tbody class="divide-y divide-slate-800">
+						<tbody class="divide-y divide-[#ECECEF] dark:divide-[#1F1F24]">
 							{#if filteredLinks.length === 0}
-								<tr><td colspan="3" class="p-8 text-center text-slate-500">Aucun lien correspondant.</td></tr>
+								<tr><td colspan="3" class="p-8 text-center text-[#71717A]">Aucun lien correspondant.</td></tr>
 							{:else}
 								{#each filteredLinks as link (link.id)}
-									<tr class="hover:bg-slate-800/30">
-										<td class="p-4 text-sm font-medium text-white max-w-[200px] truncate">{link.title || 'Sans titre'}</td>
-										<td class="p-4 text-xs text-slate-400 max-w-xs truncate">{link.url}</td>
-										<td class="p-4 text-sm font-bold text-violet-400 text-right whitespace-nowrap">{fmt.format(link.clicks || 0)}</td>
+									<tr class="hover:bg-[#F7F7F8] dark:hover:bg-[#202026] transition-colors">
+										<td class="p-4 text-sm font-medium text-[#111113] dark:text-[#FAFAFA] max-w-[200px] truncate">{link.title || 'Sans titre'}</td>
+										<td class="p-4 text-xs text-[#52525B] dark:text-[#A1A1AA] max-w-xs truncate">{link.url}</td>
+										<td class="p-4 text-sm font-semibold tabular-nums text-[#1D4ED8] dark:text-[#60A5FA] text-right whitespace-nowrap">{fmt.format(link.clicks || 0)}</td>
 									</tr>
 								{/each}
 							{/if}
@@ -418,7 +418,7 @@
 					<TimeSeriesChart
 						labels={redirectLabels}
 						mode="line"
-						main={{ label: 'Clics redirections', values: redirectValues, color: '#06b6d4' }}
+						main={{ label: 'Clics redirections', values: redirectValues, color: '#15803D' }}
 						height={280}
 						format={(v) => fmt.format(v)}
 					/>
@@ -429,21 +429,21 @@
 				<div class="overflow-x-auto">
 					<table class="w-full text-left border-collapse">
 						<thead>
-							<tr class="border-b border-slate-800 text-xs uppercase text-slate-500 bg-slate-950/50">
-								<th class="p-4 font-medium">Slug</th>
-								<th class="p-4 font-medium">Cible</th>
-								<th class="p-4 font-medium text-right">Clics</th>
+							<tr class="border-b border-[#E4E4E7] dark:border-[#27272D] text-xs font-medium text-[#71717A] bg-[#F7F7F8] dark:bg-[#111114]">
+								<th class="p-4 font-semibold">Slug</th>
+								<th class="p-4 font-semibold">Cible</th>
+								<th class="p-4 font-semibold text-right">Clics</th>
 							</tr>
 						</thead>
-						<tbody class="divide-y divide-slate-800">
+						<tbody class="divide-y divide-[#ECECEF] dark:divide-[#1F1F24]">
 							{#if redirects.length === 0}
-								<tr><td colspan="3" class="p-8 text-center text-slate-500">Aucune redirection trouvée.</td></tr>
+								<tr><td colspan="3" class="p-8 text-center text-[#71717A]">Aucune redirection trouvée.</td></tr>
 							{:else}
 								{#each redirects as r (r.id)}
-									<tr class="hover:bg-slate-800/30">
-										<td class="p-4 text-sm font-medium text-white whitespace-nowrap">{r.slug}</td>
-										<td class="p-4 text-xs text-slate-400 max-w-xs truncate">{r.targetUrl}</td>
-										<td class="p-4 text-sm font-bold text-cyan-400 text-right whitespace-nowrap">{fmt.format(r.clicks || 0)}</td>
+									<tr class="hover:bg-[#F7F7F8] dark:hover:bg-[#202026] transition-colors">
+										<td class="p-4 text-sm font-medium text-[#111113] dark:text-[#FAFAFA] whitespace-nowrap">{r.slug}</td>
+										<td class="p-4 text-xs text-[#52525B] dark:text-[#A1A1AA] max-w-xs truncate">{r.targetUrl}</td>
+										<td class="p-4 text-sm font-semibold tabular-nums text-[#15803D] dark:text-[#4ADE80] text-right whitespace-nowrap">{fmt.format(r.clicks || 0)}</td>
 									</tr>
 								{/each}
 							{/if}
@@ -471,7 +471,7 @@
 					<TimeSeriesChart
 						labels={qrLabels}
 						mode="line"
-						main={{ label: 'Scans QR', values: qrValues, color: '#ec4899' }}
+						main={{ label: 'Scans QR', values: qrValues, color: '#B45309' }}
 						height={280}
 						format={(v) => fmt.format(v)}
 					/>
@@ -482,27 +482,27 @@
 				<div class="overflow-x-auto">
 					<table class="w-full text-left border-collapse">
 						<thead>
-							<tr class="border-b border-slate-800 text-xs uppercase text-slate-500 bg-slate-950/50">
-								<th class="p-4 font-medium">Nom</th>
-								<th class="p-4 font-medium">Cible</th>
-								<th class="p-4 font-medium">Statut</th>
-								<th class="p-4 font-medium text-right">Scans</th>
+							<tr class="border-b border-[#E4E4E7] dark:border-[#27272D] text-xs font-medium text-[#71717A] bg-[#F7F7F8] dark:bg-[#111114]">
+								<th class="p-4 font-semibold">Nom</th>
+								<th class="p-4 font-semibold">Cible</th>
+								<th class="p-4 font-semibold">Statut</th>
+								<th class="p-4 font-semibold text-right">Scans</th>
 							</tr>
 						</thead>
-						<tbody class="divide-y divide-slate-800">
+						<tbody class="divide-y divide-[#ECECEF] dark:divide-[#1F1F24]">
 							{#if qrCodes.length === 0}
-								<tr><td colspan="4" class="p-8 text-center text-slate-500">Aucun QR Code trouvé.</td></tr>
+								<tr><td colspan="4" class="p-8 text-center text-[#71717A]">Aucun QR Code trouvé.</td></tr>
 							{:else}
 								{#each qrCodes as qr (qr.id)}
-									<tr class="hover:bg-slate-800/30">
-										<td class="p-4 text-sm font-medium text-white max-w-[180px] truncate">{qr.name || 'Sans nom'}</td>
-										<td class="p-4 text-xs text-slate-400 max-w-xs truncate">{qr.targetUrl}</td>
+									<tr class="hover:bg-[#F7F7F8] dark:hover:bg-[#202026] transition-colors">
+										<td class="p-4 text-sm font-medium text-[#111113] dark:text-[#FAFAFA] max-w-[180px] truncate">{qr.name || 'Sans nom'}</td>
+										<td class="p-4 text-xs text-[#52525B] dark:text-[#A1A1AA] max-w-xs truncate">{qr.targetUrl}</td>
 										<td class="p-4 text-xs whitespace-nowrap">
-											<span class="px-2 py-0.5 rounded-full {qr.isActive ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}">
+											<span class="px-2 py-0.5 rounded-md border {qr.isActive ? 'bg-[#F0FDF4] dark:bg-[#22C55E]/[0.12] text-[#15803D] dark:text-[#4ADE80] border-[#BBF7D0] dark:border-[#22C55E]/[0.28]' : 'bg-[#FEF2F2] dark:bg-[#EF4444]/[0.12] text-[#B91C1C] dark:text-[#F87171] border-[#FECACA] dark:border-[#EF4444]/[0.28]'}">
 												{qr.isActive ? 'Actif' : 'Inactif'}
 											</span>
 										</td>
-										<td class="p-4 text-sm font-bold text-pink-400 text-right whitespace-nowrap">{fmt.format(qr.scansCount || 0)}</td>
+										<td class="p-4 text-sm font-semibold tabular-nums text-[#B45309] dark:text-[#FBBF24] text-right whitespace-nowrap">{fmt.format(qr.scansCount || 0)}</td>
 									</tr>
 								{/each}
 							{/if}

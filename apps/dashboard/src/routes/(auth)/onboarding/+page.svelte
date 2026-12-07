@@ -532,12 +532,7 @@
   <title>Configurer votre profil | Plinkk</title>
 </svelte:head>
 
-<div class="fixed inset-0 pointer-events-none overflow-hidden">
-  <div class="blob absolute -top-60 -left-60 w-150 h-150 bg-violet-700/10 rounded-full blur-3xl"></div>
-  <div class="blob-delayed absolute -bottom-60 -right-60 w-150 h-150 bg-indigo-700/10 rounded-full blur-3xl"></div>
-</div>
-
-<div class="relative min-h-screen bg-slate-950 text-white flex flex-col lg:flex-row overflow-x-clip">
+<div class="relative min-h-screen bg-[#F7F7F8] dark:bg-[#09090B] text-[#111113] dark:text-[#FAFAFA] flex flex-col lg:flex-row overflow-x-clip">
   <!-- Left: Form -->
   <div class="flex-1 min-w-0 w-full flex flex-col items-center justify-center px-4 py-8 sm:py-12 lg:py-16">
     <div class="w-full max-w-md min-w-0">
@@ -546,11 +541,11 @@
         <img
           src="https://cdn.plinkk.fr/plinkk-image/logo.svg"
           alt="Plinkk"
-          class="w-8 h-8 rounded-xl"
+          class="w-8 h-8 rounded-lg border border-[#E4E4E7] dark:border-[#27272D] bg-[#FFFFFF] dark:bg-[#16161A] p-0.5"
         />
-        <span class="font-bold text-lg">Plinkk</span>
+        <span class="font-bold text-lg tracking-[-0.025em] text-[#111113] dark:text-[#FAFAFA]">Plinkk</span>
         <span
-          class="ml-auto text-xs text-emerald-400 flex items-center gap-1 transition-opacity duration-300 {savedIndicator
+          class="ml-auto text-xs text-[#15803D] dark:text-[#4ADE80] font-medium flex items-center gap-1 transition-opacity duration-300 {savedIndicator
             ? 'opacity-100'
             : 'opacity-0'}"
         >
@@ -561,11 +556,11 @@
       <!-- Progress -->
       <div class="mb-6">
         <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-medium text-slate-400">Étape {currentStep} sur 3</span>
+          <span class="text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] tabular-nums">Étape {currentStep} sur 3</span>
           <button
             type="button"
             onclick={startTour}
-            class="text-xs text-violet-400 hover:text-violet-300 flex items-center gap-1 transition-colors"
+            class="text-xs font-medium text-[#1D4ED8] dark:text-[#60A5FA] hover:text-[#1E40AF] dark:hover:text-[#93C5FD] flex items-center gap-1 transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6]"
           >
             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -573,21 +568,21 @@
             Guide
           </button>
         </div>
-        <div class="h-1 bg-slate-800 rounded-full overflow-hidden">
+        <div class="h-1.5 bg-[#E4E4E7] dark:bg-[#27272D] rounded-md overflow-hidden">
           <div
-            class="h-full rounded-full bg-linear-to-r from-violet-500 to-indigo-500 transition-all duration-300"
+            class="h-full rounded-md bg-[#2563EB] dark:bg-[#3B82F6] transition-all duration-300"
             style="width: {progressWidth}"
           ></div>
         </div>
       </div>
 
       <!-- Card -->
-      <div class="bg-slate-900/80 backdrop-blur border border-slate-800 rounded-2xl shadow-2xl p-5 sm:p-6">
+      <div class="bg-[#FFFFFF] dark:bg-[#16161A] border border-[#E4E4E7] dark:border-[#27272D] rounded-lg shadow-[0_1px_2px_rgba(17,17,19,0.04)] p-5 sm:p-6">
         {#if currentStep === 1}
           <div class="space-y-4">
             <div class="mb-4">
-              <h1 class="text-xl font-bold mb-1">Qui es-tu ? 👋</h1>
-              <p class="text-sm text-slate-400">Choisis ton nom public et ton adresse Plinkk.</p>
+              <h1 class="text-xl font-semibold text-[#111113] dark:text-[#FAFAFA] tracking-[-0.02em] mb-1">Qui es-tu ? 👋</h1>
+              <p class="text-sm text-[#52525B] dark:text-[#A1A1AA]">Choisis ton nom public et ton adresse Plinkk.</p>
             </div>
 
             <div id="field-displayName">
@@ -603,24 +598,24 @@
                   if (displayName.length > 50) displayName = displayName.slice(0, 50);
                   handleDisplayNameInput();
                 }}
-                className="w-full {shakeDisplayName ? 'border-rose-500 animate-shake' : ''}"
+                className="w-full {shakeDisplayName ? 'border-[#B91C1C] dark:border-[#F87171] animate-shake' : ''}"
               />
             </div>
 
             <div id="field-slug">
-              <label for="slugInput" class="block text-sm font-medium text-slate-300 mb-1.5">
-                Ton URL Plinkk <span class="text-rose-400">*</span>
+              <label for="slugInput" class="block text-sm font-medium text-[#52525B] dark:text-[#A1A1AA] mb-1.5">
+                Ton URL Plinkk <span class="text-[#B91C1C] dark:text-[#F87171]">*</span>
               </label>
               <div
-                class="flex items-center bg-slate-800/70 border rounded-xl overflow-hidden transition-colors {shakeSlug
-                  ? 'border-rose-500 animate-shake'
+                class="flex items-center bg-[#FFFFFF] dark:bg-[#111114] border rounded-md overflow-hidden transition-colors {shakeSlug
+                  ? 'border-[#B91C1C] dark:border-[#F87171] animate-shake'
                   : slugStatus === 'valid'
-                    ? 'border-emerald-500'
+                    ? 'border-[#15803D] dark:border-[#4ADE80]'
                     : slugStatus === 'invalid'
-                      ? 'border-rose-500'
-                      : 'border-slate-600/60 focus-within:border-violet-500'}"
+                      ? 'border-[#B91C1C] dark:border-[#F87171]'
+                      : 'border-[#D4D4D8] dark:border-[#3F3F46] focus-within:border-[#2563EB] dark:focus-within:border-[#3B82F6] focus-within:ring-2 focus-within:ring-[#2563EB]/15 dark:focus-within:ring-[#3B82F6]/20'}"
               >
-                <span class="pl-3.5 pr-1 text-slate-500 text-sm select-none shrink-0">
+                <span class="pl-3.5 pr-1 text-[#71717A] text-sm select-none shrink-0">
                   plinkk.fr/
                 </span>
                 <input
@@ -630,36 +625,36 @@
                   placeholder="mon-nom"
                   bind:value={slug}
                   oninput={handleSlugInput}
-                  class="min-w-0 flex-1 bg-transparent py-2.5 pr-2 text-sm text-white font-mono placeholder-slate-500 outline-none"
+                  class="min-w-0 flex-1 bg-transparent py-2.5 pr-2 text-sm text-[#111113] dark:text-[#FAFAFA] placeholder-[#71717A] outline-none"
                 />
                 <div class="flex items-center gap-1.5 pr-2.5 shrink-0">
                   {#if slugStatus === "checking"}
-                    <svg class="w-4 h-4 text-slate-400 animate-spin" viewBox="0 0 24 24" fill="none">
+                    <svg class="w-4 h-4 text-[#71717A] animate-spin" viewBox="0 0 24 24" fill="none">
                       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
                       <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                     </svg>
                   {:else if slugStatus === "valid"}
-                    <span class="text-emerald-400 text-sm font-bold">✓</span>
+                    <span class="text-[#15803D] dark:text-[#4ADE80] text-sm font-bold">✓</span>
                   {:else if slugStatus === "invalid"}
-                    <span class="text-rose-400 text-sm font-bold">✕</span>
+                    <span class="text-[#B91C1C] dark:text-[#F87171] text-sm font-bold">✕</span>
                   {/if}
                   <button
                     type="button"
                     onclick={regenerateSlug}
                     title="Régénérer le slug depuis le nom"
-                    class="px-2 py-1 rounded text-xs font-medium bg-violet-600/20 hover:bg-violet-600/35 text-violet-300 transition-colors"
+                    class="px-2 py-1 rounded-md text-xs font-medium bg-[#EFF6FF] dark:bg-[#3B82F6]/[0.14] hover:bg-[#DBEAFE] dark:hover:bg-[#3B82F6]/25 text-[#1D4ED8] dark:text-[#60A5FA] transition-colors focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6]"
                   >
                     ↻
                   </button>
                 </div>
               </div>
-              <p class="text-xs mt-1.5 min-h-[16px] {slugStatus === 'invalid' ? 'text-rose-400' : 'text-slate-500'}">
+              <p class="text-xs mt-1.5 min-h-[16px] {slugStatus === 'invalid' ? 'text-[#B91C1C] dark:text-[#F87171]' : 'text-[#71717A]'}">
                 {slugMsg}
               </p>
             </div>
 
             <div id="field-category">
-              <p class="block text-sm font-medium text-slate-300 mb-2">Catégorie</p>
+              <p class="block text-sm font-medium text-[#52525B] dark:text-[#A1A1AA] mb-2">Catégorie</p>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {#each CATEGORIES as cat}
                   <button
@@ -668,9 +663,9 @@
                       category = category === cat.v ? "" : cat.v;
                       scheduleSave();
                     }}
-                    class="rounded-xl p-2.5 text-left border transition-colors {category === cat.v
-                      ? 'border-violet-500 bg-violet-500/15 text-white'
-                      : 'border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-500'}"
+                    class="rounded-md p-2.5 text-left border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6] {category === cat.v
+                      ? 'border-[#2563EB] dark:border-[#3B82F6] bg-[#EFF6FF] dark:bg-[#3B82F6]/[0.14] text-[#1D4ED8] dark:text-[#60A5FA]'
+                      : 'border-[#E4E4E7] dark:border-[#27272D] bg-[#F7F7F8] dark:bg-[#111114] text-[#52525B] dark:text-[#A1A1AA] hover:border-[#D4D4D8] dark:hover:border-[#3F3F46] hover:text-[#111113] dark:hover:text-[#FAFAFA]'}"
                   >
                     <span class="block text-xs font-medium">{cat.l}</span>
                   </button>
@@ -692,17 +687,17 @@
         {:else if currentStep === 2}
           <div class="space-y-4">
             <div class="mb-4">
-              <h1 class="text-xl font-bold mb-1">Ton style ✨</h1>
-              <p class="text-sm text-slate-400">Ajoute un avatar, une bio et un thème.</p>
+              <h1 class="text-xl font-semibold text-[#111113] dark:text-[#FAFAFA] tracking-[-0.02em] mb-1">Ton style ✨</h1>
+              <p class="text-sm text-[#52525B] dark:text-[#A1A1AA]">Ajoute un avatar, une bio et un thème.</p>
             </div>
 
             <div id="field-avatar">
-              <label for="avatarUrl" class="block text-sm font-medium text-slate-300 mb-2">
+              <label for="avatarUrl" class="block text-sm font-medium text-[#52525B] dark:text-[#A1A1AA] mb-2">
                 Avatar
               </label>
               <div class="flex items-center gap-3">
                 <div
-                  class="w-14 h-14 rounded-2xl bg-slate-800 border-2 overflow-hidden flex items-center justify-center shrink-0"
+                  class="w-14 h-14 rounded-lg bg-[#F7F7F8] dark:bg-[#111114] border-2 overflow-hidden flex items-center justify-center shrink-0"
                   style="border-color: {accentColor}"
                 >
                   {#if avatarUrl && !avatarLoadError}
@@ -713,7 +708,7 @@
                       onerror={() => (avatarLoadError = true)}
                     />
                   {:else}
-                    <span class="text-lg font-bold text-slate-400">{initials}</span>
+                    <span class="text-lg font-bold text-[#71717A]">{initials}</span>
                   {/if}
                 </div>
                 <div class="flex-1 min-w-0 flex flex-col gap-2">
@@ -736,7 +731,7 @@
                       onchange={handleAvatarUpload}
                     />
                     {#if avatarUploadStatus}
-                      <span class="text-xs text-emerald-400">{avatarUploadStatus}</span>
+                      <span class="text-xs text-[#15803D] dark:text-[#4ADE80] font-medium">{avatarUploadStatus}</span>
                     {/if}
                   </div>
                   <FormInput
@@ -755,8 +750,8 @@
             </div>
 
             <div id="field-bio">
-              <label for="bioInput" class="block text-sm font-medium text-slate-300 mb-1.5">
-                Bio <span class="text-slate-500 font-normal">(optionnel)</span>
+              <label for="bioInput" class="block text-sm font-medium text-[#52525B] dark:text-[#A1A1AA] mb-1.5">
+                Bio <span class="text-[#71717A] font-normal">(optionnel)</span>
               </label>
               <FormTextarea
                 id="bioInput"
@@ -769,11 +764,11 @@
                 }}
                 className="w-full resize-none"
               />
-              <p class="text-right text-xs text-slate-500 mt-1">{bio.length}/160</p>
+              <p class="text-right text-xs text-[#71717A] mt-1 tabular-nums">{bio.length}/160</p>
             </div>
 
             <div id="field-color">
-              <p class="block text-sm font-medium text-slate-300 mb-2">Thème Plinkk</p>
+              <p class="block text-sm font-medium text-[#52525B] dark:text-[#A1A1AA] mb-2">Thème Plinkk</p>
               <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
                 {#each PLINKK_THEMES as t, i}
                   <button
@@ -783,12 +778,12 @@
                       accentColor = t.btn;
                       scheduleSave();
                     }}
-                    class="flex flex-col items-center gap-1 py-2 px-1 rounded-xl border transition-all {themeIndex === i
-                      ? 'border-violet-500 bg-violet-500/15'
-                      : 'border-slate-700 hover:border-slate-500'}"
+                    class="flex flex-col items-center gap-1 py-2 px-1 rounded-md border transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6] {themeIndex === i
+                      ? 'border-[#2563EB] dark:border-[#3B82F6] bg-[#EFF6FF] dark:bg-[#3B82F6]/[0.14]'
+                      : 'border-[#E4E4E7] dark:border-[#27272D] bg-[#F7F7F8] dark:bg-[#111114] hover:border-[#D4D4D8] dark:hover:border-[#3F3F46]'}"
                   >
-                    <div class="w-5 h-5 rounded-full" style="background: {t.btn}"></div>
-                    <span class="text-[10px] text-slate-400 truncate w-full text-center leading-tight">
+                    <div class="w-5 h-5 rounded-full border border-black/10 dark:border-white/15" style="background: {t.btn}"></div>
+                    <span class="text-[10px] text-[#52525B] dark:text-[#A1A1AA] truncate w-full text-center leading-tight">
                       {t.name}
                     </span>
                   </button>
@@ -814,15 +809,15 @@
         {:else}
           <div class="space-y-4">
             <div class="mb-4">
-              <h1 class="text-xl font-bold mb-1">Ton premier lien 🔗</h1>
-              <p class="text-sm text-slate-400">
+              <h1 class="text-xl font-semibold text-[#111113] dark:text-[#FAFAFA] tracking-[-0.02em] mb-1">Ton premier lien 🔗</h1>
+              <p class="text-sm text-[#52525B] dark:text-[#A1A1AA]">
                 Ajoute ton premier lien (optionnel).
               </p>
             </div>
 
             <div>
-              <label for="firstLinkTitle" class="block text-sm font-medium text-slate-300 mb-1.5">
-                Titre du lien <span class="text-slate-500 font-normal">(optionnel)</span>
+              <label for="firstLinkTitle" class="block text-sm font-medium text-[#52525B] dark:text-[#A1A1AA] mb-1.5">
+                Titre du lien <span class="text-[#71717A] font-normal">(optionnel)</span>
               </label>
               <FormInput
                 id="firstLinkTitle"
@@ -838,8 +833,8 @@
             </div>
 
             <div>
-              <label for="firstLinkUrl" class="block text-sm font-medium text-slate-300 mb-1.5">
-                URL du lien <span class="text-slate-500 font-normal">(optionnel)</span>
+              <label for="firstLinkUrl" class="block text-sm font-medium text-[#52525B] dark:text-[#A1A1AA] mb-1.5">
+                URL du lien <span class="text-[#71717A] font-normal">(optionnel)</span>
               </label>
               <FormInput
                 id="firstLinkUrl"
@@ -855,21 +850,21 @@
             </div>
 
             <div>
-              <p class="block text-sm font-medium text-slate-300 mb-2">
-                Icône du lien <span class="text-slate-500 font-normal">(optionnel)</span>
+              <p class="block text-sm font-medium text-[#52525B] dark:text-[#A1A1AA] mb-2">
+                Icône du lien <span class="text-[#71717A] font-normal">(optionnel)</span>
               </p>
-              <p class="text-xs text-slate-500 mb-2">Réseaux populaires :</p>
+              <p class="text-xs text-[#71717A] mb-2">Réseaux populaires :</p>
               <div class="grid grid-cols-4 gap-2 mb-3">
                 {#each LINK_ICONS as icon}
                   <button
                     type="button"
                     onclick={() => selectLinkIcon(icon.name, icon.url)}
-                    class="flex flex-col items-center gap-1 p-2 rounded-lg border-2 transition-all {firstLinkIcon === icon.url
-                      ? 'border-violet-500 bg-violet-500/15'
-                      : 'border-slate-700 hover:border-violet-500'}"
+                    class="flex flex-col items-center gap-1 p-2 rounded-md border transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6] {firstLinkIcon === icon.url
+                      ? 'border-[#2563EB] dark:border-[#3B82F6] bg-[#EFF6FF] dark:bg-[#3B82F6]/[0.14]'
+                      : 'border-[#E4E4E7] dark:border-[#27272D] bg-[#F7F7F8] dark:bg-[#111114] hover:border-[#D4D4D8] dark:hover:border-[#3F3F46]'}"
                   >
                     <img src={icon.url} alt={icon.name} class="w-5 h-5 library-link-icon" />
-                    <span class="text-[10px] text-slate-400 truncate w-full text-center">{icon.name}</span>
+                    <span class="text-[10px] text-[#52525B] dark:text-[#A1A1AA] truncate w-full text-center">{icon.name}</span>
                   </button>
                 {/each}
               </div>
@@ -905,13 +900,13 @@
               />
 
               {#if firstLinkIcon}
-                <div class="mt-3 flex items-center gap-2 p-2 rounded-lg bg-slate-800/70">
+                <div class="mt-3 flex items-center gap-2 p-2.5 rounded-md bg-[#F7F7F8] dark:bg-[#111114] border border-[#E4E4E7] dark:border-[#27272D]">
                   <img
                     src={firstLinkIcon}
                     alt="Aperçu icône"
                     class="w-6 h-6 object-contain {firstLinkIcon.includes('simple-icons@') ? 'library-link-icon' : ''}"
                   />
-                  <span class="text-xs text-slate-300 flex-1 truncate">{firstLinkIconName}</span>
+                  <span class="text-xs text-[#111113] dark:text-[#FAFAFA] flex-1 truncate">{firstLinkIconName}</span>
                 </div>
               {/if}
             </div>
@@ -937,73 +932,64 @@
   </div>
 
   <!-- Right: Live Preview (desktop) -->
-  <div class="hidden lg:flex flex-col items-center justify-center w-[340px] xl:w-[400px] shrink-0 px-8 py-16 border-l border-slate-800/60 bg-slate-950/50">
-    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider mb-6">
+  <div class="hidden lg:flex flex-col items-center justify-center w-[340px] xl:w-[400px] shrink-0 px-8 py-16 border-l border-[#E4E4E7] dark:border-[#27272D] bg-[#FFFFFF] dark:bg-[#111114]">
+    <p class="text-xs font-medium text-[#71717A] mb-6">
       Aperçu en direct
     </p>
 
-    <div class="w-[210px] rounded-[28px] border-2 border-slate-600/40 bg-slate-900 overflow-hidden shadow-2xl shadow-violet-500/10">
-      <div class="bg-slate-900 px-4 py-2 flex items-center justify-between">
-        <span class="text-xs text-slate-500 font-mono truncate max-w-[125px]">
+    <div class="w-[232px] rounded-lg border border-[#E4E4E7] dark:border-[#27272D] bg-[#FFFFFF] dark:bg-[#16161A] overflow-hidden shadow-lg shadow-black/[0.06] dark:shadow-black/40 p-5">
+      <div class="flex flex-col items-center mb-4">
+        <div
+          class="w-16 h-16 rounded-full mb-3 overflow-hidden flex items-center justify-center border-2 bg-[#F7F7F8] dark:bg-[#111114]"
+          style="border-color: {accentColor}"
+        >
+          {#if avatarUrl && !avatarLoadError}
+            <img src={avatarUrl} alt="Aperçu avatar" class="w-full h-full object-cover" />
+          {:else}
+            <span class="text-xl font-bold text-[#71717A]">{initials}</span>
+          {/if}
+        </div>
+
+        <p class="text-sm font-semibold text-[#111113] dark:text-[#FAFAFA] text-center leading-tight wrap-break-word max-w-full">
+          {displayName || "Ton nom"}
+        </p>
+
+        <p class="text-[11px] text-[#71717A] mt-0.5 truncate max-w-full">
           plinkk.fr/{previewSlug}
-        </span>
-        <div class="flex gap-1 shrink-0">
-          <div class="w-1.5 h-1.5 rounded-full bg-slate-600"></div>
-          <div class="w-1.5 h-1.5 rounded-full bg-slate-600"></div>
-          <div class="w-1.5 h-1.5 rounded-full bg-slate-600"></div>
-        </div>
-      </div>
+        </p>
 
-      <div class="p-4 bg-linear-to-br from-slate-900 to-indigo-950">
-        <div class="flex flex-col items-center mb-4 pt-2">
-          <div
-            class="w-16 h-16 rounded-2xl mb-3 overflow-hidden flex items-center justify-center border-2 bg-slate-800"
-            style="border-color: {accentColor}"
-          >
-            {#if avatarUrl && !avatarLoadError}
-              <img src={avatarUrl} alt="Aperçu avatar" class="w-full h-full object-cover" />
-            {:else}
-              <span class="text-xl font-bold text-slate-400">{initials}</span>
-            {/if}
-          </div>
-
-          <p class="text-sm font-bold text-white text-center leading-tight wrap-break-word max-w-full">
-            {displayName || "Ton nom"}
+        {#if bio}
+          <p class="text-xs text-[#52525B] dark:text-[#A1A1AA] text-center mt-2 leading-relaxed px-1 wrap-break-word max-w-full">
+            {bio.slice(0, 80)}
           </p>
-
-          {#if bio}
-            <p class="text-xs text-slate-400 text-center mt-1 leading-relaxed px-2 wrap-break-word max-w-full">
-              {bio.slice(0, 80)}
-            </p>
-          {/if}
-
-          {#if selectedCategoryLabel}
-            <div
-              class="mt-2 px-2.5 py-0.5 rounded-full text-xs font-medium text-white"
-              style="background: {accentColor}"
-            >
-              {selectedCategoryLabel}
-            </div>
-          {/if}
-        </div>
-
-        {#if firstLinkTitle}
-          <div
-            class="rounded-xl p-2.5 mb-2 text-center text-xs font-semibold text-white truncate"
-            style="background: {accentColor}"
-          >
-            {firstLinkTitle}
-          </div>
         {/if}
 
-        <div class="space-y-2 opacity-25">
-          <div class="rounded-xl h-8 bg-slate-700"></div>
-          <div class="rounded-xl h-8 bg-slate-700"></div>
+        {#if selectedCategoryLabel}
+          <div
+            class="mt-2.5 px-2.5 py-0.5 rounded-md text-xs font-medium text-[#FFFFFF]"
+            style="background: {accentColor}"
+          >
+            {selectedCategoryLabel}
+          </div>
+        {/if}
+      </div>
+
+      {#if firstLinkTitle}
+        <div
+          class="rounded-md p-2.5 mb-2 text-center text-xs font-semibold text-[#FFFFFF] truncate"
+          style="background: {accentColor}"
+        >
+          {firstLinkTitle}
         </div>
+      {/if}
+
+      <div class="space-y-2">
+        <div class="rounded-md h-8 bg-[#F7F7F8] dark:bg-[#111114] border border-[#ECECEF] dark:border-[#27272D]"></div>
+        <div class="rounded-md h-8 bg-[#F7F7F8] dark:bg-[#111114] border border-[#ECECEF] dark:border-[#27272D]"></div>
       </div>
     </div>
 
-    <p class="text-xs text-slate-500 mt-5 text-center max-w-[190px] leading-relaxed">
+    <p class="text-xs text-[#71717A] mt-5 text-center max-w-[190px] leading-relaxed">
       Aperçu temps réel de ton profil public.
     </p>
   </div>
@@ -1018,40 +1004,40 @@
     class="fixed inset-0 z-40 bg-transparent cursor-default"
   ></button>
   <div
-    class="fixed z-50 pointer-events-none rounded-xl border-2 border-violet-500 shadow-[0_0_0_4000px_rgba(0,0,0,0.72)] transition-all duration-300"
+    class="fixed z-50 pointer-events-none rounded-lg border-2 border-[#2563EB] dark:border-[#3B82F6] shadow-[0_0_0_4000px_rgba(17,17,19,0.55)] transition-all duration-300"
     style="top: {tourRect.top}px; left: {tourRect.left}px; width: {tourRect.width}px; height: {tourRect.height}px;"
   ></div>
   <div
-    class="fixed z-50 w-72 max-w-[calc(100vw-24px)] bg-linear-to-br from-slate-800 to-slate-900 border border-violet-500/40 rounded-2xl p-4 shadow-2xl"
+    class="fixed z-50 w-72 max-w-[calc(100vw-24px)] bg-[#FFFFFF] dark:bg-[#16161A] border border-[#E4E4E7] dark:border-[#27272D] rounded-lg p-4 shadow-xl shadow-black/15 dark:shadow-black/50"
     style="top: {tourCardPos.top}px; left: {tourCardPos.left}px;"
   >
     <div class="flex items-start justify-between gap-2 mb-2">
-      <p class="text-sm font-bold text-slate-100">{TOUR_STEPS[tourIdx].title}</p>
+      <p class="text-sm font-semibold text-[#111113] dark:text-[#FAFAFA]">{TOUR_STEPS[tourIdx].title}</p>
       <button
         type="button"
         aria-label="Fermer"
         onclick={endTour}
-        class="text-slate-400 hover:text-white text-sm leading-none px-1"
+        class="text-[#71717A] hover:text-[#111113] dark:hover:text-[#FAFAFA] text-sm leading-none px-1 rounded-md focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6]"
       >
         ✕
       </button>
     </div>
-    <p class="text-xs text-slate-300 leading-relaxed mb-4">{TOUR_STEPS[tourIdx].body}</p>
+    <p class="text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed mb-4">{TOUR_STEPS[tourIdx].body}</p>
     <div class="flex items-center justify-between">
       <div class="flex gap-1.5">
         {#each TOUR_STEPS as _, idx}
           <span
-            class="w-1.5 h-1.5 rounded-full {idx === tourIdx ? 'bg-violet-400' : 'bg-slate-600'}"
+            class="w-1.5 h-1.5 rounded-full {idx === tourIdx ? 'bg-[#2563EB] dark:bg-[#3B82F6]' : 'bg-[#D4D4D8] dark:bg-[#3F3F46]'}"
           ></span>
         {/each}
       </div>
       <div class="flex gap-3 text-xs">
         {#if tourIdx > 0}
-          <button type="button" onclick={prevTour} class="text-slate-400 hover:text-white">
+          <button type="button" onclick={prevTour} class="text-[#52525B] dark:text-[#A1A1AA] hover:text-[#111113] dark:hover:text-[#FAFAFA] rounded-md focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6]">
             ← Préc.
           </button>
         {/if}
-        <button type="button" onclick={nextTour} class="text-violet-400 hover:text-violet-300 font-semibold">
+        <button type="button" onclick={nextTour} class="text-[#1D4ED8] dark:text-[#60A5FA] hover:text-[#1E40AF] dark:hover:text-[#93C5FD] font-semibold rounded-md focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6]">
           {tourIdx === TOUR_STEPS.length - 1 ? "Terminer" : "Suivant →"}
         </button>
       </div>
@@ -1061,44 +1047,38 @@
 
 <!-- Completion Celebration Overlay -->
 {#if completedSuccess}
-  <div class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="text-center space-y-3 animate-pop-in">
-      <div class="text-6xl">🎉</div>
-      <h2 class="text-2xl font-extrabold text-white">Ton Plinkk est créé !</h2>
-      <p class="text-sm text-violet-300">Redirection dans un instant…</p>
+  <div class="fixed inset-0 z-50 bg-[#111113]/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="text-center space-y-3 animate-pop-in bg-[#FFFFFF] dark:bg-[#16161A] border border-[#E4E4E7] dark:border-[#27272D] rounded-lg px-8 py-10 shadow-xl">
+      <div class="text-5xl">🎉</div>
+      <h2 class="text-2xl font-bold tracking-[-0.025em] text-[#111113] dark:text-[#FAFAFA]">Ton Plinkk est créé !</h2>
+      <p class="text-sm text-[#1D4ED8] dark:text-[#60A5FA] font-medium">Redirection dans un instant…</p>
     </div>
   </div>
 {/if}
 
 <style>
-  @keyframes blobFloat {
-    0%, 100% { border-radius: 60% 40% 30% 70%/60% 30% 70% 40%; }
-    50% { border-radius: 30% 60% 70% 40%/50% 60% 30% 60%; }
-  }
-  .blob {
-    animation: blobFloat 9s ease-in-out infinite;
-  }
-  .blob-delayed {
-    animation: blobFloat 9s ease-in-out infinite;
-    animation-delay: 4.5s;
-  }
   .library-link-icon {
+    opacity: 0.85;
+  }
+  :global(.dark) .library-link-icon {
     filter: brightness(0) invert(1);
-    opacity: 0.95;
+    opacity: 0.9;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .animate-shake {
+      animation: shake 0.3s ease;
+    }
+    .animate-pop-in {
+      animation: popIn 0.35s ease forwards;
+    }
   }
   @keyframes shake {
     0%, 100% { transform: translateX(0); }
     25% { transform: translateX(-4px); }
     75% { transform: translateX(4px); }
   }
-  .animate-shake {
-    animation: shake 0.3s ease;
-  }
   @keyframes popIn {
-    from { opacity: 0; transform: scale(0.92); }
+    from { opacity: 0; transform: scale(0.95); }
     to { opacity: 1; transform: scale(1); }
-  }
-  .animate-pop-in {
-    animation: popIn 0.35s ease forwards;
   }
 </style>

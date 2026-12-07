@@ -151,7 +151,7 @@
 					</ul>
 					<Button
 						href={`${dashboardBase}${plan.tone === "free" ? "/login#signup" : "/premium/configure"}`}
-						variant={plan.tone === "free" ? "secondary" : "primary"}
+						variant={plan.tone === "monthly" ? "primary" : "secondary"}
 						fullWidth
 					>
 						{plan.tone === "free" ? "Commencer" : "Choisir ce plan"}
@@ -192,14 +192,14 @@
 								{:else if row.free === "no"}
 									<span class="not-included" aria-label="Non inclus">—</span>
 								{:else}
-									{row.free}
+									<span class="numeric-cell">{row.free}</span>
 								{/if}
 							</td>
 							<td class="premium-column">
 								{#if row.premium === "yes"}
 									<span class="included" aria-label="Inclus">✓</span>
 								{:else}
-									{row.premium}
+									<span class="numeric-cell">{row.premium}</span>
 								{/if}
 							</td>
 						</tr>
@@ -245,57 +245,57 @@
 <style>
 	.pricing-page {
 		display: grid;
-		gap: clamp(2.5rem, 6vw, 5rem);
+		gap: clamp(2rem, 5vw, 3.5rem);
 		width: 100%;
 		min-width: 0;
-		color: #f8fafc;
-	}
-
-	.plans,
-	.panel,
-	.extension-card {
-		min-width: 0;
-		border: 1px solid rgb(255 255 255 / 8%);
-		border-radius: 1.5rem;
-		background: rgb(15 23 42 / 42%);
-		backdrop-filter: blur(1rem);
+		color: var(--text-primary, #111113);
 	}
 
 	.plans {
-		padding: clamp(1.25rem, 4vw, 2rem);
+		min-width: 0;
+		padding: clamp(1.5rem, 4vw, 2.5rem);
+		border: 1px solid var(--border-subtle, #ECECEF);
+		border-radius: 0.5rem;
+		background-color: var(--bg-surface, #F7F7F8);
+	}
+
+	.panel,
+	.extension-card {
+		min-width: 0;
+		border: 1px solid var(--border-default, #E2E2E6);
+		border-radius: 0.5rem;
+		background-color: var(--bg-surface-elevated, #FFFFFF);
+		box-shadow: var(--shadow-card, 0 1px 2px rgba(17, 17, 19, 0.04));
 	}
 
 	.section-heading {
-		max-width: 42rem;
-		margin: 0 auto clamp(2rem, 5vw, 3.5rem);
+		max-width: 40rem;
+		margin: 0 auto clamp(2rem, 5vw, 3rem);
 		text-align: center;
 	}
 
 	.eyebrow {
-		display: inline-flex;
-		margin: 0 0 1rem;
-		padding: 0.4rem 0.85rem;
-		border: 1px solid rgb(139 92 246 / 25%);
-		border-radius: 999px;
-		color: #c4b5fd;
-		background: rgb(139 92 246 / 10%);
-		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
+		margin: 0 0 0.5rem;
+		color: var(--accent-text, #1D4ED8);
+		font-size: 0.875rem;
+		font-weight: 600;
 	}
 
 	.section-heading h2 {
 		margin: 0;
-		font-size: clamp(1.8rem, 4vw, 2.5rem);
-		font-weight: 800;
-		line-height: 1.15;
+		color: var(--text-primary, #111113);
+		font-family: var(--font-display, 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+		font-size: clamp(1.85rem, 4vw, 2.5rem);
+		font-weight: 700;
+		line-height: 1.12;
+		letter-spacing: -0.025em;
 	}
 
 	.section-heading > p:last-child,
 	.panel-heading p {
 		margin: 0.75rem 0 0;
-		color: #94a3b8;
+		color: var(--text-secondary, #52525B);
+		font-size: 0.95rem;
 		line-height: 1.6;
 	}
 
@@ -313,101 +313,114 @@
 		min-width: 0;
 		flex-direction: column;
 		padding: 1.5rem;
-		border: 1px solid rgb(255 255 255 / 9%);
-		border-radius: 1.25rem;
-		background: rgb(255 255 255 / 2%);
-		transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+		border: 1px solid var(--border-default, #E2E2E6);
+		border-radius: 0.5rem;
+		background-color: var(--bg-surface-elevated, #FFFFFF);
+		box-shadow: var(--shadow-card, 0 1px 2px rgba(17, 17, 19, 0.04));
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.plan-card {
+			transition: border-color 180ms ease, box-shadow 180ms ease;
+		}
 	}
 
 	.plan-card:hover {
-		transform: translateY(-3px);
+		border-color: var(--border-strong, #D4D4D8);
 	}
 
 	.plan-card--monthly {
-		border-color: rgb(139 92 246 / 45%);
-		background: linear-gradient(180deg, rgb(139 92 246 / 10%), rgb(15 23 42 / 35%));
+		border: 1.5px solid var(--accent, #2563EB);
+		box-shadow: 0 4px 16px rgba(37, 99, 235, 0.10);
 	}
 
-	.plan-card--yearly {
-		border-color: rgb(16 185 129 / 30%);
-	}
-
-	.plan-card--lifetime {
-		border-color: rgb(245 158 11 / 30%);
+	.plan-card--monthly:hover {
+		border-color: var(--accent-hover, #1D4ED8);
 	}
 
 	.plan-badge {
 		position: absolute;
-		top: -0.75rem;
-		left: 50%;
-		max-width: calc(100% - 1.5rem);
-		padding: 0.3rem 0.75rem;
-		transform: translateX(-50%);
-		border-radius: 999px;
-		color: #fff;
-		background: linear-gradient(110deg, #7c3aed, #c026d3);
-		font-size: 0.65rem;
-		font-weight: 800;
-		letter-spacing: 0.06em;
-		text-align: center;
-		text-transform: uppercase;
+		top: -0.7rem;
+		left: 1.5rem;
+		max-width: calc(100% - 3rem);
+		padding: 0.2rem 0.6rem;
+		border-radius: 0.375rem;
+		color: var(--on-accent, #FFFFFF);
+		background-color: var(--accent, #2563EB);
+		font-size: 0.75rem;
+		font-weight: 600;
 		white-space: nowrap;
 	}
 
 	.plan-card--yearly .plan-badge {
-		background: #059669;
+		color: var(--success-text, #15803D);
+		background-color: var(--success-soft, #F0FDF4);
+		border: 1px solid var(--success-border, #BBF7D0);
 	}
 
 	.plan-card--lifetime .plan-badge {
-		background: linear-gradient(110deg, #d97706, #ea580c);
+		color: var(--warning-text, #B45309);
+		background-color: var(--warning-soft, #FFFBEB);
+		border: 1px solid var(--warning-border, #FDE68A);
 	}
 
 	.plan-title {
-		margin: 0.25rem 0 1.25rem;
+		margin: 0.35rem 0 1rem;
 	}
 
 	.plan-title h3 {
 		margin: 0;
-		font-size: 1.1rem;
+		color: var(--text-primary, #111113);
+		font-family: var(--font-display, 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+		font-size: 1.05rem;
 		font-weight: 700;
+		letter-spacing: -0.015em;
 	}
 
 	.plan-price {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
-		gap: 0.4rem;
+		gap: 0.35rem;
 		margin: 0 0 0.5rem;
 	}
 
 	.plan-price strong {
-		font-size: clamp(1.65rem, 4vw, 2rem);
-		line-height: 1.15;
+		color: var(--text-primary, #111113);
+		font-family: var(--font-display, 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+		font-size: clamp(1.75rem, 3.5vw, 2.1rem);
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: -0.03em;
+		line-height: 1.1;
 	}
 
-	.plan-price span,
-	.plan-note {
-		color: #94a3b8;
+	.plan-price span {
+		color: var(--text-muted, #71717A);
 		font-size: 0.85rem;
 	}
 
 	.plan-note {
 		min-height: 1.25rem;
-		margin: 0 0 1rem;
-		color: #6ee7b7;
+		margin: 0 0 0.75rem;
+		color: var(--success-text, #15803D);
+		font-size: 0.82rem;
+		font-weight: 500;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.plan-card--lifetime .plan-note {
-		color: #fbbf24;
+		color: var(--warning-text, #B45309);
 	}
 
 	.plan-card ul {
 		display: grid;
-		gap: 0.8rem;
+		gap: 0.7rem;
 		flex: 1;
 		margin: 1rem 0 1.5rem;
-		padding: 0;
-		color: #cbd5e1;
+		padding: 1rem 0 0;
+		border-top: 1px solid var(--border-subtle, #ECECEF);
+		color: var(--text-secondary, #52525B);
 		font-size: 0.875rem;
 		line-height: 1.45;
 		list-style: none;
@@ -415,23 +428,26 @@
 
 	.plan-card li {
 		display: flex;
-		gap: 0.6rem;
+		gap: 0.55rem;
 		align-items: flex-start;
 	}
 
 	.plan-card li span {
 		flex: 0 0 auto;
-		color: #a78bfa;
-		font-weight: 800;
+		color: var(--text-muted, #71717A);
+		font-weight: 600;
 	}
 
-	.plan-card--free li span,
+	.plan-card--monthly li span {
+		color: var(--accent-text, #1D4ED8);
+	}
+
 	.plan-card--yearly li span {
-		color: #34d399;
+		color: var(--success-text, #15803D);
 	}
 
 	.plan-card--lifetime li span {
-		color: #fbbf24;
+		color: var(--warning-text, #B45309);
 	}
 
 	.panel {
@@ -444,31 +460,34 @@
 	}
 
 	.panel-heading {
-		border-bottom: 1px solid rgb(255 255 255 / 7%);
+		border-bottom: 1px solid var(--border-subtle, #ECECEF);
 	}
 
 	.panel-heading h2,
 	.faq-panel h2 {
 		margin: 0;
-		font-size: clamp(1.2rem, 3vw, 1.5rem);
-		font-weight: 750;
+		color: var(--text-primary, #111113);
+		font-family: var(--font-display, 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+		font-size: clamp(1.35rem, 3vw, 1.65rem);
+		font-weight: 700;
+		letter-spacing: -0.025em;
 	}
 
 	.table-scroll {
 		max-width: 100%;
 		overflow-x: auto;
 		overscroll-behavior-inline: contain;
-		scrollbar-color: #475569 transparent;
+		scrollbar-color: var(--border-strong, #D4D4D8) transparent;
 	}
 
 	.table-scroll:focus-visible {
-		outline: 2px solid #a78bfa;
+		outline: 2px solid var(--accent, #2563EB);
 		outline-offset: -2px;
 	}
 
 	table {
 		width: 100%;
-		min-width: 38rem;
+		min-width: 36rem;
 		border-collapse: collapse;
 		font-size: 0.875rem;
 	}
@@ -485,61 +504,70 @@
 
 	th,
 	td {
-		padding: 0.9rem clamp(0.75rem, 2vw, 1.5rem);
-		border-bottom: 1px solid rgb(255 255 255 / 6%);
+		padding: 0.85rem clamp(0.75rem, 2vw, 1.5rem);
+		border-bottom: 1px solid var(--border-subtle, #ECECEF);
 		text-align: left;
 	}
 
 	thead th {
-		color: #94a3b8;
-		font-size: 0.75rem;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
+		background-color: var(--bg-surface, #F7F7F8);
+		color: var(--text-secondary, #52525B);
+		font-size: 0.8rem;
+		font-weight: 600;
 	}
 
 	tbody th {
-		color: #e2e8f0;
+		color: var(--text-primary, #111113);
 		font-weight: 500;
 	}
 
 	td {
-		color: #cbd5e1;
+		color: var(--text-secondary, #52525B);
 		text-align: center;
+	}
+
+	.numeric-cell {
+		font-variant-numeric: tabular-nums;
 	}
 
 	.premium-column {
-		color: #e9d5ff;
-		background: rgb(139 92 246 / 8%);
+		color: var(--text-primary, #111113);
+		background-color: var(--accent-soft, #EFF6FF);
 		text-align: center;
 	}
 
+	thead .premium-column {
+		color: var(--accent-text, #1D4ED8);
+		background-color: var(--accent-soft, #EFF6FF);
+	}
+
 	.included {
-		color: #c4b5fd;
-		font-weight: 800;
+		color: var(--accent-text, #1D4ED8);
+		font-weight: 700;
 	}
 
 	.not-included {
-		color: #64748b;
+		color: var(--text-muted, #71717A);
 	}
 
 	.comparison-note {
 		margin: 0;
 		padding: 1.25rem clamp(1rem, 4vw, 2rem);
-		border-top: 1px solid rgb(255 255 255 / 6%);
-		color: #94a3b8;
+		border-top: 1px solid var(--border-subtle, #ECECEF);
+		color: var(--text-secondary, #52525B);
 		font-size: 0.875rem;
 		line-height: 1.6;
 	}
 
 	.comparison-note strong {
-		color: #f8fafc;
+		color: var(--text-primary, #111113);
 	}
 
 	.comparison-action {
 		display: flex;
 		justify-content: center;
 		padding: 1.5rem;
-		border-top: 1px solid rgb(255 255 255 / 6%);
+		border-top: 1px solid var(--border-subtle, #ECECEF);
 	}
 
 	.extension-grid {
@@ -555,61 +583,68 @@
 
 	.extension-card h2 {
 		margin: 0;
+		color: var(--text-primary, #111113);
+		font-family: var(--font-display, 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
 		font-size: 1rem;
 		font-weight: 700;
+		letter-spacing: -0.015em;
 	}
 
 	.extension-card p {
-		margin: 0.85rem 0 0;
-		color: #94a3b8;
+		margin: 0.75rem 0 0;
+		color: var(--text-secondary, #52525B);
 		font-size: 0.875rem;
 		line-height: 1.6;
 	}
 
 	.extension-card .extension-detail {
-		margin-top: 0.3rem;
-		color: #64748b;
-		font-size: 0.75rem;
+		margin-top: 0.25rem;
+		color: var(--text-muted, #71717A);
+		font-size: 0.8rem;
 	}
 
 	.extension-card .extension-price {
-		color: #cbd5e1;
+		color: var(--text-secondary, #52525B);
 	}
 
 	.extension-price strong {
-		color: #fff;
+		color: var(--text-primary, #111113);
+		font-family: var(--font-display, 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
 		font-size: 1.5rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: -0.025em;
 	}
 
 	.faq-list {
 		display: grid;
-		gap: 0.6rem;
+		gap: 0.65rem;
 		margin-top: 1.25rem;
 	}
 
 	details {
-		border: 1px solid rgb(255 255 255 / 8%);
-		border-radius: 0.85rem;
-		background: rgb(255 255 255 / 2%);
+		border: 1px solid var(--border-default, #E2E2E6);
+		border-radius: 0.5rem;
+		background-color: var(--bg-surface, #F7F7F8);
 	}
 
 	summary {
-		padding: 1rem 1.1rem;
-		color: #e2e8f0;
-		font-weight: 600;
+		padding: 1rem 1.15rem;
+		color: var(--text-primary, #111113);
+		font-weight: 500;
 		line-height: 1.5;
 		cursor: pointer;
 	}
 
 	summary:focus-visible {
-		outline: 2px solid #a78bfa;
+		outline: 2px solid var(--accent, #2563EB);
 		outline-offset: 2px;
 	}
 
 	.faq-list details p {
 		margin: 0;
-		padding: 0 1.1rem 1.1rem;
-		color: #94a3b8;
+		padding: 0 1.15rem 1.15rem;
+		color: var(--text-secondary, #52525B);
 		font-size: 0.9rem;
 		line-height: 1.65;
 	}
@@ -631,13 +666,22 @@
 		}
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.plan-card {
-			transition: none;
+	@media (forced-colors: active) {
+		.plans,
+		.panel,
+		.extension-card,
+		.plan-card,
+		details {
+			border: 1px solid CanvasText;
 		}
 
-		.plan-card:hover {
-			transform: none;
+		.plan-card--monthly {
+			border: 2px solid Highlight;
+		}
+
+		.table-scroll:focus-visible,
+		summary:focus-visible {
+			outline: 2px solid Highlight;
 		}
 	}
 </style>

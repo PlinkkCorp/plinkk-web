@@ -10,6 +10,19 @@
   let clientError = $state<string | null>(null);
   let loading = $state(false);
   let googleBtnContainer = $state<HTMLDivElement | null>(null);
+  let isDark = $state(false);
+
+  function toggleTheme() {
+    isDark = !isDark;
+    const next = isDark ? "dark" : "light";
+    try {
+      localStorage.setItem("plinkk-theme", next);
+    } catch {
+      // ignore storage errors
+    }
+    document.documentElement.classList.toggle("dark", isDark);
+    document.documentElement.dataset.theme = next;
+  }
 
   $effect(() => {
     email = form?.email || data.email || "";
@@ -46,6 +59,7 @@
   }
 
   onMount(() => {
+    isDark = document.documentElement.classList.contains("dark");
     if (!data.googleClientId) return;
 
     const initGoogle = () => {
@@ -68,7 +82,7 @@
       g.accounts.id.renderButton(googleBtnContainer, {
         type: "standard",
         shape: "rectangular",
-        theme: "filled_black",
+        theme: "outline",
         text: "continue_with",
         size: "large",
         logo_alignment: "left",
@@ -94,28 +108,44 @@
   <title>Rejoindre Plinkk — Créez votre compte gratuit</title>
 </svelte:head>
 
-<div class="fixed inset-0 pointer-events-none overflow-hidden">
-  <div class="blob absolute -top-32 -left-32 w-96 h-96 bg-violet-600/15 rounded-full blur-3xl"></div>
-  <div class="blob-delayed absolute -bottom-32 -right-32 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl"></div>
-</div>
+<main class="relative min-h-screen bg-[#F7F7F8] dark:bg-[#09090B] text-[#111113] dark:text-[#FAFAFA] flex flex-col items-center justify-center px-4 py-10 sm:py-12 overflow-x-clip">
+  <button
+    type="button"
+    onclick={toggleTheme}
+    aria-label={isDark ? "Passer en mode clair" : "Passer en mode sombre"}
+    class="fixed top-4 right-4 z-20 inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#E4E4E7] dark:border-[#27272D] bg-[#FFFFFF] dark:bg-[#16161A] text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#F1F1F4] dark:hover:bg-[#202026] hover:text-[#111113] dark:hover:text-[#FAFAFA] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6]"
+  >
+    {#if isDark}
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="4" />
+        <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+      </svg>
+    {:else}
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+      </svg>
+    {/if}
+  </button>
 
-<main class="relative min-h-screen bg-slate-950 flex flex-col items-center justify-center px-4 py-10 sm:py-12 overflow-x-clip">
   <div class="relative w-full max-w-sm min-w-0 fade-up">
     <div class="flex flex-col items-center mb-8">
-      <a href="https://plinkk.fr" class="flex flex-col items-center group">
+      <a
+        href="https://plinkk.fr"
+        class="flex flex-col items-center group rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6]"
+      >
         <img
           src="https://cdn.plinkk.fr/plinkk-image/logo.svg"
           alt="Plinkk"
-          class="w-12 h-12 rounded-2xl mb-3 shadow-lg"
+          class="w-11 h-11 rounded-lg border border-[#E4E4E7] dark:border-[#27272D] bg-[#FFFFFF] dark:bg-[#16161A] p-0.5 mb-3 shadow-[0_1px_2px_rgba(17,17,19,0.04)] transition-colors group-hover:border-[#D4D4D8] dark:group-hover:border-[#3F3F46]"
         />
-        <span class="text-xl font-bold text-white tracking-tight">Plinkk</span>
+        <span class="text-xl font-bold text-[#111113] dark:text-[#FAFAFA] tracking-[-0.025em]">Plinkk</span>
       </a>
-      <p class="text-slate-400 text-sm mt-1">Ton lien unique, partout.</p>
+      <p class="text-[#52525B] dark:text-[#A1A1AA] text-sm mt-1">Ton lien unique, partout.</p>
     </div>
 
-    <div class="bg-slate-900/90 backdrop-blur border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
-      <h1 class="text-lg font-semibold text-white mb-1">Crée ton compte</h1>
-      <p class="text-slate-400 text-sm mb-6">Entre ton email, on s'occupe du reste.</p>
+    <div class="bg-[#FFFFFF] dark:bg-[#16161A] border border-[#E4E4E7] dark:border-[#27272D] rounded-lg p-5 sm:p-6 shadow-[0_1px_2px_rgba(17,17,19,0.04)]">
+      <h1 class="text-lg font-semibold text-[#111113] dark:text-[#FAFAFA] tracking-[-0.02em] mb-1">Crée ton compte</h1>
+      <p class="text-[#52525B] dark:text-[#A1A1AA] text-sm mb-6">Entre ton email, on s'occupe du reste.</p>
 
       {#if displayError}
         <Callout variant="danger" class="mb-5">{displayError}</Callout>
@@ -150,7 +180,7 @@
             placeholder="toi@exemple.com"
             autocomplete="email"
             required
-            className="w-full {clientError ? 'border-rose-500!' : ''}"
+            className="w-full {clientError ? 'border-[#B91C1C]! dark:border-[#F87171]!' : ''}"
           />
         </div>
 
@@ -160,9 +190,9 @@
       </form>
 
       <div class="flex items-center gap-3 my-5">
-        <div class="flex-1 border-t border-slate-800"></div>
-        <span class="text-xs text-slate-500">ou</span>
-        <div class="flex-1 border-t border-slate-800"></div>
+        <div class="flex-1 border-t border-[#ECECEF] dark:border-[#27272D]"></div>
+        <span class="text-xs text-[#71717A]">ou</span>
+        <div class="flex-1 border-t border-[#ECECEF] dark:border-[#27272D]"></div>
       </div>
 
       {#if data.googleClientId}
@@ -174,11 +204,11 @@
       </Button>
     </div>
 
-    <p class="text-center text-xs text-slate-500 mt-5">
+    <p class="text-center text-xs text-[#71717A] mt-5">
       En continuant, tu acceptes nos
-      <a href="/terms" class="text-slate-400 hover:text-slate-300 underline underline-offset-2">CGU</a>
+      <a href="/terms" class="text-[#52525B] dark:text-[#A1A1AA] hover:text-[#111113] dark:hover:text-[#FAFAFA] underline underline-offset-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6]">CGU</a>
       et notre
-      <a href="/privacy" class="text-slate-400 hover:text-slate-300 underline underline-offset-2">
+      <a href="/privacy" class="text-[#52525B] dark:text-[#A1A1AA] hover:text-[#111113] dark:hover:text-[#FAFAFA] underline underline-offset-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6]">
         politique de confidentialité
       </a>.
     </p>
@@ -186,22 +216,13 @@
 </main>
 
 <style>
+  @media (prefers-reduced-motion: no-preference) {
+    .fade-up {
+      animation: fade-up 0.35s ease forwards;
+    }
+  }
   @keyframes fade-up {
-    from { opacity: 0; transform: translateY(16px); }
+    from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: translateY(0); }
-  }
-  .fade-up {
-    animation: fade-up 0.4s ease forwards;
-  }
-  @keyframes blob {
-    0%, 100% { border-radius: 60% 40% 30% 70%/60% 30% 70% 40%; }
-    50% { border-radius: 30% 60% 70% 40%/50% 60% 30% 60%; }
-  }
-  .blob {
-    animation: blob 8s ease-in-out infinite;
-  }
-  .blob-delayed {
-    animation: blob 8s ease-in-out infinite;
-    animation-delay: 4s;
   }
 </style>

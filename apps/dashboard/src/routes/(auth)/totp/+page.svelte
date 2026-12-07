@@ -36,34 +36,26 @@
   <title>Authentification à deux facteurs (2FA) — Plinkk</title>
 </svelte:head>
 
-<div class="fixed inset-0 overflow-hidden pointer-events-none">
-  <div class="orb w-150 h-150 bg-violet-600/25 -top-48 -left-48 animate-float"></div>
-  <div class="orb w-125 h-125 bg-indigo-600/20 top-1/4 right-0 animate-float-delayed"></div>
-</div>
-
-<main class="relative min-h-screen bg-slate-950 text-white flex items-center justify-center p-4 sm:p-6 overflow-x-clip">
-  <div class="w-full max-w-md min-w-0">
+<main class="relative min-h-screen bg-[#F7F7F8] dark:bg-[#09090B] text-[#111113] dark:text-[#FAFAFA] flex items-center justify-center p-4 sm:p-6 overflow-x-clip">
+  <div class="relative w-full max-w-md min-w-0">
     <div class="text-center mb-8">
       <div class="inline-flex items-center gap-3">
-        <div class="relative">
-          <div class="absolute inset-0 bg-linear-to-r from-violet-600 to-indigo-600 rounded-2xl blur-lg opacity-50"></div>
-          <img
-            src="https://cdn.plinkk.fr/plinkk-image/logo.svg"
-            alt="Plinkk"
-            class="relative h-12 w-12 rounded-2xl"
-          />
-        </div>
-        <span class="text-2xl font-bold bg-linear-to-r from-white to-slate-300 bg-clip-text text-transparent">
+        <img
+          src="https://cdn.plinkk.fr/plinkk-image/logo.svg"
+          alt="Plinkk"
+          class="h-11 w-11 rounded-lg border border-[#E4E4E7] dark:border-[#27272D] bg-[#FFFFFF] dark:bg-[#16161A] p-0.5 shadow-[0_1px_2px_rgba(17,17,19,0.04)]"
+        />
+        <span class="text-2xl font-bold tracking-[-0.025em] text-[#111113] dark:text-[#FAFAFA]">
           Plinkk
         </span>
       </div>
-      <h1 class="mt-6 text-xl font-bold text-white">Vérification 2FA</h1>
-      <p class="mt-2 text-slate-400 text-sm">
+      <h1 class="mt-6 text-xl font-semibold text-[#111113] dark:text-[#FAFAFA] tracking-[-0.02em]">Vérification 2FA</h1>
+      <p class="mt-2 text-[#52525B] dark:text-[#A1A1AA] text-sm">
         Saisissez le code à 6 chiffres de votre application d'authentification.
       </p>
     </div>
 
-    <div class="bg-slate-900/80 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl p-5 sm:p-8">
+    <div class="bg-[#FFFFFF] dark:bg-[#16161A] border border-[#E4E4E7] dark:border-[#27272D] rounded-lg shadow-[0_1px_2px_rgba(17,17,19,0.04)] p-5 sm:p-8">
       <form
         method="POST"
         class="space-y-5"
@@ -79,10 +71,10 @@
 
         <div class="space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-1">
-            <label for="totp" class="block text-sm font-medium text-slate-300">
+            <label for="totp" class="block text-sm font-medium text-[#52525B] dark:text-[#A1A1AA]">
               Code d'authentification
             </label>
-            <span class="text-xs font-mono text-slate-400 tabular-nums">
+            <span class="text-xs text-[#71717A] tabular-nums">
               Renouvellement dans {remaining}s
             </span>
           </div>
@@ -98,9 +90,9 @@
             value={totp}
             oninput={handleInput}
             placeholder="000000"
-            class="w-full bg-slate-800/60 border {form?.error
-              ? 'border-rose-500 ring-2 ring-rose-500/20'
-              : 'border-white/10 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10'} outline-none px-4 py-3.5 sm:py-4 rounded-xl text-white text-center text-xl sm:text-2xl font-mono tracking-[0.25em] sm:tracking-[0.4em] placeholder-slate-600 transition-all"
+            class="w-full bg-[#FFFFFF] dark:bg-[#111114] border {form?.error
+              ? 'border-[#B91C1C] dark:border-[#F87171] ring-2 ring-[#B91C1C]/15 dark:ring-[#F87171]/20'
+              : 'border-[#D4D4D8] dark:border-[#3F3F46] focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:ring-2 focus:ring-[#2563EB]/15 dark:focus:ring-[#3B82F6]/20'} outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:focus-visible:outline-[#3B82F6] px-4 py-3.5 sm:py-4 rounded-md text-[#111113] dark:text-[#FAFAFA] text-center text-xl sm:text-2xl font-semibold tabular-nums tracking-[0.25em] sm:tracking-[0.4em] placeholder-[#71717A]/50 transition-all"
           />
         </div>
 
@@ -126,24 +118,3 @@
     </div>
   </div>
 </main>
-
-<style>
-  @keyframes float {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-20px) rotate(5deg); }
-  }
-  .orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.5;
-    pointer-events: none;
-  }
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
-  }
-  .animate-float-delayed {
-    animation: float 7s ease-in-out infinite;
-    animation-delay: 1s;
-  }
-</style>

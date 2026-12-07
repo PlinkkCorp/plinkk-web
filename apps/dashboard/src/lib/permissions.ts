@@ -35,13 +35,25 @@ export interface SessionData {
  * @param userId The ID of the user
  * @returns A promise that resolves to a set of permission keys
  */
+const permCache = new Map<string, { keys: string[]; exp: number }>();
+const PERM_CACHE_TTL_MS = 30_000;
+
 export async function getUserPermissionKeys(userId: string): Promise<Set<string>> {
   if (!userId) return new Set();
+  const cached = permCache.get(userId);
+  if (cached && cached.exp > Date.now()) {
+    return new Set(cached.keys);
+  }
   const u = await prisma.user.findUnique({
     where: { id: userId },
     select: { role: { select: { permissions: { select: { permissionKey: true } } } } },
   });
   const keys = (u?.role?.permissions || []).map((p) => p.permissionKey).filter(Boolean) as string[];
+  if (permCache.size >= 500) {
+    const firstKey = permCache.keys().next().value;
+    if (firstKey) permCache.delete(firstKey);
+  }
+  permCache.set(userId, { keys, exp: Date.now() + PERM_CACHE_TTL_MS });
   return new Set(keys);
 }
 

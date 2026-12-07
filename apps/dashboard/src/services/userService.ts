@@ -126,25 +126,33 @@ export async function searchUsers(query: string, limit: number = 8) {
   });
 }
 
+let userStatsCache: {
+  data: { totalUsers: number; totalPublic: number; totalPrivate: number; moderators: number };
+  exp: number;
+} | null = null;
+
 export async function getUserStats() {
-  const [totalUsers, totalPublic, allRoles] = await Promise.all([
+  if (userStatsCache && userStatsCache.exp > Date.now()) {
+    return userStatsCache.data;
+  }
+
+  const [totalUsers, totalPublic, moderatorRole] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { isPublic: true } }),
-    prisma.role.findMany({
-      where: { name: { in: ["ADMIN", "DEVELOPER", "MODERATOR"] } },
-      include: { users: true },
+    prisma.role.findFirst({
+      where: { name: "MODERATOR" },
+      select: { _count: { select: { users: true } } },
     }),
   ]);
 
-  const moderatorsRole = allRoles.find((r) => r.name === "MODERATOR");
-  const moderators = moderatorsRole?.users?.length || 0;
-
-  return {
+  const data = {
     totalUsers,
     totalPublic,
     totalPrivate: totalUsers - totalPublic,
-    moderators,
+    moderators: moderatorRole?._count?.users || 0,
   };
+  userStatsCache = { data, exp: Date.now() + 15_000 };
+  return data;
 }
 
 export function invalidateUserCache(userId: string) {

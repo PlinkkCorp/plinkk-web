@@ -116,6 +116,10 @@ model Session {
   createdAt    DateTime @default(now())
   expiresAt    DateTime
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([lastActiveAt])
 }
 
 model Report {
@@ -131,6 +135,8 @@ model Report {
   reportedPlinkk   Plinkk?  @relation(fields: [reportedPlinkkId], references: [id])
   reportedUser     User?    @relation("ReportedUser", fields: [reportedUserId], references: [id])
   reporter         User     @relation("Reporter", fields: [reporterId], references: [id])
+
+  @@index([status, createdAt])
 }
 
 model BugReport {
@@ -145,6 +151,8 @@ model BugReport {
   user           User?         @relation(fields: [userId], references: [id])
   conversationId String?       @unique
   conversation   Conversation? @relation(fields: [conversationId], references: [id])
+
+  @@index([status, createdAt])
 }
 
 model Conversation {
@@ -258,6 +266,9 @@ model Link {
   user                   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   linkClickDailies LinkClickDaily[]
+
+  @@index([userId])
+  @@index([plinkkId])
 }
 
 model Category {
@@ -390,6 +401,8 @@ model Theme {
   pendingUpdateMessage String?
   authorId             String
   author               User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([status, updatedAt])
 }
 
 model Plinkk {
@@ -424,6 +437,8 @@ model Plinkk {
 
   @@unique([userId, slug])
   @@unique([userId, index])
+  @@index([slug])
+  @@index([views])
 }
 
 model PlinkkSettings {
@@ -530,6 +545,8 @@ model BannedEmail {
   deletePlinkk Boolean   @default(false)
   time         Int?      @default(-1)
   revoquedAt   DateTime?
+
+  @@index([email, revoquedAt])
 }
 
 model AdminLog {
@@ -540,6 +557,11 @@ model AdminLog {
   details   Json?
   createdAt DateTime @default(now())
   ip        String?
+
+  @@index([createdAt])
+  @@index([adminId])
+  @@index([targetId])
+  @@index([action])
 }
 
 model UserLog {
@@ -553,6 +575,9 @@ model UserLog {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([createdAt])
+  @@index([targetId])
+  @@index([action])
 }
 
 model PlinkkVersion {

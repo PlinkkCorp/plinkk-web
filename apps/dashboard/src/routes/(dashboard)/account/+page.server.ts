@@ -16,32 +16,31 @@ export const load: PageServerLoad = async ({ locals }) => {
 		throw redirect(302, '/login?returnTo=/account');
 	}
 
-	const pages = await prisma.plinkk.findMany({
-		where: { userId: userInfo.id },
-		select: {
-			id: true,
-			name: true,
-			slug: true,
-			isDefault: true,
-			index: true,
-			createdAt: true,
-			views: true,
-			isPublic: true
-		},
-		orderBy: [{ isDefault: 'desc' }, { index: 'asc' }, { createdAt: 'asc' }]
-	});
-
-	const connections = await prisma.connection.findMany({
-		where: { userId: userInfo.id },
-		select: { provider: true, createdAt: true, name: true, email: true }
-	});
-
-	const [rank, sessionCount, linkClicksAgg, redirectClicksAgg] = await Promise.all([
-		prisma.user.count({ where: { createdAt: { lt: userInfo.createdAt } } }).then((c) => c + 1),
-		prisma.session.count({ where: { userId: userInfo.id } }),
-		prisma.link.aggregate({ where: { userId: userInfo.id }, _sum: { clicks: true } }),
-		prisma.redirect.aggregate({ where: { userId: userInfo.id }, _sum: { clicks: true } })
-	]);
+	const [pages, connections, rank, sessionCount, linkClicksAgg, redirectClicksAgg] =
+		await Promise.all([
+			prisma.plinkk.findMany({
+				where: { userId: userInfo.id },
+				select: {
+					id: true,
+					name: true,
+					slug: true,
+					isDefault: true,
+					index: true,
+					createdAt: true,
+					views: true,
+					isPublic: true
+				},
+				orderBy: [{ isDefault: 'desc' }, { index: 'asc' }, { createdAt: 'asc' }]
+			}),
+			prisma.connection.findMany({
+				where: { userId: userInfo.id },
+				select: { provider: true, createdAt: true, name: true, email: true }
+			}),
+			prisma.user.count({ where: { createdAt: { lt: userInfo.createdAt } } }).then((c) => c + 1),
+			prisma.session.count({ where: { userId: userInfo.id } }),
+			prisma.link.aggregate({ where: { userId: userInfo.id }, _sum: { clicks: true } }),
+			prisma.redirect.aggregate({ where: { userId: userInfo.id }, _sum: { clicks: true } })
+		]);
 
 	const totalViews = pages.reduce((acc, p) => acc + (p.views || 0), 0);
 	const totalLinkClicks = linkClicksAgg._sum.clicks || 0;

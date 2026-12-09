@@ -172,11 +172,9 @@
 					{/if}
 				</div>
 
-				<Button
+				<button
 					type="button"
-					variant="secondary"
-					size="sm"
-					class="!h-9 !w-9 !p-0 lg:hidden"
+					class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#E2E2E6] dark:border-[#27272D] bg-[#FFFFFF] dark:bg-[#16161A] text-[#111113] dark:text-[#FAFAFA] transition-colors hover:bg-[#F7F7F8] dark:hover:bg-[#202026] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] lg:hidden"
 					aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
 					aria-expanded={menuOpen}
 					aria-controls="mobile-navigation"
@@ -189,7 +187,7 @@
 							<path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
 						{/if}
 					</svg>
-				</Button>
+				</button>
 			</div>
 		</div>
 	</div>

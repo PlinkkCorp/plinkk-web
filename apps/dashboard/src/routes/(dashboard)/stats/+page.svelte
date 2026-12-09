@@ -86,7 +86,7 @@
 			value: fmt.format(overviewViewsValues.reduce((sum, v) => sum + v, 0)),
 			values: overviewViewsValues,
 			spark: overviewViewsValues,
-			color: '#2563EB',
+			color: '#8b5cf6',
 			format: (v) => fmt.format(v)
 		},
 		{
@@ -95,7 +95,7 @@
 			value: fmt.format(overviewRedirectsValues.reduce((sum, v) => sum + v, 0)),
 			values: overviewRedirectsValues,
 			spark: overviewRedirectsValues,
-			color: '#15803D',
+			color: '#06b6d4',
 			format: (v) => fmt.format(v)
 		},
 		{
@@ -104,7 +104,7 @@
 			value: fmt.format(overviewQrValues.reduce((sum, v) => sum + v, 0)),
 			values: overviewQrValues,
 			spark: overviewQrValues,
-			color: '#B45309',
+			color: '#a855f7',
 			format: (v) => fmt.format(v)
 		}
 	]);
@@ -117,9 +117,9 @@
 	];
 
 	const overviewStacks = $derived([
-		{ label: 'Vues', values: overviewViewsValues, color: '#2563EB' },
-		{ label: 'Redirections', values: overviewRedirectsValues, color: '#15803D' },
-		{ label: 'Scans QR', values: overviewQrValues, color: '#B45309' }
+		{ label: 'Vues', values: overviewViewsValues, color: '#8b5cf6' },
+		{ label: 'Redirections', values: overviewRedirectsValues, color: '#06b6d4' },
+		{ label: 'Scans QR', values: overviewQrValues, color: '#a855f7' }
 	]);
 
 	// Links BarList items
@@ -314,7 +314,7 @@
 								values={trendsViews.map((d) => d.count)}
 								label="Vues"
 								previousLabel="Période précédente"
-								color="#2563EB"
+								color="#8b5cf6"
 								height={280}
 								format={(v) => fmt.format(v)}
 							/>
@@ -322,7 +322,7 @@
 							<TimeSeriesChart
 								labels={trendsViews.map((d) => d.date)}
 								mode="line"
-								main={{ label: 'Vues', values: trendsViews.map((d) => d.count), color: '#2563EB' }}
+								main={{ label: 'Vues', values: trendsViews.map((d) => d.count), color: '#8b5cf6' }}
 								height={280}
 								format={(v) => fmt.format(v)}
 							/>
@@ -337,7 +337,7 @@
 								values={trendsClicks.map((d) => d.count)}
 								label="Clics"
 								previousLabel="Période précédente"
-								color="#15803D"
+								color="#06b6d4"
 								height={280}
 								format={(v) => fmt.format(v)}
 							/>
@@ -345,7 +345,7 @@
 							<TimeSeriesChart
 								labels={trendsClicks.map((d) => d.date)}
 								mode="line"
-								main={{ label: 'Clics', values: trendsClicks.map((d) => d.count), color: '#15803D' }}
+								main={{ label: 'Clics', values: trendsClicks.map((d) => d.count), color: '#06b6d4' }}
 								height={280}
 								format={(v) => fmt.format(v)}
 							/>
@@ -375,7 +375,7 @@
 			</SectionCard>
 
 			<SectionCard title="Performance des liens">
-				<BarList items={linkBarItems} color="#2563EB" empty="Aucun lien correspondant." />
+				<BarList items={linkBarItems} color="#8b5cf6" empty="Aucun lien correspondant." />
 			</SectionCard>
 
 			<SectionCard flush>
@@ -418,7 +418,7 @@
 					<TimeSeriesChart
 						labels={redirectLabels}
 						mode="line"
-						main={{ label: 'Clics redirections', values: redirectValues, color: '#15803D' }}
+						main={{ label: 'Clics redirections', values: redirectValues, color: '#06b6d4' }}
 						height={280}
 						format={(v) => fmt.format(v)}
 					/>
@@ -471,7 +471,7 @@
 					<TimeSeriesChart
 						labels={qrLabels}
 						mode="line"
-						main={{ label: 'Scans QR', values: qrValues, color: '#B45309' }}
+						main={{ label: 'Scans QR', values: qrValues, color: '#a855f7' }}
 						height={280}
 						format={(v) => fmt.format(v)}
 					/>

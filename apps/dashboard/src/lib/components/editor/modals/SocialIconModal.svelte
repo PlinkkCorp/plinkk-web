@@ -84,11 +84,11 @@
 	</div>
 
 	{#snippet footer()}
-		<div class="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 w-full">
-			<Button variant="secondary" fullWidth onclick={close}>
+		<div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 w-full">
+			<Button variant="secondary" onclick={close}>
 				Annuler
 			</Button>
-			<Button variant="primary" fullWidth disabled={!iconName || !url} onclick={handleSave}>
+			<Button variant="primary" disabled={!iconName || !url} onclick={handleSave}>
 				Enregistrer
 			</Button>
 		</div>

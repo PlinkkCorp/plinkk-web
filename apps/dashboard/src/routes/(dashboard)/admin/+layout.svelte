@@ -33,7 +33,8 @@
 		},
 		{ href: '/admin/maintenance', label: 'Maintenance', anyPerm: ['MANAGE_MAINTENANCE'] },
 		{ href: '/admin/settings', label: 'Paramètres', anyPerm: ['MANAGE_SITE_SETTINGS'] },
-		{ href: '/admin/system', label: 'Système', anyPerm: ['VIEW_SYSTEM_HEALTH'] }
+		{ href: '/admin/system', label: 'Système', anyPerm: ['VIEW_SYSTEM_HEALTH'] },
+		{ href: '/admin/diagnostics', label: 'Diagnostics', anyPerm: ['VIEW_SYSTEM_HEALTH'] }
 	];
 
 	const visibleNav = $derived(

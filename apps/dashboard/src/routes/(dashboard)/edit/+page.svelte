@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { onMount, tick } from "svelte";
-  import { Button, RefreshButton, Tabs } from "@kotbo/ui";
+  import { Button, Tabs } from "@kotbo/ui";
+  import PhonePreview from "$lib/components/editor/PhonePreview.svelte";
   import ProfileSection from "$lib/components/editor/ProfileSection.svelte";
   import AppearanceSection from "$lib/components/editor/AppearanceSection.svelte";
   import BackgroundSection from "$lib/components/editor/BackgroundSection.svelte";
@@ -54,9 +54,8 @@
       });
 
       if (res.ok) {
-        const result = await res.json();
+        await res.json();
         lastSavedAt = new Date();
-        syncToPreview();
       } else {
         saveError = true;
       }
@@ -149,15 +148,7 @@
     handleAction("addCategory", { name: "Nouvelle catégorie" });
   }
 
-  function syncToPreview() {
-    const iframe = document.getElementById("preview") as HTMLIFrameElement;
-    if (iframe && iframe.contentWindow) {
-      iframe.contentWindow.postMessage(
-        { type: "SYNC_CONFIG", config: plinkk },
-        "*",
-      );
-    }
-  }
+
 
   function objectToFormData(
     obj: Record<string, any>,
@@ -195,10 +186,7 @@
     return formData;
   }
 
-  onMount(() => {
-    // Initial sync
-    setTimeout(syncToPreview, 1000);
-  });
+
 </script>
 
 <div class="flex flex-col min-h-full text-slate-200 overflow-x-clip min-w-0">
@@ -279,7 +267,7 @@
       >
         Voir la page
       </Button>
-      <Button variant="primary" size="sm" onclick={syncToPreview}>
+      <Button variant="primary" size="sm" onclick={() => updatePlinkk("published", true)}>
         Publier
       </Button>
     </div>
@@ -390,75 +378,37 @@
           ></div>
           <div
             id="previewWrapper"
-            class="relative z-10 bg-black rounded-4xl overflow-hidden border-[6px] border-slate-800 shadow-inner w-full max-w-[340px] sm:max-w-[360px] aspect-9/19 max-h-[75vh] xl:max-h-[80vh] mx-auto"
+            class="relative z-10 bg-slate-950 rounded-4xl overflow-hidden border-[6px] border-slate-800 shadow-inner w-full max-w-[340px] sm:max-w-[360px] aspect-9/19 max-h-[75vh] xl:max-h-[80vh] mx-auto"
           >
-            <iframe
-              src="{data.frontendUrl}/p/{plinkk.slug || plinkk.id}?preview=1"
-              title="Preview"
-              id="preview"
-              class="w-full h-full bg-white"
-              frameborder="0"
-            ></iframe>
+            <PhonePreview {plinkk} {user} />
             <div
               id="previewControls"
-              class="absolute bottom-4 left-0 right-0 flex justify-center z-30 pointer-events-none"
+              class="absolute bottom-3 left-0 right-0 flex justify-center z-30 pointer-events-none"
             >
-              <div
-                class="pointer-events-auto control-pill flex items-center gap-3 shadow-xl"
+              <a
+                id="previewOpen"
+                href="{data.frontendUrl}/p/{plinkk.slug || plinkk.id}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-white/10 text-xs font-medium text-slate-200 backdrop-blur-md shadow-xl transition-colors"
+                title="Ouvrir la page publique"
+                aria-label="Ouvrir la page publique"
               >
-                <div class="control-actions flex items-center gap-2">
-                  <RefreshButton
-                    iconOnly
-                    ariaLabel="Recharger"
-                    onClick={() => {
-                      const iframe = document.getElementById(
-                        "preview",
-                      ) as HTMLIFrameElement | null;
-                      if (iframe) iframe.src = iframe.src;
-                    }}
-                  />
-                  <a
-                    id="previewOpen"
-                    href="{data.frontendUrl}/p/{plinkk.slug || plinkk.id}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="control-btn"
-                    title="Ouvrir"
-                    aria-label="Ouvrir"
-                  >
-                    <svg
-                      class="h-5 w-5 text-slate-300"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path
-                        d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
-                      ></path>
-                      <polyline points="15 3 21 3 21 9"></polyline>
-                      <line x1="10" y1="14" x2="21" y2="3"></line>
-                    </svg>
-                  </a>
-                  <button
-                    id="previewReturn"
-                    class="control-btn hidden"
-                    title="Retour à la vue originale"
-                    aria-label="Retour"
-                  >
-                    <svg
-                      class="h-5 w-5 text-slate-300"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path d="M19 12H6"></path>
-                      <path d="M12 5l-7 7 7 7"></path>
-                    </svg>
-                  </button>
-                </div>
-              </div>
+                <span>Ouvrir /p/{plinkk.slug || plinkk.id}</span>
+                <svg
+                  class="h-3.5 w-3.5 text-slate-300"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                  ></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+              </a>
             </div>
           </div>
 

@@ -10,13 +10,6 @@
 	const dashboardUrl = env.PUBLIC_DASHBOARD_URL || 'https://dash.plinkk.fr';
 	let email = '';
 
-	const previewLinks = [
-		{ title: 'Mon portfolio', subtitle: 'exemple.fr' },
-		{ title: 'Dernier article', subtitle: 'blog.exemple.fr' },
-		{ title: 'Prendre rendez-vous', subtitle: 'cal.exemple.fr' },
-		{ title: 'Code & Open Source', subtitle: 'github.com/PlinkkCorp' }
-	];
-
 	const valueProps = [
 		{
 			title: 'Open Source',
@@ -148,36 +141,41 @@
 					</div>
 				</div>
 
-				<!-- Right Column: Clean Floating Mobile Creator Card on Soft Neutral Surface -->
+				<!-- Right Column: Live Mobile Preview of /p/demo -->
 				<div class="lg:col-span-5">
-					<div class="rounded-lg bg-[#F7F7F8] dark:bg-[#111114] border border-[#ECECEF] dark:border-[#1F1F24] p-5 sm:p-8">
-						<div class="mx-auto max-w-sm rounded-lg bg-[#FFFFFF] dark:bg-[#16161A] border border-[#E4E4E7] dark:border-[#27272D] shadow-[0_8px_30px_rgba(17,17,19,0.06)] dark:shadow-none p-6">
-							<div class="flex flex-col items-center text-center">
-								<div class="flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF6FF] dark:bg-[#3B82F6]/14 border border-[#BFDBFE] dark:border-[#3B82F6]/30 text-lg font-bold text-[#1D4ED8] dark:text-[#60A5FA]">
-									PD
-								</div>
-								<h2 class="mt-3.5 text-lg font-bold tracking-tight text-[#111113] dark:text-[#FAFAFA]">Plinkk Démo</h2>
-								<p class="text-xs font-medium text-[#71717A]">plinkk.fr/demo</p>
-								<p class="mt-2.5 text-sm leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
-									Page de démonstration — tous vos liens au même endroit.
-								</p>
+					<div class="mx-auto max-w-[340px] rounded-[2.5rem] border-[6px] border-[#18181B] dark:border-[#27272A] bg-[#FFFFFF] dark:bg-[#09090B] shadow-[0_20px_50px_rgba(17,17,19,0.12)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)] overflow-hidden">
+						<div class="flex items-center justify-between border-b border-[#ECECEF] dark:border-[#1F1F24] bg-[#F7F7F8] dark:bg-[#111114] px-4 py-2.5">
+							<div class="flex items-center gap-1.5" aria-hidden="true">
+								<span class="h-2.5 w-2.5 rounded-full bg-[#D4D4D8] dark:bg-[#3F3F46]"></span>
+								<span class="h-2.5 w-2.5 rounded-full bg-[#D4D4D8] dark:bg-[#3F3F46]"></span>
+								<span class="h-2.5 w-2.5 rounded-full bg-[#D4D4D8] dark:bg-[#3F3F46]"></span>
 							</div>
-
-							<div class="mt-6 space-y-2.5">
-								{#each previewLinks as item (item.title)}
-									<div class="preview-row flex items-center justify-between gap-3 rounded-md bg-[#F7F7F8] dark:bg-[#111114] border border-[#ECECEF] dark:border-[#27272D] px-4 py-3 hover:bg-[#F1F1F4] dark:hover:bg-[#202026] hover:border-[#D4D4D8] dark:hover:border-[#3F3F46]">
-										<div class="min-w-0 text-left">
-											<p class="text-sm font-semibold text-[#111113] dark:text-[#FAFAFA] truncate">{item.title}</p>
-											<p class="text-xs text-[#71717A] truncate">{item.subtitle}</p>
-										</div>
-										<svg class="h-4 w-4 shrink-0 text-[#71717A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-											<path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7v9" />
-										</svg>
-									</div>
-								{/each}
-							</div>
+							<a
+								href="/p/demo"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="inline-flex items-center gap-1 rounded-full bg-[#FFFFFF] dark:bg-[#18181B] px-2.5 py-0.5 text-[11px] font-medium text-[#52525B] dark:text-[#A1A1AA] border border-[#E4E4E7] dark:border-[#27272D] hover:text-[#111113] dark:hover:text-[#FAFAFA] transition-colors"
+							>
+								<span>plinkk.fr/p/demo</span>
+								<svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+									<path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7v9" />
+								</svg>
+							</a>
+							<div class="w-8" aria-hidden="true"></div>
 						</div>
+						<iframe
+							src="/p/demo"
+							title="Aperçu en direct de plinkk.fr/p/demo"
+							loading="lazy"
+							class="h-[540px] w-full border-0 bg-[#FFFFFF] dark:bg-[#09090B]"
+						></iframe>
 					</div>
+					<p class="mt-3 text-center text-xs text-[#71717A]">
+						Aperçu en direct —
+						<a href="/p/demo" target="_blank" rel="noopener noreferrer" class="font-medium text-[#2563EB] dark:text-[#3B82F6] hover:underline">
+							ouvrir la page démo
+						</a>
+					</p>
 				</div>
 			</div>
 		</div>

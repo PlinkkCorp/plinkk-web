@@ -97,9 +97,8 @@
 	</div>
 	{#if showPremiumBadge}
 		<div class="plinkk-av-badge" aria-hidden="true">
-			<svg viewBox="0 0 24 24" fill="#fff">
-				<path d="M2 8l4 3 4-5 4 5 4-3-2 10H4L2 8z" />
-				<rect x="3" y="18" width="14" height="2" rx="1" transform="translate(2 0)" />
+			<svg viewBox="0 0 24 24" fill="currentColor" class="text-white">
+				<path d="M3 7l4.5 4L12 5l4.5 6L21 7l-2 10H5L3 7zm2 11.5a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1z" />
 			</svg>
 		</div>
 	{/if}

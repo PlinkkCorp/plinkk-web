@@ -110,7 +110,7 @@
 						onchange={() => handleUpdate('buttonStyle', s.id)}
 						class="peer sr-only"
 					>
-					<div class="h-12 border border-slate-700 bg-slate-800 peer-checked:bg-white peer-checked:text-slate-900 peer-checked:border-white transition-all flex items-center justify-center text-sm font-medium text-slate-300 {s.cls} hover:bg-slate-700">
+					<div class="h-12 border border-slate-700 bg-slate-800 peer-checked:bg-violet-600 peer-checked:text-white peer-checked:border-violet-500 transition-all flex items-center justify-center text-sm font-medium text-slate-300 {s.cls} hover:bg-slate-700">
 						{s.name}
 					</div>
 				</label>

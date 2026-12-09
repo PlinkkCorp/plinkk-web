@@ -205,7 +205,7 @@
 						</a>
 					</div>
 
-					<div class="relative mx-auto border-[#111113] bg-[#111113] dark:border-[#27272D] dark:bg-[#09090B] border-10 rounded-[2.75rem] h-135 sm:h-150 w-full max-w-75 shadow-lg shadow-black/10 dark:shadow-black/50 ring-1 ring-[#E4E4E7] dark:ring-[#27272D]">
+					<div class="relative mx-auto border-[#111113] bg-[#111113] dark:border-[#27272D] dark:bg-[#09090B] border-10 rounded-[2.75rem] w-full max-w-[310px] aspect-[9/19] shadow-lg shadow-black/10 dark:shadow-black/50 ring-1 ring-[#E4E4E7] dark:ring-[#27272D]">
 						<div class="absolute top-0 left-1/2 transform -translate-x-1/2 w-1/3 h-6 bg-[#111113] dark:bg-[#09090B] rounded-b-2xl z-20"></div>
 
 						<div class="w-full h-full rounded-[2.15rem] overflow-hidden bg-white relative z-10">

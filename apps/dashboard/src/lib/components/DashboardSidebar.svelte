@@ -23,10 +23,10 @@
 		<!-- Profile Section -->
 		<div class="flex flex-col items-center text-center mb-5 pb-5 border-b border-[#ECECEF] dark:border-[#1F1F24]">
 			<div class="relative group cursor-pointer mb-3">
-				<div class="relative h-20 w-20">
+				<a href="/account" aria-label="Modifier la photo de profil" class="block relative h-20 w-20 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5cf6]">
 					<Avatar {user} />
-				</div>
-				<a href="/settings" aria-label="Modifier le profil" class="absolute bottom-0 right-0 z-10 bg-[#FFFFFF] dark:bg-[#16161A] text-[#111113] dark:text-[#FAFAFA] p-1.5 rounded-md border border-[#D4D4D8] dark:border-[#3F3F46] shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-[#F7F7F8] dark:hover:bg-[#202026]">
+				</a>
+				<a href="/account" aria-label="Modifier le profil" class="absolute bottom-0 right-0 z-10 bg-[#FFFFFF] dark:bg-[#16161A] text-[#111113] dark:text-[#FAFAFA] p-1.5 rounded-md border border-[#D4D4D8] dark:border-[#3F3F46] shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-[#F7F7F8] dark:hover:bg-[#202026]">
 					<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
 					</svg>

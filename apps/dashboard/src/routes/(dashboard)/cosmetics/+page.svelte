@@ -29,18 +29,20 @@
 		return `background: linear-gradient(135deg, ${primaryColor}, ${accentColor});`;
 	});
 
-	const previewFrameStyle = $derived.by(() => {
-		if (frame === 'neon') {
+	function getFrameStyle(frameKey: string): string {
+		if (frameKey === 'neon') {
 			return 'box-shadow: 0 0 0 2px rgba(139,92,246,0.8), 0 0 15px rgba(139,92,246,0.6), inset 0 0 10px rgba(139,92,246,0.4); border-radius: 16px;';
 		}
-		if (frame === 'glow') {
+		if (frameKey === 'glow') {
 			return 'box-shadow: 0 0 0 2px rgba(16,185,129,0.8), 0 0 15px rgba(16,185,129,0.6); border-radius: 16px;';
 		}
-		if (frame === 'gold') {
+		if (frameKey === 'gold') {
 			return 'box-shadow: 0 0 0 2px rgba(234,179,8,0.8), 0 0 15px rgba(234,179,8,0.4); border-radius: 16px;';
 		}
 		return '';
-	});
+	}
+
+	const previewFrameStyle = $derived(getFrameStyle(frame));
 
 	const previewBannerStyle = $derived.by(() => {
 		const mask =
@@ -388,9 +390,15 @@
 									? 'opacity-60 cursor-not-allowed'
 									: ''}"
 							>
-								<div class="h-12 w-12 rounded-full bg-slate-800 relative">
+								<div class="relative h-12 w-12 rounded-2xl shadow-md">
 									<div
-										class="absolute inset-0 rounded-full border-2 border-transparent group-hover:border-violet-500/50 transition-colors"
+										class="absolute inset-0 bg-slate-800 rounded-2xl flex items-center justify-center text-sm font-bold text-slate-400 overflow-hidden ring-2 ring-white/10"
+									>
+										<Avatar {user} />
+									</div>
+									<div
+										class="absolute inset-0 pointer-events-none z-10 rounded-2xl"
+										style={getFrameStyle(fr.key)}
 									></div>
 								</div>
 								<span class="text-xs text-slate-300">{fr.label}</span>

@@ -117,7 +117,7 @@
 					<button 
 						type="button" 
 						onclick={() => setBgType(type)}
-						class="px-2 py-2 text-xs font-medium rounded-lg transition-all flex items-center justify-center flex-wrap gap-1 {bgType === type ? 'bg-white shadow text-slate-900' : 'text-slate-400 hover:text-white hover:bg-slate-800'}"
+						class="px-2 py-2 text-xs font-medium rounded-lg transition-all flex items-center justify-center flex-wrap gap-1 {bgType === type ? 'bg-violet-600 shadow-sm shadow-violet-900/30 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-800'}"
 					>
 						{#if type === 'color'}Couleur
 						{:else if type === 'gradient'}Dégradé
